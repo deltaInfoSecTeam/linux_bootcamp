@@ -1,0 +1,7 @@
+name: Linux Bootcamp
+description: Interaktive Lernplattform für angehende Linux-Administratoren
+icon: terminal
+subdomain: bootcamp
+service: app
+port: 8000
+access: public
