@@ -16,3 +16,4 @@ tls/
 
 # Artefakte
 *.zip
+/logs/

@@ -276,6 +276,7 @@ npm start
 ├── tools/content/     Rohdaten für Fragen (werden nicht ausgeliefert)
 ├── data/              Laufzeitdaten (gitignored)
 ├── Dockerfile  docker-compose.yml  .env.example  app.conf (App-Name und Kürzel)
+├── launcher.yml   Eintrag für einen App-Launcher (optional, sonst ungenutzt)
 ```
 
 ---
