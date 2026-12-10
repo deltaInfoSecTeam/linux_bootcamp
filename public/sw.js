@@ -1,4 +1,4 @@
-const CACHE_NAME = 'linux-bootcamp-v201';
+const CACHE_NAME = 'linux-bootcamp-v202';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

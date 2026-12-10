@@ -182,6 +182,19 @@ sudo ./scripts/tls.sh untrust     # CA aus System und Browsern entfernen
 sudo ./scripts/tls.sh release     # Bootcamp von der CA abmelden, die letzte App entfernt die CA
 ```
 
+### Anmeldung per Single Sign-on (OIDC)
+
+Das Bootcamp kann Nutzer über einen OpenID-Connect-Anbieter (z. B. Keycloak) anmelden. Beim ersten Login wird ein Konto mit dem Namen aus `preferred_username` angelegt und fest an die Kennung des Anbieters (`sub`) gebunden. Bestehende lokale Konten gleichen Namens werden bewusst nicht übernommen.
+
+1. Beim Anbieter einen Client anlegen (Authorization Code mit PKCE S256), Redirect-URI `https://<host>/api/oidc/callback`, für Admin-Rechte einen Mapper, der die Gruppen als Claim `groups` ins ID-Token schreibt.
+2. In `.env` die Werte `OIDC_*` setzen (siehe `.env.example`), Container neu starten.
+
+| Variable | Wirkung |
+|---|---|
+| `OIDC_ADMIN_GROUP` | Mitglieder dieser Gruppe werden Admin, alle anderen verlieren die Rolle |
+| `OIDC_AUTO_LOGIN=1` | Beim Öffnen still anmelden, wenn beim Anbieter schon eine Sitzung besteht |
+| `OIDC_ONLY=1` | Lokale Registrierung, Anmeldung, Passwort-Reset und Erst-Einrichtung abschalten |
+
 ### Inhalte zentral pflegen (Management / Content)
 
 Wie eine Frage aufgebaut ist (Kapitel mit drei Schwierigkeitsstufen, Felder, Vertiefung mit tl;dr, Tux-Ansage, Deep Dive und Schaubild), steht in [docs/fragen-format.md](docs/fragen-format.md).

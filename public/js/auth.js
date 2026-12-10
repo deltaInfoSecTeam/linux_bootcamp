@@ -890,6 +890,62 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    checkAuth();
-    checkSetup();
+    initSso().then(() => {
+        checkAuth();
+        if (!ssoState.only) checkSetup();
+    });
 });
+
+// --- Single Sign-on (OIDC): Rückkehr vom Anbieter auswerten, Knopf zeigen, still anmelden ---
+const ssoState = { enabled: false, only: false };
+const SSO_ERRORS = {
+    banned: 'Dein Account wurde gesperrt. Bitte kontaktiere den Administrator.',
+    access_denied: 'Anmeldung abgebrochen.',
+    unavailable: 'Anmeldedienst nicht erreichbar.',
+};
+
+async function initSso() {
+    const hash = new URLSearchParams(location.hash.slice(1));
+    const code = hash.get('sso');
+    const error = hash.get('sso_error');
+    if (code || error) history.replaceState(null, '', location.pathname + location.search);
+
+    if (code) {
+        try {
+            const res = await fetch(`${API_URL}/api/oidc/exchange`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code }),
+            });
+            const data = await res.json();
+            if (res.ok && data.token) {
+                currentToken = data.token;
+                localStorage.setItem('bootcamp_token', data.token);
+            } else {
+                showToast(data.error || 'Anmeldung fehlgeschlagen', 'error');
+            }
+        } catch {
+            showToast('Netzwerkfehler bei der Anmeldung', 'error');
+        }
+    } else if (error && error !== 'login_required' && error !== 'interaction_required') {
+        showToast(SSO_ERRORS[error] || 'Anmeldung per Single Sign-on fehlgeschlagen', 'error');
+    }
+
+    try {
+        const res = await fetch(`${API_URL}/api/oidc/config`);
+        if (res.ok) Object.assign(ssoState, await res.json());
+    } catch {
+        return; // offline
+    }
+    if (!ssoState.enabled) return;
+
+    document.getElementById('sso-login').style.display = '';
+    if (ssoState.only) document.querySelectorAll('#auth-form .auth-local').forEach(el => { el.style.display = 'none'; });
+
+    // Einmal pro Browser-Sitzung still versuchen, damit eine Abmeldung nicht sofort wieder anmeldet
+    if (ssoState.autoLogin && !currentToken && !code && !error && !sessionStorage.getItem('bootcamp_sso_tried')) {
+        sessionStorage.setItem('bootcamp_sso_tried', '1');
+        location.href = `${API_URL}/api/oidc/login?silent=1`;
+        await new Promise(() => {}); // Seite wird verlassen
+    }
+}

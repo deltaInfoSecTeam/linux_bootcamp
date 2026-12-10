@@ -11,6 +11,7 @@ const proxyRouter = require('./routes/proxy');
 const userRouter = require('./routes/user');
 const setupRouter = require('./routes/setup');
 const content = require('./routes/content');
+const oidcRouter = require('./routes/oidc');
 const setup = require('./setup');
 
 const app = express();
@@ -32,6 +33,11 @@ app.use('/api/admin/content', express.json({ limit: '5mb' }));
 app.use(express.json({ limit: '300kb' }));
 
 // --- API ---
+if (config.OIDC_ENABLED && config.OIDC_ONLY) { // nur Single Sign-on: lokale Anmeldung und Einrichtung abschalten
+    const off = (req, res) => res.status(403).json({ error: 'Anmeldung nur per Single Sign-on' });
+    app.post(['/api/register', '/api/login', '/api/reset_password', '/api/setup'], off);
+}
+app.use('/api/oidc', oidcRouter);
 app.use('/api/setup', setupRouter); // Erst-Einrichtung, vor allen Routen mit Login-Pflicht
 app.use('/api', authRouter);
 app.use('/api/content', content.publicRouter); // öffentlich lesbar, vor den Routen mit Login-Pflicht
