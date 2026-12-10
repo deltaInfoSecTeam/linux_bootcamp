@@ -580,23 +580,26 @@
             </div>
 
             <form id="auth-form" class="auth-form-body">
-                <div class="auth-field">
+                <div id="sso-login" class="auth-actions" style="display: none;">
+                    <a href="/api/oidc/login" class="hacker-btn action-login">Mit Single Sign-on anmelden</a>
+                </div>
+                <div class="auth-field auth-local">
                     <label for="auth-username">Benutzername</label>
                     <input type="text" id="auth-username" name="username" autocomplete="username" placeholder="username" required class="hacker-input">
                 </div>
-                <div class="auth-field">
+                <div class="auth-field auth-local">
                     <label for="auth-password">Passwort</label>
                     <input type="password" id="auth-password" name="password" autocomplete="current-password" placeholder="••••••••••••" required class="hacker-input">
                 </div>
 
                 <div id="auth-error" class="auth-error-log" style="display: none;"></div>
 
-                <div class="auth-actions">
+                <div class="auth-actions auth-local">
                     <button type="submit" id="btn-login" class="hacker-btn action-login">Anmelden</button>
                     <button type="button" id="btn-register" class="hacker-btn action-register">Registrieren</button>
                 </div>
 
-                <div class="auth-footer">
+                <div class="auth-footer auth-local">
                     <a href="#" id="link-forgot-password" class="forgot-pwd">Passwort vergessen?</a>
                     <span class="dis-status">TLS · session</span>
                 </div>

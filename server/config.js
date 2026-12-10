@@ -57,6 +57,20 @@ const config = {
     // Hinter Reverse Proxy (nginx/Traefik/Caddy) auf z.B. "1" setzen, damit req.ip stimmt
     TRUST_PROXY: process.env.TRUST_PROXY || false,
 
+    // Optional: Anmeldung per OpenID Connect (z.B. Keycloak). Aktiv, wenn Issuer, Client-ID und Redirect-URI gesetzt sind.
+    OIDC_ISSUER: (process.env.OIDC_ISSUER || '').replace(/\/+$/, ''),
+    OIDC_CLIENT_ID: process.env.OIDC_CLIENT_ID || '',
+    // Leer = öffentlicher Client (nur PKCE)
+    OIDC_CLIENT_SECRET: process.env.OIDC_CLIENT_SECRET || '',
+    OIDC_REDIRECT_URI: process.env.OIDC_REDIRECT_URI || '',
+    OIDC_SCOPES: process.env.OIDC_SCOPES || 'openid profile email',
+    // Mitglieder dieser Gruppe (Claim "groups") werden Admin; leer = Admin-Rechte nicht über OIDC steuern
+    OIDC_ADMIN_GROUP: process.env.OIDC_ADMIN_GROUP || '',
+    // 1 = beim Öffnen still anmelden, wenn beim Anbieter schon eine Sitzung besteht
+    OIDC_AUTO_LOGIN: process.env.OIDC_AUTO_LOGIN === '1',
+    // 1 = lokale Anmeldung und Registrierung abschalten
+    OIDC_ONLY: process.env.OIDC_ONLY === '1',
+
     // Kommagetrennte Liste fremder Origins, die die API nutzen dürfen (Standard: keine)
     ALLOWED_ORIGINS: (process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean),
 
@@ -72,5 +86,12 @@ const config = {
     TLS_PFX_PATH: process.env.TLS_PFX_PATH || '',
     TLS_PFX_PASSPHRASE: process.env.TLS_PFX_PASSPHRASE || '',
 };
+
+config.OIDC_ENABLED = !!(config.OIDC_ISSUER && config.OIDC_CLIENT_ID && config.OIDC_REDIRECT_URI);
+for (const [name, url] of [['OIDC_ISSUER', config.OIDC_ISSUER], ['OIDC_REDIRECT_URI', config.OIDC_REDIRECT_URI]]) {
+    if (url && !/^https:\/\//i.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)[:/]/i.test(url)) {
+        throw new Error(`${name} muss mit https:// beginnen.`);
+    }
+}
 
 module.exports = config;

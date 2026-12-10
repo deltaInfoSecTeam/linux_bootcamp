@@ -73,9 +73,11 @@ db.exec(`
 
 // Spalten für ältere Datenbanken nachrüsten
 const userColumns = db.prepare('PRAGMA table_info(users)').all().map(c => c.name);
-for (const [col, def] of [['is_admin', 'INTEGER DEFAULT 0'], ['token_version', 'INTEGER DEFAULT 0']]) {
+for (const [col, def] of [['is_admin', 'INTEGER DEFAULT 0'], ['token_version', 'INTEGER DEFAULT 0'], ['oidc_sub', 'TEXT']]) {
     if (!userColumns.includes(col)) db.exec(`ALTER TABLE users ADD COLUMN ${col} ${def}`);
 }
+
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_oidc_sub ON users(oidc_sub) WHERE oidc_sub IS NOT NULL');
 
 // Altbestand: Klartext-Recovery-Codes hashen und LLM-Konfigurationen verschlüsseln
 db.transaction(() => {
@@ -114,6 +116,10 @@ module.exports = {
         ).run(username, passwordHash, hashRecoveryCode(code), isAdmin ? 1 : 0);
         return { id: Number(info.lastInsertRowid), recovery_code: code };
     },
+
+    getUserIdByOidcSub: (sub) => db.prepare('SELECT id FROM users WHERE oidc_sub = ?').get(sub)?.id,
+    setOidcSub: (userId, sub) => db.prepare('UPDATE users SET oidc_sub = ? WHERE id = ?').run(sub, userId),
+    usernameExists: (username) => !!db.prepare('SELECT 1 FROM users WHERE username = ? COLLATE NOCASE').get(username),
 
     verifyRecoveryCode: (user, code) => verifyRecoveryCode(code, user.recovery_code),
 
