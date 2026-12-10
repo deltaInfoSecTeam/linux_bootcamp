@@ -12,6 +12,7 @@ const userRouter = require('./routes/user');
 const setupRouter = require('./routes/setup');
 const content = require('./routes/content');
 const oidcRouter = require('./routes/oidc');
+const portalRouter = require('./routes/portal');
 const setup = require('./setup');
 
 const app = express();
@@ -40,6 +41,7 @@ if (config.OIDC_ENABLED && config.OIDC_ONLY) { // nur Single Sign-on: lokale Anm
 app.use('/api/oidc', oidcRouter);
 app.use('/api/setup', setupRouter); // Erst-Einrichtung, vor allen Routen mit Login-Pflicht
 app.use('/api', authRouter);
+app.use('/api/portal', portalRouter); // Adresse für "Zurück zum Portal", öffentlich
 app.use('/api/content', content.publicRouter); // öffentlich lesbar, vor den Routen mit Login-Pflicht
 app.use('/api/admin/content', content.adminRouter);
 app.use('/api/admin', adminRouter);

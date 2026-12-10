@@ -1,4 +1,4 @@
-const CACHE_NAME = 'linux-bootcamp-v202';
+const CACHE_NAME = 'linux-bootcamp-v203';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS_TO_CACHE = [
   './manifest.json',
   './css/brand.css',
   './css/styles.css',
+  './css/portal.css',
   './js/theme.js',
   './js/brand.js',
   './fonts/jetbrains-mono-latin-var.woff2',
@@ -23,6 +24,7 @@ const ASSETS_TO_CACHE = [
   './js/main.js',
   './js/generator.js',
   './js/content.js',
+  './js/portal.js',
   './img/ranks/Schuetze.svg',
   './img/ranks/Gefreiter.svg',
   './img/ranks/Obergefreiter.svg',
