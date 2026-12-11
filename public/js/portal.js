@@ -4,11 +4,10 @@
 //   <div data-slot="portal" hidden></div>
 //   <script src="js/portal.js" defer></script>
 // Die Adresse kommt vom Server (/api/portal, aus PORTAL_URL). Ohne Adresse bleibt der Slot leer.
+// Aussehen kommt aus dem CD: .dis-back (ab v1.11.0, RULES.md 1.12), kein eigenes CSS oder SVG.
 (() => {
     'use strict';
     const api = window.location.origin;
-
-    const ARROW = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
 
     async function init() {
         const slots = document.querySelectorAll('[data-slot="portal"]');
@@ -25,9 +24,9 @@
                 return;
             }
             const a = document.createElement('a');
-            a.className = 'portal-link';
+            a.className = 'dis-back';
             a.href = url;
-            a.innerHTML = ARROW + '<span>Zurück zum Portal</span>';
+            a.textContent = 'Zurück zum Portal';
             slot.textContent = '';
             slot.appendChild(a);
             slot.hidden = false;
