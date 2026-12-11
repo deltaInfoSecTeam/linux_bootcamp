@@ -1,4 +1,4 @@
-const CACHE_NAME = 'linux-bootcamp-v205';
+const CACHE_NAME = 'linux-bootcamp-v206';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -81,6 +81,15 @@ self.addEventListener('fetch', (event) => {
   const reqUrl = new URL(event.request.url);
   if (event.request.method !== 'GET' || reqUrl.origin !== self.location.origin || reqUrl.pathname.startsWith('/api/')) {
       return;
+  }
+
+  // Page loads: network first. Behind the login proxy an expired session answers with a
+  // redirect to the sign-in page; serving the cached page instead left a blank app whose
+  // API calls all failed. The cache only helps when the network is unreachable (offline).
+  if (event.request.mode === 'navigate') {
+    event.respondWith(fetch(event.request).catch(() =>
+      caches.match(event.request).then((r) => r || caches.match('./index.html'))));
+    return;
   }
 
   // Corporate-design assets (crest, brand CSS/JS): network first, so a swapped
