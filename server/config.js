@@ -71,6 +71,10 @@ const config = {
     // 1 = lokale Anmeldung und Registrierung abschalten
     OIDC_ONLY: process.env.OIDC_ONLY === '1',
 
+    // Vom App-Launcher gesetzt: Updates laufen dann nur über den Launcher, der eigene Update-Agent bleibt aus
+    LAUNCHER_MANAGED: process.env.LAUNCHER_MANAGED === '1',
+    LAUNCHER_URL: /^https:\/\/[a-z0-9.-]+\/?$/i.test(process.env.LAUNCHER_URL || '') ? process.env.LAUNCHER_URL : '',
+
     // Kommagetrennte Liste fremder Origins, die die API nutzen dürfen (Standard: keine)
     ALLOWED_ORIGINS: (process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean),
 

@@ -231,6 +231,8 @@ sudo ./scripts/update-agent.sh install
 
 Ohne Agent geht es wie bisher von Hand: `git pull --ff-only && ./scripts/install.sh`.
 
+**Unter einem App-Launcher** setzt der Launcher `LAUNCHER_MANAGED=1`. Dann aktualisiert nur der Launcher, der Update-Agent wird nicht gebraucht. **Management / System** zeigt statt der Knöpfe einen Hinweis mit Link zum Launcher (`LAUNCHER_URL`).
+
 **Bestehende Installation mit altem Agenten:** Der Agent heißt jetzt `linux-bootcamp-update-agent` (Units `linux-bootcamp-update.*`). Damit nicht zwei Agenten denselben Auftrag ausführen, richtet `./scripts/install.sh` den neuen nicht ein, solange der alte da ist, und zeigt stattdessen diesen Befehl, der den alten einmal entfernt und den neuen einrichtet:
 
 ```bash

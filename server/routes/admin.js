@@ -96,6 +96,13 @@ function placeRequest(name, user) {
     fs.writeFileSync(file, String(user || '').replace(/[^A-Za-z0-9._@-]/g, '').slice(0, 40) + '\n', { mode: 0o644 });
 }
 
+// Unter dem App-Launcher aktualisiert nur der Launcher. Kein Auftrag in data/update/, nur der Verweis.
+router.use('/update', (req, res, next) => {
+    if (!config.LAUNCHER_MANAGED) return next();
+    if (req.method === 'GET') return res.json({ success: true, managed: true, launcher_url: config.LAUNCHER_URL });
+    res.status(409).json({ error: 'Updates laufen über den App-Launcher.' });
+});
+
 router.get('/update', (req, res) => {
     const status = readUpdateFile('status.json');
     res.json({
