@@ -1,10 +1,10 @@
 # deltaInfoSec corporate design – central brand layer, copied in unchanged
 # Do not edit the files listed below in this project.
-version 1.3.4
-commit c511296
-10a2be1db59e8c54ae4e2321311141399f0d211a2d876f9254a6d2270560992c css/brand.css
-4e357b848ecf1d0f6cb5ffcb17320cff32d7fbd1b7d9f9bfadb11d6d505cc604 js/brand.js
-9af2e880e78d7ff836d0c6a9e91ece5ed96d0e988e4c21067200af23f67dd528 js/theme.js
+version 1.11.0
+commit 97b21f2
+aa5c9937d836c4ea7a9d78d4a68af53a52b762c3415327acad7ffba8d88e54d3 css/brand.css
+bece9eefd57bc882a95b96bc9d687129eb48efb99a0537cacf26914e8421553d js/brand.js
+0956240200bac2000c95f77710e91d4e2d361e41351db5e4fc711701a36c7212 js/theme.js
 d8188600846f4100acc72730c0576d8abca97ae837c2dbf188362df2fa785d82 fonts/jetbrains-mono-latin-var.woff2
 bb1c26eb6fe1839e3759548777c8a35b9495ce4878a4b833b1b63d43ff313a4b fonts/LICENSE-JetBrainsMono.txt
 ea35ed11ac039b71c83ed135dda555524994c44708a16ae0dbd2c07c46db36a4 img/brand/wappen.svg

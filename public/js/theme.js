@@ -1,8 +1,8 @@
 // Theme and motion handling for the deltaInfoSec brand layer.
 // Load in <head> (no defer) so theme and motion are applied before first paint.
 //   <button data-theme-toggle>   light / dark (dark is the default)
-//   <button data-motion-toggle>  animations on / off (on is the default; the
-//                                system setting "reduce motion" always wins)
+//   <button data-motion-toggle>  animations on / off (off is the default to save
+//                                CPU; the system setting "reduce motion" always wins)
 // Both choices are remembered per browser.
 (function () {
     var root = document.documentElement;
@@ -23,7 +23,8 @@
 
     var saved = read('dis-theme');
     if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
-    if (read('dis-motion') === 'off') root.setAttribute('data-motion', 'off');
+    // Animations only run after an explicit opt-in via the motion toggle
+    if (read('dis-motion') !== 'on') root.setAttribute('data-motion', 'off');
 
     document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {

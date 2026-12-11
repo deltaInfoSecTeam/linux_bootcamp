@@ -70,6 +70,9 @@ app.get('/ca.crt', (req, res) => {
     res.send(pem);
 });
 
+// Alte Adresse des Fragen-Generators (jetzt Management → Content → Generator)
+app.get('/generator.html', (req, res) => res.redirect(301, './'));
+
 // --- Frontend: ausschließlich der public/-Ordner wird ausgeliefert ---
 app.use(express.static(config.PUBLIC_DIR, {
     dotfiles: 'deny',

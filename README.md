@@ -280,7 +280,7 @@ npm start
 │   ├── middleware/    auth, rateLimit, security (CSP & Header)
 │   └── routes/        auth, admin, content, user, proxy, setup
 ├── public/            Frontend – nur dieser Ordner wird ausgeliefert
-│   ├── index.html  generator.html (Weiterleitung)  manifest.json  sw.js  BRAND_VERSION
+│   ├── index.html  manifest.json  sw.js  BRAND_VERSION
 │   ├── css/           brand.css (Corporate Design), styles.css (App)
 │   ├── fonts/         JetBrains Mono (selbst gehostet, SIL OFL)
 │   ├── img/brand/     wappen.svg (zentrales Wappen), App-Icons

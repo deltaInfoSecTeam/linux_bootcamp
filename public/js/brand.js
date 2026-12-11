@@ -27,7 +27,7 @@
         var ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        var FRAME_MS = 33;           // ~30 fps
+        var FRAME_MS = 66;           // ~15 fps, slow rotation needs no more
         var TURN = 0.000052;         // radians per ms: one turn in about two minutes
         var TILT = -0.38;            // axis tilt towards the viewer
         var MAX_ARCS = 7;
@@ -70,7 +70,7 @@
         }
 
         function resize() {
-            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            dpr = 1;                     // background art: full resolution is not worth the CPU
             w = canvas.clientWidth; h = canvas.clientHeight;
             canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -281,8 +281,34 @@
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     }
 
+    /* ---------- View switch: [data-dis-viewswitch] toggles every .dis-views of the page ----------
+       Default table, choice stored per page. Fires "dis:view" with detail.view. */
+    function viewSwitch() {
+        if (!document.querySelector('[data-dis-viewswitch]')) return;
+        var key = 'dis-view:' + location.pathname;
+        function apply(v) {
+            document.querySelectorAll('.dis-views').forEach(function (el) { el.dataset.view = v; });
+            document.querySelectorAll('[data-dis-viewswitch] [data-dis-view]').forEach(function (b) {
+                var on = b.dataset.disView === v;
+                b.classList.toggle('is-active', on);
+                b.setAttribute('aria-pressed', String(on));
+            });
+            document.dispatchEvent(new CustomEvent('dis:view', { detail: { view: v } }));
+        }
+        var saved = null;
+        try { saved = localStorage.getItem(key); } catch (e) {}
+        apply(saved === 'tiles' ? 'tiles' : 'table');
+        document.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-dis-viewswitch] [data-dis-view]');
+            if (!b) return;
+            apply(b.dataset.disView);
+            try { localStorage.setItem(key, b.dataset.disView); } catch (err) {}
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         sidebarToggle();
+        viewSwitch();
         fitStats();
         var canvas = document.querySelector('.dis-globe');
         if (canvas) startGlobe(canvas);
