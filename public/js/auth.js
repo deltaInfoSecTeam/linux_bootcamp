@@ -776,6 +776,14 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         const s = d.status || {}, r = d.run || {};
         const $u = id => document.getElementById(id);
+        // Unter dem App-Launcher: keine eigenen Update-Knöpfe, nur der Verweis auf den Launcher
+        if (d.managed) {
+            secAdminSystem.querySelector('.upd-grid').style.display = 'none';
+            ['upd-run', 'upd-logbox', 'upd-noagent'].forEach(id => { $u(id).hidden = true; });
+            $u('upd-managed').hidden = false;
+            if (/^https:\/\//.test(d.launcher_url || '')) { $u('upd-managed-link').href = d.launcher_url; $u('upd-managed-link').hidden = false; }
+            return;
+        }
         const running = r.state === 'running' || d.pending.includes('apply.req');
         $u('upd-noagent').hidden = d.agent;
         const cur = String(s.current || ''), sp = cur.indexOf(' ');
