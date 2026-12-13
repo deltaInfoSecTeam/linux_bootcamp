@@ -348,7 +348,7 @@ module.exports = {
                         'IPv6 ist aktiv, das ist unsicher.'
                     ],
                     correct: 1,
-                    keywords: [['2375', 'dockerd', 'daemon', 'api'], ['2375', 'tls', 'verschlüssel', 'verschluessel', 'netz', 'tcp', 'erreichbar', 'offen', 'authentifiz', 'ungeschützt', 'ungeschuetzt']],
+                    keywords: [['2375', 'dockerd', 'daemon', 'api'], ['tls', 'verschlüssel', 'verschluessel', 'netz', 'tcp', 'erreichbar', 'offen', 'authentifiz', 'ungeschützt', 'ungeschuetzt']],
                     hint: 'Eine Zeile gehört nicht docker-proxy, sondern dockerd selbst.',
                     finding: { level: 'BEFUND', text: 'dockerd lauscht auf **2375**, dem Port **ohne TLS**. Wer ihn erreicht, steuert Docker ohne Anmeldung und ist damit root auf dem Host. Standard ist nur der Unix-Socket. Wenn Fernzugriff nötig ist: Port 2376 mit `--tlsverify`.' }
                 },
