@@ -5,7 +5,7 @@ const express = require('express');
 const db = require('../db');
 const { authenticateToken } = require('../middleware/auth');
 
-const ROOMS = [require('../rooms/docker-audit')];
+const ROOMS = [require('../rooms/docker-audit'), require('../rooms/kubernetes-audit')];
 const byId = new Map(ROOMS.map(r => [r.id, r]));
 const LEVELS = ['leicht', 'mittel', 'schwer'];
 
