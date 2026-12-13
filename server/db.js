@@ -71,6 +71,27 @@ db.exec(`
   );
 `);
 
+// Geführte Räume: gelöste Aufgaben je Nutzer. Inhalte und Lösungen liegen in server/rooms/.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS room_progress (
+    user_id INTEGER NOT NULL,
+    room_id TEXT NOT NULL,
+    question_id TEXT NOT NULL,
+    hint_used INTEGER NOT NULL DEFAULT 0,
+    solved_at DATETIME,
+    xp_awarded INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (user_id, room_id, question_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  );
+  CREATE TABLE IF NOT EXISTS room_level (
+    user_id INTEGER NOT NULL,
+    room_id TEXT NOT NULL,
+    level TEXT NOT NULL,
+    PRIMARY KEY (user_id, room_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  );
+`);
+
 // Spalten für ältere Datenbanken nachrüsten
 const userColumns = db.prepare('PRAGMA table_info(users)').all().map(c => c.name);
 for (const [col, def] of [['is_admin', 'INTEGER DEFAULT 0'], ['token_version', 'INTEGER DEFAULT 0'], ['oidc_sub', 'TEXT']]) {
@@ -194,6 +215,34 @@ module.exports = {
         if (!user) return null;
         return db.prepare('SELECT COUNT(*) + 1 AS rank FROM users WHERE xp > ?').get(user.xp).rank;
     },
+
+    // --- Geführte Räume ---
+    getRoomProgress: (userId, roomId) =>
+        db.prepare('SELECT question_id, hint_used, solved_at FROM room_progress WHERE user_id = ? AND room_id = ?').all(userId, roomId),
+
+    // Stufe je Raum: leicht = Auswahl, mittel/schwer = eintippen; fest ab der ersten Wahl
+    getRoomLevel: (userId, roomId) =>
+        db.prepare('SELECT level FROM room_level WHERE user_id = ? AND room_id = ?').get(userId, roomId)?.level || null,
+
+    setRoomLevel: (userId, roomId, level) =>
+        db.prepare('INSERT OR IGNORE INTO room_level (user_id, room_id, level) VALUES (?, ?, ?)').run(userId, roomId, level).changes === 1,
+
+    markRoomHint: (userId, roomId, questionId) =>
+        db.prepare(`INSERT INTO room_progress (user_id, room_id, question_id, hint_used) VALUES (?, ?, ?, 1)
+                    ON CONFLICT (user_id, room_id, question_id) DO UPDATE SET hint_used = 1`).run(userId, roomId, questionId),
+
+    // Löst eine Aufgabe genau einmal und schreibt die XP gut (eine Transaktion, kein doppeltes Gutschreiben)
+    solveRoomQuestion: db.transaction((userId, roomId, questionId, fullXp) => {
+        const row = db.prepare('SELECT hint_used, solved_at FROM room_progress WHERE user_id = ? AND room_id = ? AND question_id = ?')
+            .get(userId, roomId, questionId);
+        if (row?.solved_at) return 0;
+        const xp = row?.hint_used ? Math.floor(fullXp / 2) : fullXp;
+        db.prepare(`INSERT INTO room_progress (user_id, room_id, question_id, solved_at, xp_awarded) VALUES (?, ?, ?, datetime('now'), ?)
+                    ON CONFLICT (user_id, room_id, question_id) DO UPDATE SET solved_at = excluded.solved_at, xp_awarded = excluded.xp_awarded`)
+            .run(userId, roomId, questionId, xp);
+        db.prepare('UPDATE users SET xp = xp + ?, answered_total = answered_total + 1, correct_total = correct_total + 1 WHERE id = ?').run(xp, userId);
+        return xp;
+    }),
 
     // --- Inhalte (Management / Content) ---
     listContent: () => ({

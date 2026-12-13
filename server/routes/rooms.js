@@ -1,0 +1,148 @@
+// Geführte Räume: Schritte streng der Reihe nach, Prüfung und XP nur auf dem Server.
+// Gesuchte Kommandos, richtige Auswahl und Stichwörter verlassen den Server nie.
+// Stufen: leicht = Befunde per Auswahl, mittel = Befunde eintippen, schwer = eintippen ohne Tipps.
+const express = require('express');
+const db = require('../db');
+const { authenticateToken } = require('../middleware/auth');
+
+const ROOMS = [require('../rooms/docker-audit')];
+const byId = new Map(ROOMS.map(r => [r.id, r]));
+const LEVELS = ['leicht', 'mittel', 'schwer'];
+
+const router = express.Router();
+router.use(authenticateToken);
+
+// Bremse gegen Durchprobieren: 30 Versuche pro Minute und Nutzer
+const attempts = new Map();
+function tooManyAttempts(userId) {
+    const now = Date.now();
+    const list = (attempts.get(userId) || []).filter(t => now - t < 60000);
+    list.push(now);
+    attempts.set(userId, list);
+    return list.length > 30;
+}
+
+// Kommando: Leerraum vereinheitlichen, führendes sudo (auch mehrfach) ist optional
+const normCmd = (s) => String(s).trim().replace(/\s+/g, ' ').replace(/^(sudo )+/i, '');
+// Freitext: Kleinschreibung, Umlaute ausgeschrieben
+const normText = (s) => String(s).toLowerCase()
+    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .replace(/\s+/g, ' ');
+const keywordsHit = (step, text) => step.keywords.every(group => group.some(k => normText(text).includes(normText(k))));
+
+const allSteps = (room) => room.tasks.flatMap(t => t.steps);
+
+function roomState(room, userId) {
+    const prog = new Map(db.getRoomProgress(userId, room.id).map(r => [r.question_id, r]));
+    const steps = allSteps(room);
+    const solvedCount = steps.filter(s => prog.get(s.id)?.solved_at).length;
+    const nextId = (steps.find(s => !prog.get(s.id)?.solved_at) || {}).id || null;
+    return { prog, steps, solvedCount, nextId };
+}
+
+function publicStep(step, p, unlocked, level) {
+    const out = { id: step.id, type: step.type, prompt: step.prompt, xp: step.xp, ref: step.ref || null, unlocked, solved: !!p?.solved_at, hintUsed: !!p?.hint_used };
+    if (p?.hint_used) out.hint = step.hint;
+    if (step.type === 'finding' && unlocked && level === 'leicht') out.choices = step.choices;
+    if (p?.solved_at) {
+        if (step.type === 'cmd') Object.assign(out, { command: step.display, output: step.output, note: step.note });
+        else Object.assign(out, { finding: step.finding, solution: step.choices[step.correct] });
+    }
+    return out;
+}
+
+router.get('/', (req, res) => {
+    res.json(ROOMS.map(r => {
+        const s = roomState(r, req.user.id);
+        return { id: r.id, title: r.title, summary: r.summary, banner: r.banner, briefing: r.briefing, host: r.host, user: r.user, difficulty: r.difficulty, timeLimitMin: r.timeLimitMin, total: s.steps.length, solved: s.solvedCount, level: db.getRoomLevel(req.user.id, r.id) };
+    }));
+});
+
+router.get('/:id', (req, res) => {
+    const room = byId.get(req.params.id);
+    if (!room) return res.status(404).json({ error: 'Raum nicht gefunden' });
+    const level = db.getRoomLevel(req.user.id, room.id);
+    const s = roomState(room, req.user.id);
+    let open = !!level; // ohne Stufe ist noch nichts freigeschaltet
+    const tasks = room.tasks.map(t => {
+        const taskUnlocked = open;
+        const steps = t.steps.map(step => {
+            const unlocked = open;
+            if (step.id === s.nextId) open = false;
+            return publicStep(step, s.prog.get(step.id), unlocked, level);
+        });
+        // gesperrte Aufgaben zeigen nur ihren Titel
+        return taskUnlocked ? { id: t.id, title: t.title, intro: t.intro, unlocked: true, steps } : { id: t.id, title: t.title, unlocked: false };
+    });
+    res.json({ id: room.id, title: room.title, summary: room.summary, banner: room.banner, briefing: room.briefing, host: room.host, user: room.user, timeLimitMin: room.timeLimitMin, level, total: s.steps.length, solved: s.solvedCount, tasks });
+});
+
+router.post('/:id/level', (req, res) => {
+    const room = byId.get(req.params.id);
+    if (!room) return res.status(404).json({ error: 'Raum nicht gefunden' });
+    const level = req.body?.level;
+    if (!LEVELS.includes(level)) return res.status(400).json({ error: 'Unbekannte Stufe' });
+    if (!db.setRoomLevel(req.user.id, room.id, level)) return res.status(409).json({ error: 'Stufe ist bereits gewählt' });
+    res.json({ level });
+});
+
+function findOpenStep(req, res) {
+    const room = byId.get(req.params.id);
+    if (!room) { res.status(404).json({ error: 'Raum nicht gefunden' }); return null; }
+    const level = db.getRoomLevel(req.user.id, room.id);
+    if (!level) { res.status(409).json({ error: 'Erst eine Stufe wählen' }); return null; }
+    const s = roomState(room, req.user.id);
+    const step = s.steps.find(x => x.id === req.body?.stepId);
+    if (!step) { res.status(400).json({ error: 'Unbekannter Schritt' }); return null; }
+    if (s.prog.get(step.id)?.solved_at) { res.status(409).json({ error: 'Schritt bereits gelöst' }); return null; }
+    if (step.id !== s.nextId) { res.status(403).json({ error: 'Erst den vorherigen Schritt lösen' }); return null; }
+    return { room, step, level };
+}
+
+function solve(req, room, step) {
+    const xp = db.solveRoomQuestion(req.user.id, room.id, step.id, step.xp);
+    const user = db.getUserById(req.user.id);
+    user.rank = db.getUserRank(user.id);
+    delete user.token_version;
+    return { correct: true, xp, user };
+}
+
+router.post('/:id/answer', (req, res) => {
+    if (tooManyAttempts(req.user.id)) return res.status(429).json({ error: 'Zu viele Versuche. Kurz warten.' });
+    const found = findOpenStep(req, res);
+    if (!found) return;
+    const { room, step, level } = found;
+    const answer = req.body?.answer;
+
+    if (step.type === 'cmd') {
+        if (typeof answer !== 'string' || !answer.trim() || answer.length > 200) return res.status(400).json({ error: 'Ungültige Eingabe' });
+        const cmd = normCmd(answer);
+        if (!step.commands.some(re => re.test(cmd))) {
+            const near = (step.near || []).find(n => n.match.test(cmd));
+            return res.json(near ? { correct: false, output: near.output, note: near.note } : { correct: false });
+        }
+        return res.json({ ...solve(req, room, step), command: step.display, output: step.output, note: step.note });
+    }
+
+    let ok;
+    if (level === 'leicht') {
+        const idx = Number(answer);
+        if (!Number.isInteger(idx) || idx < 0 || idx >= step.choices.length) return res.status(400).json({ error: 'Ungültige Auswahl' });
+        ok = idx === step.correct;
+    } else {
+        if (typeof answer !== 'string' || !answer.trim() || answer.length > 300) return res.status(400).json({ error: 'Ungültige Eingabe' });
+        ok = keywordsHit(step, answer);
+    }
+    if (!ok) return res.json({ correct: false });
+    res.json({ ...solve(req, room, step), finding: step.finding, solution: step.choices[step.correct] });
+});
+
+router.post('/:id/hint', (req, res) => {
+    const found = findOpenStep(req, res);
+    if (!found) return;
+    if (found.level === 'schwer') return res.status(403).json({ error: 'Auf Stufe schwer gibt es keine Tipps' });
+    db.markRoomHint(req.user.id, found.room.id, found.step.id);
+    res.json({ hint: found.step.hint });
+});
+
+module.exports = router;

@@ -13,6 +13,7 @@ const setupRouter = require('./routes/setup');
 const content = require('./routes/content');
 const oidcRouter = require('./routes/oidc');
 const portalRouter = require('./routes/portal');
+const roomsRouter = require('./routes/rooms');
 const setup = require('./setup');
 
 const app = express();
@@ -46,6 +47,7 @@ app.use('/api/content', content.publicRouter); // öffentlich lesbar, vor den Ro
 app.use('/api/admin/content', content.adminRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api', proxyRouter);
+app.use('/api/rooms', roomsRouter); // geführte Räume, eigene Login-Pflicht
 app.use('/api', userRouter); // enthält authenticateToken für alle übrigen /api-Routen
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Unbekannter API-Endpunkt' }));

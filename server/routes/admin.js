@@ -26,7 +26,7 @@ router.get('/exams', (req, res) => {
 router.get('/exams/:id', (req, res) => {
     const examId = toId(req.params.id);
     const exam = examId && db.getExamDetailsAdmin(examId);
-    if (!exam) return res.status(404).json({ error: 'Klausur nicht gefunden' });
+    if (!exam) return res.status(404).json({ error: 'Examen nicht gefunden' });
     res.json({ success: true, examData: parseExamData(exam.exam_data) });
 });
 

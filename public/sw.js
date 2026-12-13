@@ -1,4 +1,4 @@
-const CACHE_NAME = 'linux-bootcamp-v207';
+const CACHE_NAME = 'linux-bootcamp-v222';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -23,6 +23,7 @@ const ASSETS_TO_CACHE = [
   './js/generator.js',
   './js/content.js',
   './js/portal.js',
+  './js/rooms.js',
   './img/ranks/Schuetze.svg',
   './img/ranks/Gefreiter.svg',
   './img/ranks/Obergefreiter.svg',
