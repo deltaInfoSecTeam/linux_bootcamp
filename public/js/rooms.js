@@ -1,0 +1,295 @@
+// Räume: Ansicht, Stufenwahl, Kommando-Terminal und Befunde.
+// Prüfung, Reihenfolge und XP liegen vollständig auf dem Server (server/routes/rooms.js).
+(function () {
+    const main = document.getElementById('rooms-main');
+    const box = document.getElementById('rooms-content');
+    const btnOpen = document.getElementById('mode-rooms');
+    if (!main || !box || !btnOpen) return;
+
+    const OTHER_VIEWS = ['quiz-main', 'admin-main', 'admin-content-main', 'leaderboard-main'];
+    const LEVELS = {
+        leicht: { label: 'Leicht', text: 'Kommandos tippst du selbst. Bei den Befunden wählst du aus vier Antworten.' },
+        mittel: { label: 'Mittel', text: 'Alles wird getippt, auch die Befunde in eigenen Worten. Tipps kosten die halben XP.' },
+        schwer: { label: 'Schwer', text: 'Alles wird getippt. Es gibt keine Tipps, wie bei einer echten Prüfung.' }
+    };
+    let room = null;
+    let timer = null;
+
+    const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const timerKey = (id) => 'room_start_' + id;
+
+    async function api(path, body) {
+        const res = await fetch(`${API_URL}/api/rooms${path}`, {
+            method: body ? 'POST' : 'GET',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${currentToken}` },
+            body: body ? JSON.stringify(body) : undefined
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Fehler ' + res.status);
+        return data;
+    }
+
+    function show() {
+        OTHER_VIEWS.forEach(id => { const v = document.getElementById(id); if (v) v.style.display = 'none'; });
+        main.style.display = 'flex';
+        document.querySelectorAll('#mode-quiz, #mode-flashcard, #mode-exam, #mode-rooms').forEach(b => b.classList.remove('active'));
+        btnOpen.classList.add('active');
+    }
+    function hide() { stopTimer(); main.style.display = 'none'; btnOpen.classList.remove('active'); }
+    function close() {
+        hide();
+        document.getElementById('quiz-main').style.display = 'flex';
+        document.getElementById('mode-quiz').click();
+    }
+
+    // --- Raumliste ---
+    async function openList() {
+        if (!currentToken) { showToast('Räume brauchen eine Anmeldung.', 'error'); document.getElementById('login-modal').style.display = 'flex'; return; }
+        show();
+        stopTimer();
+        box.innerHTML = '<p class="room-muted">Lade Räume ...</p>';
+        try {
+            const rooms = await api('');
+            box.innerHTML = `<div class="room-head"><h2>Räume</h2><button class="btn-secondary room-close" title="Schließen">X</button></div>
+                <p class="room-lead">Ein Raum ist ein Einsatz an einem Beispielsystem. Du tippst die Kommandos, die du auch an einem echten Host eingeben würdest, und bewertest, was du siehst. Ein eigener Rechner ist nicht nötig.</p>
+                ${rooms.map(r => `<div class="room-tile" data-room="${esc(r.id)}">
+                    ${banner(r)}
+                    <div class="room-tile-head"><strong>${esc(r.title)}</strong><span class="room-tag">${esc(r.difficulty)}</span><span class="room-tag">${r.timeLimitMin} Min</span>${r.level ? `<span class="room-tag room-tag--${esc(r.level)}">${esc(LEVELS[r.level].label)}</span>` : ''}</div>
+                    ${r.level ? `<p>${esc(r.summary)}</p>${bar(r.solved, r.total)}
+                        <button class="mode-btn active room-start">${r.solved === r.total ? 'Bericht ansehen' : 'Weitermachen'}</button>`
+                    : `${briefing(r)}${levelPick()}`}
+                </div>`).join('')}`;
+            box.querySelector('.room-close').onclick = close;
+            box.querySelectorAll('.room-tile').forEach(t => {
+                const id = t.dataset.room;
+                const start = t.querySelector('.room-start');
+                if (start) start.onclick = () => openRoom(id);
+                t.querySelectorAll('.room-level-btn').forEach(b => b.onclick = async () => {
+                    try { await api(`/${encodeURIComponent(id)}/level`, { level: b.dataset.level }); safeSet(timerKey(id), String(Date.now())); await openRoom(id); }
+                    catch (e) { showToast(e.message, 'error'); }
+                });
+            });
+        } catch (e) { box.innerHTML = `<p class="room-muted">${esc(e.message)}</p>`; }
+    }
+
+    function bar(solved, total) {
+        const pct = total ? Math.round(solved / total * 100) : 0;
+        return `<div class="room-bar"><div style="width:${pct}%"></div></div><div class="room-muted room-small">${solved} von ${total} Schritten gelöst (${pct} %)</div>`;
+    }
+
+    // --- Raum ---
+    async function openRoom(id) {
+        try { room = await api('/' + encodeURIComponent(id)); } catch (e) { showToast(e.message, 'error'); return; }
+        if (room.level && !safeGet(timerKey(id)) && room.solved < room.total) safeSet(timerKey(id), String(Date.now()));
+        render();
+        if (room.level) startTimer(); else stopTimer();
+    }
+
+    function header() {
+        const lvl = room.level ? `<span class="room-tag room-tag--${esc(room.level)}">${esc(LEVELS[room.level].label)}</span>` : '';
+        return `<div class="room-head"><button class="btn-secondary room-back" title="Zur Raumliste">Räume</button><h2>${esc(room.title)}</h2>
+            ${lvl}<span id="room-timer" class="room-timer"></span><button class="btn-secondary room-close" title="Schließen">X</button></div>`;
+    }
+
+    const banner = (r) => r.banner ? `<pre class="room-banner" aria-hidden="true">${esc(r.banner.replace(/^\n/, ''))}</pre>` : '';
+
+    function briefing(r) {
+        const b = r.briefing;
+        return `<div class="room-mission">
+            <div class="room-mission-label">Einsatz</div>
+            <div class="room-mission-scene">${b.scene.map(p => `<p>${esc(p)}</p>`).join('')}</div>
+            <dl class="room-mission-facts">
+                <div><dt>Ziel</dt><dd><code>${esc(r.host)}</code></dd></div>
+                <div><dt>Konto</dt><dd><code>${esc(r.user)}</code> mit sudo</dd></div>
+                <div><dt>Zeitfenster</dt><dd>${r.timeLimitMin} Minuten</dd></div>
+            </dl>
+            <h3>Auftrag</h3><p>${esc(b.mission)}</p>
+            <h3>Spielregeln</h3><ul>${b.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+        </div>`;
+    }
+
+    function render() {
+        if (!room.level) return openList(); // Stufe wird in der Raumliste gewählt
+        const done = room.solved === room.total;
+        box.innerHTML = `${header()}${bar(room.solved, room.total)}
+            <details class="room-briefing-fold"><summary>Einsatz noch einmal lesen</summary>${briefing(room)}</details>
+            ${room.tasks.map(renderTask).join('')}
+            ${done ? renderReport() : ''}`;
+        wireHead();
+        wireCurrent();
+        updateTimer();
+        const cur = box.querySelector('.room-current');
+        if (cur) { cur.scrollIntoView({ block: 'start', behavior: 'smooth' }); const inp = cur.querySelector('input, textarea'); if (inp) inp.focus({ preventScroll: true }); }
+    }
+
+    function wireHead() {
+        box.querySelector('.room-close').onclick = close;
+        box.querySelector('.room-back').onclick = openList;
+    }
+
+    function levelPick() {
+        return `<div class="room-levels">
+                <h3>Wie willst du prüfen?</h3>
+                <p class="room-muted">Die Stufe gilt für den ganzen Raum und lässt sich danach nicht mehr ändern. Mit der Wahl betrittst du den Raum und die Zeit läuft.</p>
+                <div class="room-level-grid">${Object.entries(LEVELS).map(([k, v]) => `<button class="room-level-btn room-level-btn--${k}" data-level="${k}"><strong>${v.label}</strong><span>${v.text}</span></button>`).join('')}</div>
+            </div>`;
+    }
+
+    function renderTask(t, i) {
+        const num = `Aufgabe ${i + 1}`;
+        if (!t.unlocked) return `<section class="room-task room-locked"><div class="room-task-title"><span>${num}</span>${esc(t.title)}<span class="room-lock">[ GESPERRT ]</span></div></section>`;
+        const allSolved = t.steps.every(s => s.solved);
+        return `<section class="room-task">
+            <div class="room-task-title"><span>${num}</span>${esc(t.title)}${allSolved ? '<span class="room-ok">[ ERLEDIGT ]</span>' : ''}</div>
+            <p class="room-intro">${esc(t.intro)}</p>
+            ${t.steps.filter(s => s.solved || s.unlocked).map(renderStep).join('')}
+        </section>`;
+    }
+
+    const promptLine = () => `<div class="dis-term-line">┌──(<span class="dis-term-user">${esc(room.user)}㉿${esc(room.host)}</span>)-[<span class="dis-term-path">~</span>]</div>`;
+    const cmdLine = (cmd) => `<div class="dis-term-line"><span class="dis-term-hash">└─$</span> <span class="dis-term-cmd">${esc(cmd)}</span></div>`;
+    const term = (inner, cls = '') => `<div class="dis-term room-term ${cls}"><div class="dis-term-head"><span class="dis-term-title">${esc(room.user)}@${esc(room.host)}: ~</span></div><div class="dis-term-body">${inner}</div></div>`;
+    const xpLabel = (s) => `<span class="room-xp">${s.hintUsed ? Math.floor(s.xp / 2) : s.xp} XP</span>`;
+    const hintBtn = (s) => room.level === 'schwer' ? '' : `<button type="button" class="btn-secondary room-hint" ${s.hintUsed ? 'disabled' : ''} title="Ein Tipp halbiert die XP dieses Schritts">Tipp</button>`;
+    const hintText = (s) => s.hint ? `<div class="dis-alert dis-alert--info room-hinttext"><span><span class="dis-mark dis-mark--info">TIPP</span> ${esc(s.hint)}</span></div>` : '';
+
+    function renderStep(s) {
+        if (s.type === 'cmd') {
+            if (s.solved) return `<div class="room-step room-step--done"><div class="room-ask room-ask--done">${esc(s.prompt)}</div>
+                ${term(promptLine() + cmdLine(s.command) + `<pre class="dis-term-out room-out">${esc(s.output)}</pre>`, 'room-term--ok')}</div>`;
+            return `<form class="room-step room-current" data-step="${esc(s.id)}" data-type="cmd">
+                <div class="room-ask">${esc(s.prompt)} ${xpLabel(s)}</div>
+                ${term(`<div class="room-near"></div>${promptLine()}<div class="dis-term-input"><span class="dis-term-hash">└─$</span><textarea class="room-cmd" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" aria-label="Kommando eingeben" placeholder="Kommando eingeben, Enter führt aus"></textarea></div>`, 'room-term--input')}
+                <div class="room-actions"><button type="submit" class="mode-btn active">Ausführen</button>${hintBtn(s)}</div>
+                ${hintText(s)}<div class="room-feedback"></div>
+            </form>`;
+        }
+        if (s.solved) return `<div class="room-step room-step--done"><div class="room-ask room-ask--done">${esc(s.prompt)}</div>${finding(s.finding)}</div>`;
+        const input = room.level === 'leicht'
+            ? `<div class="room-choices">${s.choices.map((c, i) => `<button type="button" class="room-choice" data-i="${i}"><span class="room-choice-key">${'ABCD'[i]}</span><span>${esc(c)}</span></button>`).join('')}</div>`
+            : `<textarea class="room-text" rows="4" maxlength="300" spellcheck="false" aria-label="Befund beschreiben" placeholder="Beschreibe das Problem in einem Satz. Strg+Enter prüft."></textarea>
+               <div class="room-actions"><button type="submit" class="mode-btn active">Prüfen</button>${hintBtn(s)}</div>`;
+        return `<form class="room-step room-current room-finding-step" data-step="${esc(s.id)}" data-type="finding">
+            <div class="room-ask"><span class="room-ask-label">Befund</span>${esc(s.prompt)} ${xpLabel(s)}</div>
+            ${input}
+            ${room.level === 'leicht' ? `<div class="room-actions">${hintBtn(s)}</div>` : ''}
+            ${hintText(s)}<div class="room-feedback"></div>
+        </form>`;
+    }
+
+    function finding(f) {
+        const cls = { 'BEFUND': 'bad', 'PRÜFEN': 'warn', 'OK': 'ok' }[f.level] || 'warn';
+        return `<div class="room-finding room-${cls}"><span class="room-level">[ ${esc(f.level)} ]</span><div>${parseMarkdown(f.text)}</div></div>`;
+    }
+
+    function wireCurrent() {
+        const form = box.querySelector('form.room-current');
+        if (!form) return;
+        const hb = form.querySelector('.room-hint');
+        if (hb) hb.onclick = () => hint(form.dataset.step);
+        form.onsubmit = (ev) => { ev.preventDefault(); const f = form.querySelector('input, textarea'); if (f) submit(form, f.value.trim()); };
+        const ta = form.querySelector('textarea');
+        // Kommando: Enter führt aus. Befund: Strg+Enter prüft, Enter macht eine neue Zeile.
+        const isCmd = form.dataset.type === 'cmd';
+        if (ta) ta.onkeydown = (ev) => { if (ev.key === 'Enter' && (isCmd ? !ev.shiftKey : (ev.ctrlKey || ev.metaKey))) { ev.preventDefault(); form.requestSubmit(); } };
+        form.querySelectorAll('.room-choice').forEach(b => b.onclick = () => submit(form, Number(b.dataset.i), b));
+    }
+
+    function feedback(form, html) { form.querySelector('.room-feedback').innerHTML = html; }
+    function shake(el) { el.classList.remove('room-wrong'); void el.offsetWidth; el.classList.add('room-wrong'); }
+
+    async function submit(form, answer, choiceBtn) {
+        if (answer === '' || form.dataset.busy) return;
+        const stepId = form.dataset.step;
+        form.dataset.busy = '1';
+        try {
+            const r = await api(`/${room.id}/answer`, { stepId, answer });
+            if (!r.correct) return wrong(form, answer, r, choiceBtn);
+            currentUser = r.user;
+            try { localStorage.setItem('bootcamp_offline_user', JSON.stringify(r.user)); } catch (e) { /* ohne Speicher weiter */ }
+            updateUserUI(r.user, r.user.xp);
+            right(form, r);
+        } catch (e) { showToast(e.message, 'error'); }
+        finally { delete form.dataset.busy; }
+    }
+
+    function wrong(form, answer, r, choiceBtn) {
+        if (form.dataset.type === 'cmd') {
+            const inp = form.querySelector('textarea');
+            if (r.output) {
+                // plausibles Kommando: echte Ausgabe zeigen, aber nicht werten
+                form.querySelector('.room-near').innerHTML = promptLine() + cmdLine(answer) + `<pre class="dis-term-out room-out">${esc(r.output)}</pre>`;
+                feedback(form, `<div class="dis-alert dis-alert--warn"><span><span class="dis-mark dis-mark--warn">FAST</span> Das Kommando läuft, zeigt aber nicht alles, was gesucht ist.</span><span class="room-muted">${esc(r.note)}</span></div>`);
+            } else {
+                feedback(form, `<div class="dis-alert dis-alert--fail"><span><span class="dis-mark dis-mark--fail">FALSCH</span> Falsches Kommando: <code>${esc(answer)}</code></span><span class="room-muted">Lies die Frage noch einmal. Mit „Tipp“ bekommst du einen Hinweis.</span></div>`);
+            }
+            inp.value = '';
+            shake(form.querySelector('.room-term'));
+            inp.focus();
+            return;
+        }
+        if (choiceBtn) { choiceBtn.classList.add('room-choice--wrong'); choiceBtn.disabled = true; shake(choiceBtn); }
+        else shake(form.querySelector('textarea'));
+        feedback(form, `<div class="dis-alert dis-alert--fail"><span><span class="dis-mark dis-mark--fail">FALSCH</span> ${choiceBtn ? 'Das ist nicht das Problem.' : 'Das trifft den Kern noch nicht.'}</span><span class="room-muted">${choiceBtn ? 'Schau dir die Ausgabe oben noch einmal genau an.' : 'Nenne konkret, was vom Standard abweicht und warum das gefährlich ist.'}</span></div>`);
+    }
+
+    function right(form, r) {
+        const next = `<button type="button" class="mode-btn active room-next">Weiter</button>`;
+        if (form.dataset.type === 'cmd') {
+            form.querySelector('.room-near').innerHTML = '';
+            form.querySelector('.room-term .dis-term-body').innerHTML = promptLine() + cmdLine(r.command) + `<pre class="dis-term-out room-out">${esc(r.output)}</pre>`;
+            const t = form.querySelector('.room-term'); t.classList.remove('room-term--input'); t.classList.add('room-term--ok');
+            form.querySelector('.room-actions').remove();
+            const h = form.querySelector('.room-hinttext'); if (h) h.remove();
+            feedback(form, `<div class="room-correct"><div><span class="dis-mark dis-mark--ok">OK</span> <strong>Richtiges Kommando.</strong> <span class="room-xp">+${r.xp} XP</span></div><p>${esc(r.note)}</p>${next}</div>`);
+        } else {
+            form.querySelectorAll('.room-choice, .room-text, .room-actions, .room-hinttext').forEach(el => el.remove());
+            const sol = room.level === 'leicht' ? '' : `<p class="room-muted"><strong>Musterantwort:</strong> ${esc(r.solution)}</p>`;
+            feedback(form, `<div class="room-correct"><div><span class="dis-mark dis-mark--ok">OK</span> <strong>Richtig erkannt.</strong> <span class="room-xp">+${r.xp} XP</span></div>${sol}${finding(r.finding)}${next}</div>`);
+        }
+        form.classList.remove('room-current');
+        const btn = form.querySelector('.room-next');
+        btn.onclick = () => openRoom(room.id);
+        btn.focus({ preventScroll: true });
+    }
+
+    function renderReport() {
+        const all = room.tasks.flatMap(t => t.steps || []);
+        const order = { 'BEFUND': 0, 'PRÜFEN': 1, 'OK': 2 };
+        const list = all.map(s => s.finding).filter(Boolean).sort((a, b) => order[a.level] - order[b.level]);
+        const count = (l) => list.filter(f => f.level === l).length;
+        return `<section class="room-report"><h3>Prüfbericht ${esc(room.host)}</h3>
+            <p class="room-muted">${count('BEFUND')} Befunde, ${count('PRÜFEN')} zu prüfen, ${count('OK')} in Ordnung. Sortiert nach Dringlichkeit.</p>
+            ${list.map(finding).join('')}</section>`;
+    }
+
+    async function hint(stepId) {
+        try { await api(`/${room.id}/hint`, { stepId }); await openRoom(room.id); }
+        catch (e) { showToast(e.message, 'error'); }
+    }
+
+    // --- 10-Minuten-Zugang: nur Erzählung, XP bleiben unberührt ---
+    function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* egal */ } }
+
+    function updateTimer() {
+        const elT = document.getElementById('room-timer');
+        if (!elT || !room || !room.level) return;
+        if (room.solved === room.total) { elT.textContent = 'Prüfung abgeschlossen'; elT.className = 'room-timer room-ok'; stopTimer(); return; }
+        const start = Number(safeGet(timerKey(room.id))) || Date.now();
+        const left = room.timeLimitMin * 60 - Math.floor((Date.now() - start) / 1000);
+        if (left <= 0) { elT.textContent = 'Zugang abgelaufen'; elT.className = 'room-timer room-bad'; elT.title = 'Im Szenario ist das Konto gesperrt. Du kannst den Raum trotzdem beenden.'; return; }
+        const m = Math.floor(left / 60), sec = String(left % 60).padStart(2, '0');
+        elT.textContent = `Zugang ${m}:${sec}`;
+        elT.className = 'room-timer' + (left < 120 ? ' room-warn' : '');
+    }
+    function startTimer() { stopTimer(); timer = setInterval(updateTimer, 1000); }
+    function stopTimer() { if (timer) clearInterval(timer); timer = null; }
+
+    btnOpen.addEventListener('click', openList);
+    // Andere Ansichten schließen den Raum
+    ['mode-quiz', 'mode-flashcard', 'mode-exam', 'btn-open-leaderboard', 'btn-admin-rights', 'btn-admin-content', 'btn-admin-system'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.addEventListener('click', () => { if (main.style.display !== 'none') hide(); });
+    });
+})();

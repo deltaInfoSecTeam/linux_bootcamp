@@ -71,7 +71,7 @@ router.post('/exams', (req, res) => {
     }
     if (!Array.isArray(examData) || examData.length > MAX_EXAM_QUESTIONS
         || Buffer.byteLength(JSON.stringify(examData)) > MAX_EXAM_JSON_BYTES) {
-        return res.status(400).json({ error: 'Ungültige Klausurdaten' });
+        return res.status(400).json({ error: 'Ungültige Examensdaten' });
     }
     db.saveExam(req.user.id, grade, score, maxScore, examData);
     res.json({ success: true });
@@ -84,7 +84,7 @@ router.get('/exams', (req, res) => {
 router.get('/exams/:id', (req, res) => {
     const examId = toId(req.params.id);
     const exam = examId && db.getExamDetails(req.user.id, examId);
-    if (!exam) return res.status(404).json({ error: 'Klausur nicht gefunden' });
+    if (!exam) return res.status(404).json({ error: 'Examen nicht gefunden' });
     let examData = [];
     try { examData = JSON.parse(exam.exam_data); } catch { /* defekte Altdaten */ }
     res.json({ success: true, examData });

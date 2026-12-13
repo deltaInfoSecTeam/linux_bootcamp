@@ -253,12 +253,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if (btnOpenExams) {
         btnOpenExams.addEventListener('click', async () => {
             if (!currentToken) {
-                alert("Bitte melde dich an, um deine Klausuren zu sehen.");
+                alert("Bitte melde dich an, um deine Examen zu sehen.");
                 return;
             }
             modalExams.style.display = 'flex';
             const list = document.getElementById('exams-list');
-            list.innerHTML = '<p style="text-align: center; color: var(--dis-text-2);">Lade Klausuren...</p>';
+            list.innerHTML = '<p style="text-align: center; color: var(--dis-text-2);">Lade Examen...</p>';
             
             try {
                 const res = await fetch(API_URL + '/api/exams', {
@@ -267,7 +267,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const data = await res.json();
                 if (data.success) {
                     if (data.exams.length === 0) {
-                        list.innerHTML = '<p style="text-align: center; color: var(--dis-text-2);">Noch keine Klausuren geschrieben.</p>';
+                        list.innerHTML = '<p style="text-align: center; color: var(--dis-text-2);">Noch keine Examen abgelegt.</p>';
                         return;
                     }
                     
@@ -288,7 +288,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         
                         div.innerHTML = `
                             <div>
-                                <div style="font-weight: bold; font-size: 1.1em; color: var(--dis-matrix);">Klausur Nr.${index + 1} vom ${dateStr}</div>
+                                <div style="font-weight: bold; font-size: 1.1em; color: var(--dis-matrix);">Examen Nr. ${index + 1} vom ${dateStr}</div>
                                 <div style="color: var(--dis-text-2); font-size: 0.9em; margin-top: 5px;">Punkte: ${Number(ex.score)} / ${Number(ex.max_score)}</div>
                             </div>
                             <div style="text-align: right;">
@@ -476,7 +476,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (data.success) {
                 tbody.innerHTML = '';
                 if (data.exams.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--dis-text-2);">Keine Klausuren vorhanden.</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--dis-text-2);">Keine Examen vorhanden.</td></tr>';
                     return;
                 }
                 
@@ -505,7 +505,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             });
                             const dataD = await resD.json();
                             if (dataD.success) {
-                                let text = "--- Klausur-Einsicht ---\n\n";
+                                let text = "--- Examen-Einsicht ---\n\n";
                                 dataD.examData.forEach(m => {
                                     text += "Frage " + m.qIndex + " (" + m.pts + " Pkt)\n";
                                     text += "F: " + m.question + "\n";
@@ -518,7 +518,7 @@ document.addEventListener("DOMContentLoaded", () => {
                                 const a = document.createElement('a');
                                 const url = URL.createObjectURL(blob);
                                 a.href = url;
-                                a.download = 'Klausur_Schueler_' + id + '.txt';
+                                a.download = 'Examen_Schueler_' + id + '.txt';
                                 document.body.appendChild(a);
                                 a.click();
                                 setTimeout(() => {

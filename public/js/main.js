@@ -69,7 +69,7 @@ function bindEvents() {
         state.filteredQuestions = shuffled.slice(0, Math.min(24, shuffled.length));
         state.currentIndex = 0;
         
-        showToast("Prüfungssimulation gestartet: " + state.filteredQuestions.length + " Fragen.", 'success');
+        showToast("Examen gestartet: " + state.filteredQuestions.length + " Fragen.", 'success');
         if (typeof updateSessionStatsUI === 'function') {
             sessionAnswered = 0;
             sessionCorrect = 0;
@@ -703,14 +703,14 @@ function updateSessionTimer() {
                 elTime.style.color = 'var(--dis-danger)';
             }
             if (!state.examFinished) {
-                showToast("Zeit abgelaufen! Klausur wird beendet.", "danger");
+                showToast("Zeit abgelaufen! Examen wird beendet.", "danger");
                 finishExam();
             }
             return;
         }
         
         if (state.examFinished) {
-            if (elTime) elTime.textContent = "Klausur beendet";
+            if (elTime) elTime.textContent = "Examen beendet";
             return;
         }
         
@@ -979,9 +979,9 @@ function finishExam() {
     
     // Play a sound or show confettis? Just a toast for now.
     if (grade <= '4') {
-        showToast("Glückwunsch! Klausur bestanden.", "success");
+        showToast("Glückwunsch! Examen bestanden.", "success");
     } else {
-        showToast("Klausur leider nicht bestanden.", "danger");
+        showToast("Examen leider nicht bestanden.", "danger");
     }
     
     // Save to backend
@@ -1019,10 +1019,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             
-            let text = "--- Auswertung Prüfungssimulation ---\n\n";
+            let text = "--- Auswertung Examen ---\n\n";
             text += "Note: " + document.getElementById('exam-result-grade').textContent + " (" + document.getElementById('exam-result-grade-text').textContent + ")\n";
             text += "Punkte: " + document.getElementById('exam-result-points').textContent + " / 24\n\n";
-            text += "--- Alle Antworten der Klausur ---\n\n";
+            text += "--- Alle Antworten des Examens ---\n\n";
             
             state.examMistakes.forEach(m => {
                 text += "Frage " + m.qIndex + " (" + m.pts + " Pkt)\n";
@@ -1036,7 +1036,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const a = document.createElement('a');
             const url = URL.createObjectURL(blob);
             a.href = url;
-            a.download = 'Klausur_Auswertung.txt';
+            a.download = 'Examen_Auswertung.txt';
             document.body.appendChild(a);
             a.click();
             setTimeout(() => {
