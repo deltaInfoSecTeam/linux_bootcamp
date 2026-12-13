@@ -259,7 +259,7 @@
         const list = all.map(s => s.finding).filter(Boolean).sort((a, b) => order[a.level] - order[b.level]);
         const count = (l) => list.filter(f => f.level === l).length;
         return `<section class="room-report"><h3>Prüfbericht ${esc(room.host)}</h3>
-            <p class="room-muted">${count('BEFUND')} Befunde, ${count('PRÜFEN')} zu prüfen, ${count('OK')} in Ordnung. Sortiert nach Dringlichkeit.</p>
+            <p class="room-muted">${count('BEFUND')} ${count('BEFUND') === 1 ? 'Befund' : 'Befunde'}, ${count('PRÜFEN')} zu prüfen, ${count('OK')} in Ordnung. Sortiert nach Dringlichkeit.</p>
             ${list.map(finding).join('')}</section>`;
     }
 
