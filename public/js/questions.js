@@ -1396,5 +1396,160 @@ let QUESTIONS = [
         "topicId": 45,
         "difficulty": "schwer",
         "moreInfo": "### 1. tl;dr\nrevert = Fehler mit einem Gegen-Commit korrigieren (sicher für geteilte Branches), reset --hard = Vergangenheit löschen (nur lokal).\n---\n> **Tux-Ansage:** Einen Fehler im Dienstbuch korrigiert man mit einem Nachtrag, nicht durch Herausreißen der Seite!\n---\n### 2. Deep Dive\n```bash\ngit revert a1b2c3      # Gegen-Commit, danach normal pushen\ngit push\n\ngit reset --hard HEAD~1   # nur für lokale, noch nicht geteilte Commits\n```\n`reset` auf gepushten Commits zwingt alle anderen, ihre Kopien zu reparieren, und erfordert `push --force`.\nNotanker, wenn doch etwas verloren schien: `git reflog` zeigt, wo HEAD vorher stand.\n---\n### 3. Schaubild\n```\nrevert:  A--B--C(fehler)--D--C'\n         C' hebt C auf, alles bleibt sichtbar\n\nreset --hard B:\nvorher:  A--B--C--D\nnachher: A--B                     (C und D verworfen)\n```"
+    },
+    {
+        "id": 146,
+        "category": "Schwachstellenanalyse::1. Orientierung",
+        "question": "Ein Prüfer soll feststellen, ob ein Linux-System gehärtet wurde. Woran erkennt er eine Härtung, und was muss er dafür kennen?",
+        "answer": "An einer Abweichung vom Standardwert in die sichere Richtung. Dafür muss er den Standardwert kennen: gleich Standard = nicht gehärtet, sicherer als Standard = gehärtet (Beweis), unsicherer als Standard = geschwächt (Befund).",
+        "validationType": "concept",
+        "topicId": 46,
+        "difficulty": "leicht",
+        "moreInfo": "### 1. tl;dr\nHärtung ist eine Abweichung vom Standard. Ohne den Standardwert zu kennen, kann man keine Härtung beweisen.\n---\n> **Tux-Ansage:** Wer nicht weiß, wie das Nest normal aussieht, merkt auch nicht, dass jemand ein Schloss eingebaut hat!\n---\n### 2. Deep Dive\nJede Distribution liefert ein System mit Standardwerten aus. Ein Admin, der härtet, ändert diese Werte. Der Prüfer sucht deshalb nicht nach \"guten Werten\", sondern nach **Spuren von Änderungen**.\n\nDrei mögliche Ergebnisse je Prüfpunkt:\n- **Standard:** Wert wie ausgeliefert. Niemand hat etwas getan.\n- **Gehärtet:** Wert weicht in die sichere Richtung ab. Das ist der Beweis für Härtung.\n- **Geschwächt:** Wert weicht in die unsichere Richtung ab. Das ist ein Befund.\n\nBeispiel: `net.ipv4.conf.all.accept_redirects` steht im Standard auf 1. Findet der Prüfer 0, hat jemand gehärtet.\n\nAchtung: Manche Standardwerte sind schon sicher (z. B. ASLR mit `kernel.randomize_va_space = 2`). Dort heißt \"Standard\" nicht \"schlecht\".\n---\n### 3. Schaubild\n```\nWert gefunden\n     |\ngleich Standard? --ja--> nicht gehärtet\n     | nein\nsicherer?  ------ja--> gehärtet (Beweis)\n     | nein\ngeschwächt (Befund)\n```"
+    },
+    {
+        "id": 46,
+        "category": "Schwachstellenanalyse::1. Orientierung",
+        "question": "Du sitzt an einem fremden System. Mit welchem kurzen Befehl siehst du, wie lange es seit dem letzten Neustart läuft?",
+        "answer": "uptime",
+        "validationType": "command",
+        "solutions": ["^uptime(\\s+(-p|--pretty))?$"],
+        "topicId": 46,
+        "difficulty": "mittel",
+        "moreInfo": "### 1. tl;dr\n'uptime' zeigt die Laufzeit seit dem letzten Neustart. Sehr lange Laufzeit heißt oft: Kernel-Updates sind installiert, aber nicht aktiv.\n---\n> **Tux-Ansage:** Ein Pinguin, der seit 400 Tagen nicht geschlafen hat, ist nicht fleißig, sondern ungepatcht!\n---\n### 2. Deep Dive\nDie ersten Befehle zur Orientierung, alle nur lesend:\n```bash\nuptime            # Laufzeit seit dem Neustart\nuname -r          # laufende Kernelversion\ncat /etc/os-release   # Distribution und Version\n```\nWarum die Laufzeit wichtig ist: Ein neuer Kernel wirkt erst nach einem Neustart. Läuft das System seit Monaten, läuft vermutlich noch ein alter Kernel mit bekannten Lücken.\n\nEs gibt keinen festen Standardwert für die Laufzeit. Faustregel: Liegt der letzte Neustart länger zurück als das letzte Kernel-Update, lohnt sich ein genauer Blick (siehe Kapitel Updates)."
+    },
+    {
+        "id": 246,
+        "category": "Schwachstellenanalyse::1. Orientierung",
+        "question": "Der Prüfer hat Administratorrechte. Warum benutzt er trotzdem nur lesende Befehle und ändert nichts am System?",
+        "answer": "Jede Änderung verfälscht den Beweis: Danach weiß niemand mehr, ob ein Wert vom Admin oder vom Prüfer stammt. Außerdem kann eine Änderung den Betrieb stören, und sie ist nicht beauftragt.",
+        "validationType": "concept",
+        "topicId": 46,
+        "difficulty": "schwer",
+        "moreInfo": "### 1. tl;dr\nPrüfen heißt beobachten. Wer ändert, zerstört den Beweis und riskiert den Betrieb.\n---\n> **Tux-Ansage:** Ein Spurensucher, der im Schnee herumtrampelt, findet am Ende nur seine eigenen Fußspuren!\n---\n### 2. Deep Dive\nTypische Fallen, die harmlos aussehen, aber das System verändern:\n- `apt update` lädt neue Paketlisten und ändert damit, was 'apt list --upgradable' anzeigt.\n- `modprobe usb-storage` ohne `-n` lädt das Modul wirklich.\n- `sysctl -w ...` setzt einen Kernelparameter neu.\n\nSichere Alternativen zum Lesen:\n```bash\napt list --upgradable        # nur lesen\nmodprobe -n -v usb-storage   # -n = nur so tun als ob\nsysctl kernel.randomize_va_space   # nur lesen\n```\nGrundregel: Was der Prüfer findet, muss genau der Zustand sein, den der Admin hinterlassen hat. Nur dann ist es ein Beweis."
+    },
+    {
+        "id": 147,
+        "category": "Schwachstellenanalyse::2. Kernelmodule",
+        "question": "Mit welchem Befehl listest du alle Kernelmodule auf, die gerade geladen sind?",
+        "answer": "lsmod",
+        "validationType": "command",
+        "solutions": ["^lsmod$","^cat\\s+/proc/modules$"],
+        "topicId": 47,
+        "difficulty": "leicht",
+        "moreInfo": "### 1. tl;dr\n'lsmod' zeigt die geladenen Kernelmodule. Die Rohdaten stehen in /proc/modules.\n---\n> **Tux-Ansage:** Erst schauen, wer schon im Iglu sitzt, dann fragen, wer überhaupt rein darf!\n---\n### 2. Deep Dive\n```bash\nlsmod\nlsmod | grep usb\n```\nDie Spalten: Modulname, Größe, Anzahl der Nutzer und welche Module es benutzen.\n\nStandard: Die Distribution lädt Module automatisch, sobald passende Hardware erkannt wird. Ein USB-Stick lädt also `usb_storage`, ohne dass jemand etwas tut.\n\nFür den Prüfer heißt das: `lsmod` zeigt nur, was **jetzt** geladen ist. Ob ein Modul **gesperrt** ist, zeigt erst 'modprobe -n -v' (siehe schwere Frage dieses Kapitels).\n\nHinweis: Im Namen sind `-` und `_` gleichwertig. `usb-storage` und `usb_storage` meinen dasselbe Modul."
+    },
+    {
+        "id": 47,
+        "category": "Schwachstellenanalyse::2. Kernelmodule",
+        "question": "In einer Datei unter /etc/modprobe.d steht 'blacklist usb-storage'. Ist das Modul damit gesperrt?",
+        "answer": "Nein. 'blacklist' verhindert nur das automatische Laden. Von Hand ('modprobe usb-storage') oder als Abhängigkeit lädt es weiter. Hart gesperrt ist es erst mit 'install usb-storage /bin/false'. Standard: keine Sperre, usb-storage ist ladbar.",
+        "validationType": "concept",
+        "topicId": 47,
+        "difficulty": "mittel",
+        "moreInfo": "### 1. tl;dr\nblacklist = nicht automatisch laden. install ... /bin/false = gar nicht laden. Erst beides zusammen ist eine echte Sperre.\n---\n> **Tux-Ansage:** Ein Schild \"Bitte nicht eintreten\" ist keine Tür. Die Tür heißt /bin/false!\n---\n### 2. Deep Dive\nWo die Regeln liegen:\n- `/etc/modprobe.d/` – Dateien vom Admin (hier sucht der Prüfer)\n- `/usr/lib/modprobe.d/` – Dateien aus Paketen (Standard)\n\nGehärtete Datei, typisches Beispiel:\n```\nblacklist usb-storage\ninstall usb-storage /bin/false\n```\nStandard: Es gibt keine solche Datei, usb-storage lädt beim Einstecken eines Sticks.\n\nBeweis, dass der Admin die Datei angelegt hat:\n```bash\ndpkg -S /etc/modprobe.d/usb.conf\n```\n- Meldung \"kein Pfad gefunden\" (no path found): Die Datei gehört zu keinem Paket. Der Admin hat sie angelegt. Das ist ein Härtungsbeweis.\n- Ein Paketname: Die Datei kam mit einem Paket. Sie ist Standard der Distribution.\n---\n### 3. Schaubild\n```\nUSB-Stick rein            modprobe usb-storage\n      |                        (von Hand)\nautomatisch über Alias           |\n      |                          |\n blacklist? --ja--> stopp        |\n      | nein                     |\n      v                          v\n   install-Regel? --ja--> /bin/false, stopp\n      | nein\n   Modul wird geladen\n```"
+    },
+    {
+        "id": 247,
+        "category": "Schwachstellenanalyse::2. Kernelmodule",
+        "question": "Mit welchem Befehl prüfst du, ob usb-storage hart gesperrt ist, ohne das Modul dabei zu laden?",
+        "answer": "modprobe -n -v usb-storage",
+        "validationType": "command",
+        "solutions": ["^modprobe\\s+(-n\\s+-v|-v\\s+-n|-nv|-vn|--dry-run\\s+--verbose|--verbose\\s+--dry-run|-n\\s+--verbose|-v\\s+--dry-run|--dry-run\\s+-v|--verbose\\s+-n)\\s+usb[-_]storage$"],
+        "topicId": 47,
+        "difficulty": "schwer",
+        "moreInfo": "### 1. tl;dr\n'modprobe -n -v' zeigt, was beim Laden passieren würde, lädt aber nichts. '-n' ist Pflicht.\n---\n> **Tux-Ansage:** Probealarm statt Ernstfall: -n heißt nur gucken, nicht anfassen!\n---\n### 2. Deep Dive\n```bash\nmodprobe -n -v usb-storage\n```\n- `-n` (dry run): nur so tun als ob, nichts laden\n- `-v` (verbose): zeigen, was passieren würde\n\nMögliche Ausgaben:\n- **Standard (nicht gesperrt):** eine Zeile mit `insmod /lib/modules/.../usb-storage.ko...`. Das Modul würde geladen.\n- **Gehärtet:** `install /bin/false`. Statt des Moduls würde /bin/false laufen, also nichts.\n- **Keine Ausgabe:** Das Modul ist schon geladen. Mit `lsmod | grep usb` gegenprüfen. Ein geladenes usb_storage trotz Sperrwunsch ist ein Befund.\n\nOhne `-n` würde der Befehl das Modul wirklich laden und das geprüfte System verändern."
+    },
+    {
+        "id": 148,
+        "category": "Schwachstellenanalyse::3. Updates",
+        "question": "Mit welchem Befehl zeigst du die Pakete an, für die ein Update bereitsteht, ohne etwas zu installieren?",
+        "answer": "apt list --upgradable",
+        "validationType": "command",
+        "solutions": ["^apt\\s+list\\s+--upgrad(e)?able$"],
+        "topicId": 48,
+        "difficulty": "leicht",
+        "moreInfo": "### 1. tl;dr\n'apt list --upgradable' listet offene Updates aus der lokalen Paketliste. Es installiert nichts.\n---\n> **Tux-Ansage:** Erst den Einkaufszettel lesen, nicht gleich den ganzen Fischmarkt leerkaufen!\n---\n### 2. Deep Dive\n```bash\napt list --upgradable\n```\nJede Zeile ist ein Paket mit installierter und neuer Version. Pakete mit `-security` in der Quelle sind Sicherheitsupdates und wiegen schwerer.\n\nBewertung:\n- Viele offene Updates, besonders Sicherheitsupdates: Befund.\n- Leere Liste: gutes Zeichen, aber noch kein Beweis (siehe schwere Frage dieses Kapitels).\n\nNicht vorher `apt update` ausführen: Das ändert das System und gehört nicht zur Prüfung."
+    },
+    {
+        "id": 48,
+        "category": "Schwachstellenanalyse::3. Updates",
+        "question": "'uname -r' zeigt eine ältere Kernelversion als die neueste vmlinuz-Datei in /boot. Was bedeutet das?",
+        "answer": "Ein neuer Kernel ist installiert, aber das System wurde danach nicht neu gestartet. Es läuft noch der alte Kernel mit seinen bekannten Lücken. Das ist ein Befund.",
+        "validationType": "concept",
+        "topicId": 48,
+        "difficulty": "mittel",
+        "moreInfo": "### 1. tl;dr\nInstalliert ist nicht aktiv. Ein Kernel-Update wirkt erst nach dem Neustart.\n---\n> **Tux-Ansage:** Neue Schwimmflossen im Schrank machen dich nicht schneller. Anziehen musst du sie schon!\n---\n### 2. Deep Dive\n```bash\nuname -r     # laufender Kernel\nls /boot     # installierte Kernel (vmlinuz-...)\nuptime       # seit wann läuft das System?\n```\nBeispiel für einen Befund:\n```\nuname -r  ->  6.1.0-25-amd64\nls /boot  ->  vmlinuz-6.1.0-25-amd64\n              vmlinuz-6.1.0-28-amd64\n```\nDer neuere Kernel 28 liegt bereit, aktiv ist noch 25.\n\nStandard: Distributionen behalten meist zwei bis drei Kernel in /boot. Mehrere Dateien sind also normal. Wichtig ist nur, ob der **neueste** auch läuft."
+    },
+    {
+        "id": 248,
+        "category": "Schwachstellenanalyse::3. Updates",
+        "question": "'apt list --upgradable' liefert eine leere Liste. Warum ist das allein noch kein Beweis, dass das System aktuell ist?",
+        "answer": "Die Liste kommt aus der lokalen Paketliste. Lief 'apt update' lange nicht, kennt das System die neuen Updates gar nicht. Man prüft deshalb das Alter der Paketliste und ob automatische Updates (unattended-upgrades) eingerichtet sind.",
+        "validationType": "concept",
+        "topicId": 48,
+        "difficulty": "schwer",
+        "moreInfo": "### 1. tl;dr\nLeere Liste + alte Paketliste = keine Aussage. Erst das Alter der Liste macht die leere Liste zum Beweis.\n---\n> **Tux-Ansage:** Wer seit einem Jahr keine Zeitung gelesen hat, hält auch alles für ruhig!\n---\n### 2. Deep Dive\nAlter der Paketliste ungefähr ablesen:\n```bash\nls -l /var/cache/apt/pkgcache.bin\n```\nIst das Datum Wochen oder Monate alt, ist die leere Update-Liste wertlos.\n\nAutomatische Updates prüfen:\n```bash\ncat /etc/apt/apt.conf.d/20auto-upgrades\n```\nGehärtet sieht so aus:\n```\nAPT::Periodic::Update-Package-Lists \"1\";\nAPT::Periodic::Unattended-Upgrade \"1\";\n```\nStandard:\n- Ubuntu: unattended-upgrades ist installiert und aktiv.\n- Debian: hängt von der Installation ab, häufig nicht vorhanden. Fehlt die Datei, ist nichts eingerichtet.\n\nAuf Debian ist eine vorhandene, aktive Datei also eine Abweichung vom Standard und damit ein Härtungsbeweis."
+    },
+    {
+        "id": 149,
+        "category": "Schwachstellenanalyse::4. Kernelparameter (sysctl)",
+        "question": "Was ist sysctl, und wo liegen die Kernelparameter als Dateien?",
+        "answer": "sysctl liest und setzt Kernelparameter zur Laufzeit. Die Parameter liegen als Dateien unter /proc/sys. Aus den Punkten im Namen werden Schrägstriche im Pfad.",
+        "validationType": "concept",
+        "topicId": 49,
+        "difficulty": "leicht",
+        "moreInfo": "### 1. tl;dr\nsysctl = Schalter im laufenden Kernel. Zu finden unter /proc/sys.\n---\n> **Tux-Ansage:** Der Kernel hat ein Schaltpult, und /proc/sys ist der Schaltschrank dazu!\n---\n### 2. Deep Dive\nZwei Wege, denselben Wert zu lesen:\n```bash\nsysctl kernel.randomize_va_space\ncat /proc/sys/kernel/randomize_va_space\n```\nAus `kernel.randomize_va_space` wird der Pfad `/proc/sys/kernel/randomize_va_space`.\n\nWichtig: Der Wert in /proc/sys ist der **aktuelle** Wert im Speicher. Damit er einen Neustart überlebt, muss er in einer Konfigurationsdatei stehen (siehe schwere Frage dieses Kapitels)."
+    },
+    {
+        "id": 49,
+        "category": "Schwachstellenanalyse::4. Kernelparameter (sysctl)",
+        "question": "Mit welchem Befehl liest du den Kernelparameter net.ipv4.conf.all.accept_redirects aus?",
+        "answer": "sysctl net.ipv4.conf.all.accept_redirects",
+        "validationType": "command",
+        "solutions": ["^sysctl\\s+(-n\\s+)?net[./]ipv4[./]conf[./]all[./]accept_redirects$","^cat\\s+/proc/sys/net/ipv4/conf/all/accept_redirects$"],
+        "topicId": 49,
+        "difficulty": "mittel",
+        "moreInfo": "### 1. tl;dr\nStandard ist 1 (Umleitungen werden angenommen). Gehärtet ist 0. Findest du 0, hat jemand gehärtet.\n---\n> **Tux-Ansage:** Wenn dir ein Fremder sagt \"Der Fisch ist da drüben\", schwimm nicht einfach hin!\n---\n### 2. Deep Dive\n```bash\nsysctl net.ipv4.conf.all.accept_redirects\n```\nICMP-Redirects sagen dem System: \"Schick deine Pakete lieber über diesen Router.\" Ein Angreifer im Netz kann so Verkehr umleiten.\n\nWichtige Werte zum Merken, Standard gegen gehärtet:\n- `net.ipv4.conf.all.accept_redirects`: Standard 1, gehärtet 0\n- `net.ipv4.conf.all.send_redirects`: Standard 1, gehärtet 0\n- `net.ipv4.conf.all.log_martians`: Standard 0, gehärtet 1\n- `net.ipv4.ip_forward`: Standard 0, 1 nur bei Router oder Containern\n- `kernel.randomize_va_space`: Standard 2, schon sicher\n- `net.ipv4.tcp_syncookies`: Standard 1, schon sicher\n\nBei \"schon sicher\" ist jede Abweichung eine Schwächung, also ein Befund."
+    },
+    {
+        "id": 249,
+        "category": "Schwachstellenanalyse::4. Kernelparameter (sysctl)",
+        "question": "sysctl zeigt für accept_redirects den Wert 0. Wie beweist du, dass ein Admin das gehärtet hat und der Wert nicht schon von der Distribution kommt?",
+        "answer": "Man sucht die Datei, die den Wert setzt. Liegt sie unter /etc/sysctl.d (oder in /etc/sysctl.conf) und meldet 'dpkg -S' für sie \"kein Pfad gefunden\", hat der Admin sie selbst angelegt. Das ist der Beweis. Gehört sie zu einem Paket, ist es der Standard der Distribution.",
+        "validationType": "concept",
+        "topicId": 49,
+        "difficulty": "schwer",
+        "moreInfo": "### 1. tl;dr\nDrei Ebenen: Kernel, Distribution (/usr/lib/sysctl.d), Admin (/etc/sysctl.d). Nur die Admin-Ebene beweist Härtung.\n---\n> **Tux-Ansage:** Erst wenn du weißt, wer den Stein ins Wasser geworfen hat, weißt du, wem du danken musst!\n---\n### 2. Deep Dive\nWoher ein Wert kommen kann, von unten nach oben:\n1. **Kernel:** eingebauter Wert\n2. **Distribution:** Dateien in `/usr/lib/sysctl.d/` aus Paketen\n3. **Admin:** `/etc/sysctl.d/*.conf` und `/etc/sysctl.conf`\n\nDie spätere Ebene gewinnt.\n\nSchritt 1, die Datei finden:\n```bash\ngrep -r accept_redirects /etc/sysctl.d /etc/sysctl.conf\n```\nSchritt 2, die Herkunft prüfen:\n```bash\ndpkg -S /etc/sysctl.d/99-hardening.conf\n```\n- \"kein Pfad gefunden\" (no path found): vom Admin angelegt, Härtungsbeweis\n- ein Paketname: kam mit einem Paket, also Standard\n\nVorsicht: Der Standard einer Distribution ist nicht immer der Kernelwert. Manche Distributionen setzen in `/usr/lib/sysctl.d/` Werte bewusst anders, sicherer oder lockerer. Deshalb zählt für den Beweis nur die eigene Datei des Admins.\n---\n### 3. Schaubild\n```\n/usr/lib/sysctl.d   Distribution\n        |\n        v  wird überschrieben von\n/etc/sysctl.d       Admin  <-- hier liegt der Beweis\n        |\n        v\nWert im Kernel (/proc/sys)\n```"
+    },
+    {
+        "id": 150,
+        "category": "Schwachstellenanalyse::5. Befunde bewerten",
+        "question": "Du hast eine Abweichung vom Standard gefunden. In welche drei Gruppen ordnest du sie im Bericht ein?",
+        "answer": "Befund (unsicher, muss behoben werden), begründet (durch den Zweck des Systems gerechtfertigt) oder unklar (beim Betreiber nachfragen).",
+        "validationType": "concept",
+        "topicId": 50,
+        "difficulty": "leicht",
+        "moreInfo": "### 1. tl;dr\nJede Abweichung bekommt ein Etikett: Befund, begründet oder unklar.\n---\n> **Tux-Ansage:** Nicht jeder Fisch im Netz ist ein Hai. Erst bestimmen, dann Alarm schlagen!\n---\n### 2. Deep Dive\n- **Befund:** Die Abweichung schwächt das System ohne erkennbaren Grund. Beispiel: `kernel.randomize_va_space = 0`.\n- **Begründet:** Der Zweck des Systems erfordert die Abweichung. Beispiel: `ip_forward = 1` auf einem Router.\n- **Unklar:** Der Prüfer kann den Grund nicht erkennen. Er schreibt es auf und fragt beim Betreiber nach.\n\nIn 10 Minuten bleibt keine Zeit zum Diskutieren. Lieber sauber notieren und später klären, als vorschnell einen Befund schreiben."
+    },
+    {
+        "id": 50,
+        "category": "Schwachstellenanalyse::5. Befunde bewerten",
+        "question": "Auf einem Server steht net.ipv4.ip_forward auf 1, der Standard ist 0. Auf dem Server laufen Docker-Container. Befund oder begründet?",
+        "answer": "Begründet. Docker braucht die Weiterleitung, damit die Container ins Netz kommen, und setzt den Wert selbst auf 1. Ohne Container oder Router-Aufgabe wäre derselbe Wert ein Befund.",
+        "validationType": "concept",
+        "topicId": 50,
+        "difficulty": "mittel",
+        "moreInfo": "### 1. tl;dr\nGleicher Wert, andere Bewertung: Erst der Zweck des Systems entscheidet.\n---\n> **Tux-Ansage:** Ein Pinguin mit Schwimmweste ist komisch, ein Pinguin-Rettungsschwimmer mit Schwimmweste nicht!\n---\n### 2. Deep Dive\n```bash\nsysctl net.ipv4.ip_forward\n```\n- Standard: 0, das System leitet keine Pakete zwischen Netzen weiter.\n- 1 heißt: Das System arbeitet als Router.\n\nBegründet ist 1 bei:\n- Routern und Firewalls\n- Container-Hosts (Docker, Podman) und VPN-Servern\n\nOb Docker läuft, zeigt schnell:\n```bash\nip link\n```\nTaucht dort eine Schnittstelle `docker0` auf, ist der Wert erklärt.\n\nAuf einem einfachen Web- oder Dateiserver ohne Container ist `ip_forward = 1` ein Befund."
+    },
+    {
+        "id": 250,
+        "category": "Schwachstellenanalyse::5. Befunde bewerten",
+        "question": "Alle geprüften Werte stehen auf Standard, es gibt keine eigene Datei in /etc/sysctl.d und keine Modulsperre. Wie bewertest du das System?",
+        "answer": "Das System ist nicht gehärtet. Trotzdem ist nicht jeder Standard ein Befund: Sichere Standards (ASLR = 2, tcp_syncookies = 1) sind in Ordnung. Unsichere Standards (accept_redirects = 1, usb-storage ladbar) sind Befunde. Jeder Punkt wird mit Befehl und Ausgabe belegt.",
+        "validationType": "concept",
+        "topicId": 50,
+        "difficulty": "schwer",
+        "moreInfo": "### 1. tl;dr\nNicht gehärtet heißt nicht automatisch unsicher. Bewertet wird jeder Standardwert einzeln: sicherer Standard oder unsicherer Standard.\n---\n> **Tux-Ansage:** Ein frisch geschlüpftes Küken ist nicht kaputt, aber auch noch nicht bereit für den Südpol!\n---\n### 2. Deep Dive\nSichere Standards (kein Befund):\n- `kernel.randomize_va_space = 2`\n- `net.ipv4.tcp_syncookies = 1`\n- `net.ipv4.ip_forward = 0`\n\nUnsichere Standards (Befund mit Empfehlung):\n- `net.ipv4.conf.all.accept_redirects = 1`\n- `net.ipv4.conf.all.send_redirects = 1`\n- `net.ipv4.conf.all.log_martians = 0`\n- usb-storage ist ladbar\n\nSo sieht ein Beleg im Bericht aus:\n```\nPrüfpunkt: ICMP-Redirects\nBefehl:    sysctl net.ipv4.conf.all.accept_redirects\nAusgabe:   net.ipv4.conf.all.accept_redirects = 1\nBewertung: Standard, unsicher -> Befund\n```\nOhne Befehl und Ausgabe ist ein Befund nur eine Behauptung."
     }
 ];
