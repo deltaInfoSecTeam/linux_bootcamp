@@ -71,6 +71,9 @@ db.exec(`
   );
 `);
 
+// XP-Anteil je Hilfe-Stufe: ohne Hilfe, Tipp 1, Tipp 2, Musterlösung
+const ROOM_XP_FACTOR = [1, 0.5, 0.25, 0];
+
 // Geführte Räume: gelöste Aufgaben je Nutzer. Inhalte und Lösungen liegen in server/rooms/.
 db.exec(`
   CREATE TABLE IF NOT EXISTS room_progress (
@@ -227,20 +230,23 @@ module.exports = {
     setRoomLevel: (userId, roomId, level) =>
         db.prepare('INSERT OR IGNORE INTO room_level (user_id, room_id, level) VALUES (?, ?, ?)').run(userId, roomId, level).changes === 1,
 
-    markRoomHint: (userId, roomId, questionId) =>
-        db.prepare(`INSERT INTO room_progress (user_id, room_id, question_id, hint_used) VALUES (?, ?, ?, 1)
-                    ON CONFLICT (user_id, room_id, question_id) DO UPDATE SET hint_used = 1`).run(userId, roomId, questionId),
+    // Hilfe-Stufe je Schritt: 1 = Tipp 1, 2 = Tipp 2, 3 = Musterlösung; steigt nur, sinkt nie
+    markRoomHint: (userId, roomId, questionId, stage) =>
+        db.prepare(`INSERT INTO room_progress (user_id, room_id, question_id, hint_used) VALUES (?, ?, ?, ?)
+                    ON CONFLICT (user_id, room_id, question_id) DO UPDATE SET hint_used = MAX(hint_used, excluded.hint_used)`).run(userId, roomId, questionId, stage),
 
     // Löst eine Aufgabe genau einmal und schreibt die XP gut (eine Transaktion, kein doppeltes Gutschreiben)
     solveRoomQuestion: db.transaction((userId, roomId, questionId, fullXp) => {
         const row = db.prepare('SELECT hint_used, solved_at FROM room_progress WHERE user_id = ? AND room_id = ? AND question_id = ?')
             .get(userId, roomId, questionId);
         if (row?.solved_at) return 0;
-        const xp = row?.hint_used ? Math.floor(fullXp / 2) : fullXp;
+        const stage = row?.hint_used || 0;
+        const xp = Math.floor(fullXp * ROOM_XP_FACTOR[Math.min(stage, 3)]);
         db.prepare(`INSERT INTO room_progress (user_id, room_id, question_id, solved_at, xp_awarded) VALUES (?, ?, ?, datetime('now'), ?)
                     ON CONFLICT (user_id, room_id, question_id) DO UPDATE SET solved_at = excluded.solved_at, xp_awarded = excluded.xp_awarded`)
             .run(userId, roomId, questionId, xp);
-        db.prepare('UPDATE users SET xp = xp + ?, answered_total = answered_total + 1, correct_total = correct_total + 1 WHERE id = ?').run(xp, userId);
+        // aufgedeckte Musterlösung zählt als beantwortet, nicht als richtig
+        db.prepare('UPDATE users SET xp = xp + ?, answered_total = answered_total + 1, correct_total = correct_total + ? WHERE id = ?').run(xp, stage >= 3 ? 0 : 1, userId);
         return xp;
     }),
 
