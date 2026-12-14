@@ -212,6 +212,28 @@ module.exports = {
 ║  Doku      Wiki-Seite von 2024                ║
 ║  Auftrag   AUDIT // MISSION LOGISTIK          ║
 ╚═══════════════════════════════════════════════╝`,
+    // Abschluss: Badge und Schluss-Banner, gespiegelt zum Banner am Anfang
+    finale: {
+        badge: 'Cluster-Lotse',
+        banner: String.raw`
+██╗  ██╗ █████╗ ███████╗
+██║ ██╔╝██╔══██╗██╔════╝
+█████╔╝ ╚█████╔╝███████╗
+██╔═██╗ ██╔══██╗╚════██║
+██║  ██╗╚█████╔╝███████║
+╚═╝  ╚═╝ ╚════╝ ╚══════╝
+
+╔═══════════════════════════════════════════════╗
+║  SEC-TICKET #0913               [ ERLEDIGT ]  ║
+╠═══════════════════════════════════════════════╣
+║  An        Jonas, Plattformteam               ║
+║  Betreff   Prüfbericht Sendungsverfolgung     ║
+║  Host      cp-01 (kubeadm)                    ║
+║  Status    Bericht übergeben                  ║
+║  Auftrag   MISSION LOGISTIK // ERFÜLLT        ║
+║  Badge     CLUSTER-LOTSE                      ║
+╚═══════════════════════════════════════════════╝`
+    },
     briefing: {
         scene: [
             'Donnerstag, 16:45 Uhr. Eigentlich wolltest du gerade Feierabend machen, da landet ein Ticket mit dem Vermerk „dringend“ in deiner Queue.',

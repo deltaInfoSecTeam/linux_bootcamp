@@ -93,6 +93,15 @@ db.exec(`
     PRIMARY KEY (user_id, room_id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   );
+  CREATE TABLE IF NOT EXISTS room_completion (
+    user_id INTEGER NOT NULL,
+    room_id TEXT NOT NULL,
+    level TEXT NOT NULL,
+    bonus_xp INTEGER NOT NULL,
+    completed_at DATETIME NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (user_id, room_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  );
 `);
 
 // Spalten für ältere Datenbanken nachrüsten
@@ -249,6 +258,17 @@ module.exports = {
         db.prepare('UPDATE users SET xp = xp + ?, answered_total = answered_total + 1, correct_total = correct_total + ? WHERE id = ?').run(xp, stage >= 3 ? 0 : 1, userId);
         return xp;
     }),
+
+    // Raum abgeschlossen: Bonus-XP genau einmal je Nutzer und Raum
+    completeRoom: db.transaction((userId, roomId, level, bonusXp) => {
+        const added = db.prepare('INSERT OR IGNORE INTO room_completion (user_id, room_id, level, bonus_xp) VALUES (?, ?, ?, ?)')
+            .run(userId, roomId, level, bonusXp).changes === 1;
+        if (added) db.prepare('UPDATE users SET xp = xp + ? WHERE id = ?').run(bonusXp, userId);
+        return added ? bonusXp : 0;
+    }),
+
+    getRoomCompletion: (userId, roomId) =>
+        db.prepare('SELECT level, bonus_xp, completed_at FROM room_completion WHERE user_id = ? AND room_id = ?').get(userId, roomId) || null,
 
     // --- Inhalte (Management / Content) ---
     listContent: () => ({

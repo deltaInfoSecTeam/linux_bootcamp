@@ -4,9 +4,16 @@
 // Aufbau: tasks[] mit steps[] in fester Reihenfolge. Zwei Schritt-Arten:
 //   cmd     – das passende Kommando eintippen. commands: RegExp-Liste, geprüft ohne führendes "sudo".
 //             near: plausible, aber nicht gesuchte Kommandos mit echter Ausgabe und Hinweis.
+//             root: Ausgabe – Kommando braucht root-Rechte. Ohne kommt nur diese Ausgabe als Fehler.
 //   finding – "Was ist hier das Problem?". Stufe leicht: choices + correct (Index),
 //             mittel/schwer: Freitext, jede Gruppe in keywords braucht mindestens einen Treffer.
 // finding.level: BEFUND | PRÜFEN | OK – Härtung immer als Abweichung vom Standardwert beschreiben.
+
+// Ohne root-Rechte: pruefer ist nicht in der Gruppe docker, der Socket verweigert den Zugriff.
+const denied = (api) => `permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get "http://%2Fvar%2Frun%2Fdocker.sock/v1.24/${api}": dial unix /var/run/docker.sock: connect: permission denied`;
+// Optionen von ss/netstat: t, l und p müssen vorkommen, einzeln, zusammengeschrieben oder lang
+const ssOpt = (c, long) => `(?=(?: \\S+)* (?:-[a-z0-9]*${c}[a-z0-9]*|--(?:${long}))(?: |$))`;
+const SS_ARGS = '(?: (?:-[a-z0-9]+|--[a-z-]+))+$';
 
 const OUT = {
     sudoL: String.raw`Matching Defaults entries for pruefer on app-host:
@@ -235,6 +242,28 @@ module.exports = {
 ║  Doku      „läuft“                            ║
 ║  Auftrag   AUDIT // MISSION WEBSHOP           ║
 ╚═══════════════════════════════════════════════╝`,
+    // Abschluss: Badge und Schluss-Banner, gespiegelt zum Banner am Anfang
+    finale: {
+        badge: 'Container-Wächter',
+        banner: String.raw`
+██████╗  ██████╗  ██████╗██╗  ██╗███████╗██████╗
+██╔══██╗██╔═══██╗██╔════╝██║ ██╔╝██╔════╝██╔══██╗
+██║  ██║██║   ██║██║     █████╔╝ █████╗  ██████╔╝
+██║  ██║██║   ██║██║     ██╔═██╗ ██╔══╝  ██╔══██╗
+██████╔╝╚██████╔╝╚██████╗██║  ██╗███████╗██║  ██║
+╚═════╝  ╚═════╝  ╚═════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝
+
+╔═══════════════════════════════════════════════╗
+║  SEC-TICKET #0742               [ ERLEDIGT ]  ║
+╠═══════════════════════════════════════════════╣
+║  An        Mira, Entwicklungsteam             ║
+║  Betreff   Prüfbericht Webshop                ║
+║  Host      app-host                           ║
+║  Status    Bericht übergeben                  ║
+║  Auftrag   MISSION WEBSHOP // ERFÜLLT         ║
+║  Badge     CONTAINER-WÄCHTER                  ║
+╚═══════════════════════════════════════════════╝`
+    },
     briefing: {
         scene: [
             'Montag, 07:52 Uhr. Im Sicherheitsteam ist es noch still, da landet ein Ticket mit dem Vermerk „dringend“ in deiner Queue.',
@@ -289,7 +318,8 @@ Für eine Prüfung ist das ein Befund für sich. Ein Prüfkonto braucht nur Lese
                 {
                     id: 's2', type: 'cmd', xp: 25,
                     prompt: 'Wie prüfen wir die Docker-Version?',
-                    commands: [/^docker version( --format .+)?$/i],
+                    commands: [/^docker version( .+)?$/i],
+                    root: OUT.version.split('\n\nServer:')[0] + '\n' + denied('version'),
                     near: [
                         { match: /^docker (--version|-v)$/i, output: 'Docker version 24.0.7, build afdd53b', note: 'Das ist nur die Version des Clients. Gesucht ist auch die des Daemons, der die Container ausführt.' }
                     ],
@@ -328,7 +358,8 @@ docker (Client) --API--> dockerd --> containerd --> runc
                 {
                     id: 's3', type: 'cmd', xp: 25,
                     prompt: 'Welche Container laufen gerade?',
-                    commands: [/^docker (ps|container (ls|list|ps))( -a| --all)?$/i],
+                    commands: [/^docker (ps|container (ls|list|ps))( .+)?$/i],
+                    root: denied('containers/json'),
                     hint: 'Wie bei Prozessen unter Linux: zwei Buchstaben.',
                     hint2: 'sudo docker und dahinter ps, die Abkürzung für „process status“.',
                     deepDive: `### 1. tl;dr
@@ -487,7 +518,11 @@ Besser ist eine feste Version (\`shop:2.4.1\`), noch fester ist der Digest (\`sh
                 {
                     id: 's7', type: 'cmd', xp: 25,
                     prompt: 'Welche TCP-Ports sind auf dem Host offen und welcher Prozess lauscht dort?',
-                    commands: [/^(ss|netstat) (?=-\S*t)(?=-\S*l)-[tlpnua]+$/i],
+                    commands: [new RegExp('^(ss|netstat)' + ssOpt('t', 'tcp') + ssOpt('l', 'listening') + ssOpt('p', 'processes|program') + SS_ARGS, 'i')],
+                    near: [
+                        { match: new RegExp('^(ss|netstat)' + ssOpt('t', 'tcp') + ssOpt('l', 'listening') + SS_ARGS, 'i'), output: OUT.ss.replace(/ +users:.*$/gm, '').replace(/ +Process$/m, ''), note: 'Die Ports stimmen, aber es fehlt, welcher Prozess lauscht. Dafür gibt es die Option -p.' }
+                    ],
+                    root: OUT.ss.replace(/ +users:.*$/gm, ''),
                     hint: 'ss mit den Optionen für TCP, lauschend, Prozess und numerisch: vier Buchstaben.',
                     hint2: 'sudo ss und dahinter die vier Buchstaben t, l, p und n, zusammengeschrieben nach einem Bindestrich.',
                     deepDive: `### 1. tl;dr
@@ -719,6 +754,7 @@ johndoe (Gruppe docker)
                     id: 's13', type: 'cmd', xp: 25,
                     prompt: 'Schau dir die Konfiguration des Containers app genauer an.',
                     commands: [/^docker (container )?inspect( (-f|--format)( |=)?.+)? \/?app$/i],
+                    root: denied('containers/app/json'),
                     hint: 'Der Unterbefehl heißt wie „untersuchen“ auf Englisch, dahinter der Containername.',
                     hint2: 'sudo docker inspect und dahinter der Containername app.',
                     deepDive: `### 1. tl;dr
@@ -789,6 +825,7 @@ Gute Praxis: \`--cap-drop ALL\` und danach nur einzeln das wieder hinzufügen, w
                     id: 's15', type: 'cmd', xp: 25,
                     prompt: 'Und jetzt der Container monitor.',
                     commands: [/^docker (container )?inspect( (-f|--format)( |=)?.+)? \/?monitor$/i],
+                    root: denied('containers/monitor/json'),
                     hint: 'Gleicher Befehl wie eben, anderer Containername.',
                     hint2: 'Der Befehl ist derselbe wie eben, nur steht am Ende monitor statt app.',
                     deepDive: `### 1. tl;dr
