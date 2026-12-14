@@ -1,4 +1,4 @@
-// Geführter Raum "Debian-Audit: Mission Schildgenerator".
+// Geführter Raum "Debian-Audit: Mission Facettenauge".
 // Fiktiver Host, fiktives System, alle Ausgaben sind Beispieldaten. Lösungen verlassen den Server nie.
 //
 // Aufbau: tasks[] mit steps[] in fester Reihenfolge. Zwei Schritt-Arten:
@@ -14,12 +14,12 @@ const ssOpt = (c, long) => `(?=(?: \\S+)* (?:-[a-z0-9]*${c}[a-z0-9]*|--(?:${long
 const SS_ARGS = '(?: (?:-[a-z0-9]+|--[a-z-]+))+$';
 
 const OUT = {
-    sudoL: String.raw`Matching Defaults entries for pruefer on shield-gen:
+    sudoL: String.raw`Matching Defaults entries for wartung on hornet-sn03:
     env_reset, mail_badpass,
     secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\:/sbin\:/bin,
     use_pty
 
-User pruefer may run the following commands on shield-gen:
+User wartung may run the following commands on hornet-sn03:
     (ALL : ALL) ALL`,
 
     osRelease: String.raw`PRETTY_NAME="Debian GNU/Linux 11 (bullseye)"
@@ -53,7 +53,7 @@ Gefährdung mittel – nur mit Vertrag/Abo.`,
     ss: String.raw`State  Recv-Q Send-Q Local Address:Port  Peer Address:Port Process
 LISTEN 0      128          0.0.0.0:22         0.0.0.0:*     users:(("sshd",pid=611,fd=3))
 LISTEN 0      511          0.0.0.0:443        0.0.0.0:*     users:(("nginx",pid=702,fd=6))
-LISTEN 0      4096       127.0.0.1:9000       0.0.0.0:*     users:(("deflektor-ctl",pid=845,fd=7))
+LISTEN 0      4096       127.0.0.1:9000       0.0.0.0:*     users:(("sensor-ctl",pid=845,fd=7))
 LISTEN 0      80           0.0.0.0:3306       0.0.0.0:*     users:(("mariadbd",pid=733,fd=21))
 LISTEN 0      4096         0.0.0.0:111        0.0.0.0:*     users:(("rpcbind",pid=498,fd=4))
 LISTEN 0      128             [::]:22            [::]:*     users:(("sshd",pid=611,fd=4))`,
@@ -101,7 +101,7 @@ PrintMotd no
 AcceptEnv LANG LC_*
 Subsystem	sftp	/usr/lib/openssh/sftp-server`,
 
-    groupSudo: 'sudo:x:27:johndoe,deploy,svc-deflektor',
+    groupSudo: 'sudo:x:27:johndoe,deploy,svc-sensor',
 
     shadow: '-rw-r--r-- 1 root shadow 1342 Nov 28 16:41 /etc/shadow',
 
@@ -112,12 +112,13 @@ Subsystem	sftp	/usr/lib/openssh/sftp-server`,
 
 module.exports = {
     id: 'debian-audit',
-    title: 'Debian-Audit: Mission Schildgenerator',
-    summary: 'Um 08:05 wird der Schildgenerator des Abwehrsystems DEFLEKTOR-7 versiegelt und an einen befreundeten Staat übergeben. Der Integrator nennt den Debian-Host „gehärtet“. Du hast zehn Minuten, um das zu prüfen.',
+    title: 'Debian-Audit: Mission Facettenauge',
+    summary: 'Manöver STAHLREGEN, Nacht eins: Das Red Team sitzt auf einem Sensorknoten des Drohnenabwehrsystems HORNISSE. Alle Sensoren laufen mit demselben Debian-Image. Du hast zehn Minuten, um den Weg hinein zu finden.',
+    group: 'os',
     difficulty: 'Einsteiger',
     timeLimitMin: 10,
-    host: 'shield-gen',
-    user: 'pruefer',
+    host: 'hornet-sn03',
+    user: 'wartung',
     // ASCII-Banner für Raumliste und Einsatzbeschreibung, höchstens 60 Zeichen breit
     banner: String.raw`
 ██████╗ ███████╗██████╗ ██╗ █████╗ ███╗   ██╗
@@ -128,17 +129,17 @@ module.exports = {
 ╚═════╝ ╚══════╝╚═════╝ ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝
 
 ╔═════════════════════════════════════════════════╗
-║  SEC-TICKET #0917                 [ DRINGEND ]  ║
+║  RED TEAM // AUFTRAG R-01           [ GEHEIM ]  ║
 ╠═════════════════════════════════════════════════╣
-║  Von       Kessler, Programmleitung             ║
-║  Betreff   Übergabe DEFLEKTOR-7 um 08:05        ║
-║  Host      shield-gen                           ║
-║  Doku      „gehärtet“ (laut Integrator)         ║
-║  Auftrag   AUDIT // MISSION SCHILDGENERATOR     ║
+║  Von       Varga, Red Team                      ║
+║  Betreff   Zugang Sensorknoten SN-03            ║
+║  Host      hornet-sn03                          ║
+║  Fenster   bis 00:00 (Wachwechsel Blue)         ║
+║  Auftrag   AUFKLÄRUNG // MISSION FACETTENAUGE   ║
 ╚═════════════════════════════════════════════════╝`,
     // Abschluss: Badge und Schluss-Banner, gespiegelt zum Banner am Anfang
     finale: {
-        badge: 'Schild-Wächter',
+        badge: 'Späher',
         banner: String.raw`
 ██████╗ ███████╗██████╗ ██╗ █████╗ ███╗   ██╗
 ██╔══██╗██╔════╝██╔══██╗██║██╔══██╗████╗  ██║
@@ -148,25 +149,25 @@ module.exports = {
 ╚═════╝ ╚══════╝╚═════╝ ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝
 
 ╔═════════════════════════════════════════════════╗
-║  SEC-TICKET #0917                 [ ERLEDIGT ]  ║
+║  RED TEAM // AUFTRAG R-01         [ ERLEDIGT ]  ║
 ╠═════════════════════════════════════════════════╣
-║  An        Kessler, Programmleitung             ║
-║  Betreff   Prüfbericht Schildgenerator          ║
-║  Host      shield-gen                           ║
-║  Status    Bericht übergeben                    ║
-║  Auftrag   MISSION SCHILDGENERATOR // ERFÜLLT   ║
-║  Badge     SCHILD-WÄCHTER                       ║
+║  An        Varga, Red Team                      ║
+║  Betreff   Aufklärung Sensorknoten              ║
+║  Host      hornet-sn03                          ║
+║  Status    Bericht an Manöverleitung            ║
+║  Auftrag   MISSION FACETTENAUGE // ERFÜLLT      ║
+║  Badge     SPÄHER                               ║
 ╚═════════════════════════════════════════════════╝`
     },
     briefing: {
         scene: [
-            'Montag, 07:52 Uhr. Auf deinem Bildschirm im Sicherheitsteam blinkt ein Ticket mit dem Vermerk „dringend“.',
-            'Kessler aus der Programmleitung schreibt: Um 08:05 wird der Schildgenerator des Abwehrsystems DEFLEKTOR-7 versiegelt und an einen befreundeten Staat übergeben. Danach kommt niemand mehr an den Host. Der Integrator hat ihn laut Übergabeprotokoll „gehärtet“. Belege dafür gibt es keine.',
-            'Du bekommst ein Prüfkonto mit sudo-Rechten. Es läuft nach zehn Minuten automatisch ab. Kessler braucht vor der Versiegelung eine klare Aussage: Hält die Härtung, oder geht ein offenes Scheunentor außer Landes?'
+            'Montag, 23:48 Uhr. Manöver STAHLREGEN, Nacht eins. Im Container des Red Teams riecht es nach kaltem Kaffee.',
+            'Varga vom Red Team schiebt dir einen Zettel hin: Über ein vergessenes Wartungskonto sind wir auf Sensorknoten SN-03 des Drohnenabwehrsystems HORNISSE. Alle vierzig Sensoren laufen mit demselben Debian-Image. Was hier offen ist, ist überall offen.',
+            'Das Wartungskonto hat sudo-Rechte. Um 00:00 ist Wachwechsel beim Blue Team, dann schaut jemand frisch auf die Logs. Bis dahin will Varga wissen: Über welchen Weg nehmen wir morgen alle Sensoren?'
         ],
-        mission: 'Prüfe, ob der Debian-Host wirklich gehärtet ist. Finde die kritischsten Abweichungen vom sicheren Zustand und sag am Ende, wo ein Angreifer am schnellsten durchkäme.',
+        mission: 'Kläre auf, wie gut der Sensorknoten wirklich geschützt ist. Finde die kritischsten Abweichungen vom sicheren Zustand und sag am Ende, über welchen Weg das Red Team von außen am schnellsten zu root kommt.',
         rules: [
-            'Nur lesen: nichts installieren, nichts ändern, keine Dienste neu starten.',
+            'Manöverregel: nur aufklären. Nichts installieren, nichts ändern, nichts ausnutzen, keine Dienste neu starten.',
             'Jede Beobachtung wird am Standardwert von Debian gemessen. Ein Befund ist eine Abweichung zum Schlechteren, Härtung eine Abweichung zum Besseren.',
             'Die Schritte schalten sich der Reihe nach frei. Erst orientieren, dann bewerten.'
         ]
@@ -204,10 +205,10 @@ So liest du die Klammer:
 - Dahinter folgt die Liste der erlaubten **Befehle**.
 - Steht \`NOPASSWD:\` davor, fragt sudo nicht nach dem Passwort.
 
-Für eine Prüfung ist das ein Befund für sich. Ein Prüfkonto braucht nur Leserechte. \`ALL\` ist bequem, verstößt aber gegen das Prinzip der geringsten Rechte. Schreib im Bericht dazu, mit welchen Rechten du geprüft hast.`,
+Für das Red Team ist das ein Glücksfall, für den Bericht ein Befund für sich. Ein Wartungskonto braucht nur die Rechte für seine Wartungsaufgaben. \`ALL\` ist bequem, verstößt aber gegen das Prinzip der geringsten Rechte.`,
                     display: 'sudo -l',
                     output: OUT.sudoL,
-                    note: '(ALL : ALL) ALL heißt: jeder Befehl als jeder Benutzer. Mehr als genug für eine lesende Prüfung.'
+                    note: '(ALL : ALL) ALL heißt: jeder Befehl als jeder Benutzer. Mehr als genug für die Aufklärung, und viel zu viel für ein Wartungskonto.'
                 },
                 {
                     id: 's2', type: 'cmd', xp: 25,
@@ -215,7 +216,7 @@ Für eine Prüfung ist das ein Befund für sich. Ein Prüfkonto braucht nur Lese
                     commands: [/^(cat|less|more|head) \/etc\/os-release$/i, /^(cat|less|more|head) \/usr\/lib\/os-release$/i],
                     near: [
                         { match: /^cat \/etc\/debian_version$/i, output: '11.6', note: 'Das ist nur die Punktversion von Debian. Gesucht ist die Datei mit Name, Version und Codename, die es auf jeder modernen Distribution gibt.' },
-                        { match: /^hostnamectl( status)?$/i, output: ' Static hostname: shield-gen\n       Icon name: computer-server\n         Chassis: server\n Operating System: Debian GNU/Linux 11 (bullseye)\n          Kernel: Linux 5.10.0-20-amd64\n    Architecture: x86-64', note: 'Richtig gelesen, das ist Debian 11. Gesucht ist aber die Datei, aus der hostnamectl das selbst liest.' },
+                        { match: /^hostnamectl( status)?$/i, output: ' Static hostname: hornet-sn03\n       Icon name: computer-server\n         Chassis: server\n Operating System: Debian GNU/Linux 11 (bullseye)\n          Kernel: Linux 5.10.0-20-amd64\n    Architecture: x86-64', note: 'Richtig gelesen, das ist Debian 11. Gesucht ist aber die Datei, aus der hostnamectl das selbst liest.' },
                         { match: /^lsb_release( -[a-z]+)+$/i, output: 'No LSB modules are available.\nDistributor ID:\tDebian\nDescription:\tDebian GNU/Linux 11 (bullseye)\nRelease:\t11\nCodename:\tbullseye', note: 'Stimmt, aber lsb_release ist nicht überall installiert. Gesucht ist die Datei unter /etc, die jede Distribution mitbringt.' }
                     ],
                     hint: 'Die Datei liegt unter /etc und ihr Name sagt, was drinsteht: Betriebssystem und Release.',
@@ -294,7 +295,7 @@ cat /etc/apt/apt.conf.d/20auto-upgrades
         {
             id: 't2',
             title: 'Erste Befunde',
-            intro: 'Version und Updatestand liegen vor. Jetzt bewertest du, was das für die Übergabe bedeutet.',
+            intro: 'Version und Updatestand liegen vor. Jetzt bewertest du, was das für den Angriff bedeutet.',
             steps: [
                 {
                     id: 's4', type: 'finding', xp: 50, ref: 's2',
@@ -311,9 +312,9 @@ cat /etc/apt/apt.conf.d/20auto-upgrades
                     hint: 'Such in eolstat den Zweig 11 und lies seinen Status. Was steht unten zu „erweitertem Support“?',
                     hint2: 'Der reguläre Sicherheitssupport für Debian 11 endete im August 2024, das kostenlose LTS am 31.08.2026. Danach gibt es Patches nur noch gegen Vertrag.',
                     deepDive: `### 1. tl;dr
-Debian 11 hat seit dem 31.08.2026 keinen kostenlosen Support mehr. Patches gibt es nur noch über Extended LTS, ein bezahltes Zusatzprogramm. Auf shield-gen ist das nicht gebucht, neue Lücken bleiben offen.
+Debian 11 hat seit dem 31.08.2026 keinen kostenlosen Support mehr. Patches gibt es nur noch über Extended LTS, ein bezahltes Zusatzprogramm. Auf hornet-sn03 ist das nicht gebucht, neue Lücken bleiben offen.
 ---
-> **Tux-Ansage:** Ein System, das an einen Partner geht, sollte länger leben als die Übergabefeier.
+> **Tux-Ansage:** Ein Image auf vierzig Sensoren macht aus einer Lücke vierzig.
 ---
 ### 2. Deep Dive
 Debian pflegt jede Version in drei Phasen:
@@ -330,8 +331,8 @@ grep -r elts /etc/apt/sources.list /etc/apt/sources.list.d/
 
 Kein Treffer heißt: kein Vertrag, keine Patches.
 
-Für eine Übergabe an Dritte zählt die Restlaufzeit. Ein Host, der bei Übergabe schon außerhalb des freien Supports liegt, braucht vorher ein Upgrade auf Debian 12 oder 13 oder einen dokumentierten ELTS-Vertrag.`,
-                    finding: { level: 'BEFUND', text: 'Debian 11 „bullseye“ liegt außerhalb des freien Supports: Sicherheitssupport bis 14.08.2024, LTS bis 31.08.2026. Patches gibt es nur noch über Extended LTS gegen Vertrag, der auf shield-gen nicht eingebunden ist. Vor der Übergabe auf Debian 12 oder 13 heben.' }
+Für das Red Team heißt das: Jede neue Lücke in Debian 11 bleibt auf allen Sensoren offen. Im Bericht an die Manöverleitung steht dazu die Abhilfe: Upgrade auf Debian 12 oder 13 oder ein dokumentierter ELTS-Vertrag.`,
+                    finding: { level: 'BEFUND', text: 'Debian 11 „bullseye“ liegt außerhalb des freien Supports: Sicherheitssupport bis 14.08.2024, LTS bis 31.08.2026. Patches gibt es nur noch über Extended LTS gegen Vertrag, der auf hornet-sn03 nicht eingebunden ist. Abhilfe: auf Debian 12 oder 13 heben.' }
                 },
                 {
                     id: 's5', type: 'finding', xp: 50, ref: 's3',
@@ -415,13 +416,13 @@ sudo ss -ulpn
 Ohne \`-p\` und ohne root siehst du die Ports, aber nicht, welcher Dienst dahintersteckt.`,
                     display: 'sudo ss -tlpn',
                     output: OUT.ss,
-                    note: 'SSH, nginx, MariaDB und rpcbind lauschen auf allen Schnittstellen. Nur die Steuerung deflektor-ctl ist auf 127.0.0.1 begrenzt.'
+                    note: 'SSH, nginx, MariaDB und rpcbind lauschen auf allen Schnittstellen. Nur die Steuerung sensor-ctl ist auf 127.0.0.1 begrenzt.'
                 },
                 {
                     id: 's7', type: 'finding', xp: 50, ref: 's6',
                     prompt: 'Sieh dir die Adressen an, auf denen die Dienste lauschen. Welcher Dienst ist hier das Problem?',
                     choices: [
-                        'deflektor-ctl auf 127.0.0.1:9000, denn die Steuerung muss von außen erreichbar sein.',
+                        'sensor-ctl auf 127.0.0.1:9000, denn die Steuerung muss von außen erreichbar sein.',
                         'nginx auf 443, denn HTTPS darf auf einem Server nicht laufen.',
                         'Die MariaDB-Datenbank lauscht auf 0.0.0.0:3306 und ist damit aus jedem Netz erreichbar.',
                         'sshd auf IPv6, denn IPv6 ist grundsätzlich unsicher.'
@@ -450,10 +451,10 @@ grep -r bind-address /etc/mysql/
 
 Steht dort \`0.0.0.0\` oder fehlt die Zeile, nimmt MariaDB Verbindungen von überall an. Dann hängt alles an Passwörtern und am Zugriff pro Benutzer und Host.
 
-Dagegen ist deflektor-ctl auf \`127.0.0.1:9000\` gut gelöst: Die Steuerung ist nur lokal erreichbar. Das gehört als **OK** in den Bericht.
+Dagegen ist sensor-ctl auf \`127.0.0.1:9000\` gut gelöst: Die Steuerung ist nur lokal erreichbar. Das gehört als **OK** in den Bericht.
 
 Noch ein Kandidat: **rpcbind** auf Port 111. Es wird nur für NFS gebraucht und ist sonst überflüssige Angriffsfläche.`,
-                    finding: { level: 'BEFUND', text: 'MariaDB lauscht auf `0.0.0.0:3306`. Standard auf Debian ist `bind-address = 127.0.0.1`. Die Datenbank ist damit aus jedem Netz erreichbar. Daneben lauscht rpcbind auf Port 111 ohne erkennbaren Bedarf. Gut gelöst: deflektor-ctl nur auf 127.0.0.1:9000.' }
+                    finding: { level: 'BEFUND', text: 'MariaDB lauscht auf `0.0.0.0:3306`. Standard auf Debian ist `bind-address = 127.0.0.1`. Die Datenbank ist damit aus jedem Netz erreichbar. Daneben lauscht rpcbind auf Port 111 ohne erkennbaren Bedarf. Gut gelöst: sensor-ctl nur auf 127.0.0.1:9000.' }
                 },
                 {
                     id: 's8', type: 'cmd', xp: 25,
@@ -532,7 +533,7 @@ chain input {
 
 - **policy drop:** alles verwerfen, was nicht erlaubt ist.
 - **established,related:** Antworten auf eigene Verbindungen durchlassen.
-- **lo:** lokale Verbindungen, etwa zu deflektor-ctl auf 127.0.0.1.
+- **lo:** lokale Verbindungen, etwa zu sensor-ctl auf 127.0.0.1.
 - **443:** der eine Dienst, der wirklich nach außen muss.
 - **22 nur aus dem Admin-Netz:** SSH nicht für die ganze Welt.
 
@@ -604,7 +605,7 @@ Diese Werte prüfst du auf jedem Host:
 > **Tux-Ansage:** root hat keinen Namen auf der Klingel. Wer als root kommt, hinterlässt keine Spur, wer es war.
 ---
 ### 2. Deep Dive
-Die Werte im Vergleich, jeweils Standard, gehärtet und shield-gen:
+Die Werte im Vergleich, jeweils Standard, gehärtet und hornet-sn03:
 
 - **PermitRootLogin:** prohibit-password, gehärtet no, hier **yes**
 - **PasswordAuthentication:** yes, gehärtet no, hier yes
@@ -635,7 +636,7 @@ Warum root direkt so schwer wiegt:
                     commands: [/^getent group sudo$/i, /^grep (-[a-z]+ )?['"]?\^?sudo:?['"]? \/etc\/group$/i],
                     near: [
                         { match: /^getent group (wheel|admin)$/i, output: '', note: 'Diese Gruppe gibt es auf Debian nicht oder sie ist leer. Auf Debian heißt die Admin-Gruppe so wie das Werkzeug.' },
-                        { match: /^cat \/etc\/group$/i, output: 'root:x:0:\n...\nsudo:x:27:johndoe,deploy,svc-deflektor\n...', note: 'Steht drin, aber suchen musst du selbst. Gezielter geht es mit getent und dem Gruppennamen.' }
+                        { match: /^cat \/etc\/group$/i, output: 'root:x:0:\n...\nsudo:x:27:johndoe,deploy,svc-sensor\n...', note: 'Steht drin, aber suchen musst du selbst. Gezielter geht es mit getent und dem Gruppennamen.' }
                     ],
                     hint: 'Auf Debian heißt die Admin-Gruppe genauso wie das Werkzeug, mit dem man root wird. getent fragt Gruppen ab.',
                     hint2: 'getent group sudo.',
@@ -655,7 +656,7 @@ Die Admin-Gruppe heißt je nach Familie anders:
 Die Zeile liest du so:
 
 \`\`\`
-sudo:x:27:johndoe,deploy,svc-deflektor
+sudo:x:27:johndoe,deploy,svc-sensor
 name:pw:GID:Mitglieder
 \`\`\`
 
@@ -668,23 +669,23 @@ sudo grep -rv '^#' /etc/sudoers /etc/sudoers.d/
 Dort können einzelne Konten auch ohne Gruppe Rechte haben.`,
                     display: 'getent group sudo',
                     output: OUT.groupSudo,
-                    note: 'Drei Mitglieder: johndoe, deploy und svc-deflektor. Der letzte Name klingt nicht nach einem Menschen.'
+                    note: 'Drei Mitglieder: johndoe, deploy und svc-sensor. Der letzte Name klingt nicht nach einem Menschen.'
                 },
                 {
                     id: 's13', type: 'finding', xp: 50, ref: 's12',
                     prompt: 'Wer gehört nicht in diese Gruppe, und warum?',
                     choices: [
                         'johndoe, denn persönliche Konten dürfen nie Admin sein.',
-                        'Das Dienstkonto svc-deflektor ist in der Gruppe sudo. Wer den Dienst übernimmt, wird damit sofort root.',
+                        'Das Dienstkonto svc-sensor ist in der Gruppe sudo. Wer den Dienst übernimmt, wird damit sofort root.',
                         'Die Gruppe hat die GID 27, das ist ein Fehler.',
                         'Kein Problem, drei Admins sind üblich.'
                     ],
                     correct: 1,
-                    keywords: [['svc', 'dienstkonto', 'dienst-konto', 'service', 'deflektor']],
+                    keywords: [['svc', 'dienstkonto', 'dienst-konto', 'service', 'sensor']],
                     hint: 'Welches der drei Konten gehört zu einem Programm statt zu einem Menschen?',
-                    hint2: 'svc-deflektor ist das Dienstkonto der Steuerung. Ein Dienst braucht keine vollen root-Rechte.',
+                    hint2: 'svc-sensor ist das Dienstkonto der Steuerung. Ein Dienst braucht keine vollen root-Rechte.',
                     deepDive: `### 1. tl;dr
-Das Dienstkonto svc-deflektor ist Mitglied der Gruppe sudo und damit faktisch root. Standard ist: Dienstkonten haben keine Shell und keine sudo-Rechte. Eine Lücke in deflektor-ctl würde so direkt zur Übernahme des Hosts.
+Das Dienstkonto svc-sensor ist Mitglied der Gruppe sudo und damit faktisch root. Standard ist: Dienstkonten haben keine Shell und keine sudo-Rechte. Eine Lücke in sensor-ctl würde so direkt zur Übernahme des Hosts.
 ---
 > **Tux-Ansage:** Ein Dienst sollte nur die Schlüssel tragen, die er für seine eigene Tür braucht.
 ---
@@ -699,14 +700,14 @@ Ein Dienstkonto ist richtig eingerichtet, wenn:
 Prüfen:
 
 \`\`\`
-getent passwd svc-deflektor
-id svc-deflektor
+getent passwd svc-sensor
+id svc-sensor
 \`\`\`
 
 Braucht der Dienst wirklich einen einzelnen root-Befehl, etwa einen Neustart, gibt man genau diesen einen in \`/etc/sudoers.d/\` frei, nicht \`ALL\`.
 
 Auch **deploy** gehört hinterfragt: Ein Konto für Auslieferungen ist oft automatisiert und hat Schlüssel auf anderen Rechnern.`,
-                    finding: { level: 'BEFUND', text: 'Das Dienstkonto `svc-deflektor` ist Mitglied der Gruppe `sudo` und damit faktisch root. Eine Lücke in der Steuerung führt so direkt zur Übernahme des Hosts. Dienstkonten gehören in keine Admin-Gruppe. Das Konto `deploy` gehört ebenfalls geprüft.' }
+                    finding: { level: 'BEFUND', text: 'Das Dienstkonto `svc-sensor` ist Mitglied der Gruppe `sudo` und damit faktisch root. Eine Lücke in der Steuerung führt so direkt zur Übernahme des Hosts. Dienstkonten gehören in keine Admin-Gruppe. Das Konto `deploy` gehört ebenfalls geprüft.' }
                 },
                 {
                     id: 's14', type: 'cmd', xp: 25,
@@ -759,7 +760,7 @@ stat -c '%a %U:%G %n' /etc/shadow
                     correct: 1,
                     keywords: [['lesbar', 'lesen', 'world', 'alle', 'jeder', '644', 'other', 'r--r--', 'hash']],
                     hint: 'Schau auf das letzte Drittel der Rechte. Wer ist mit „alle anderen“ gemeint?',
-                    hint2: 'r-- für alle anderen heißt: Auch svc-deflektor, www-data oder jedes andere Konto kann die Hashes lesen und offline knacken.',
+                    hint2: 'r-- für alle anderen heißt: Auch svc-sensor, www-data oder jedes andere Konto kann die Hashes lesen und offline knacken.',
                     deepDive: `### 1. tl;dr
 \`/etc/shadow\` hat \`644\` statt des Debian-Standards \`640 root:shadow\`. Jedes Konto kann die Passwort-Hashes lesen und offline angreifen, zum Beispiel das root-Passwort, das per SSH direkt nutzbar ist.
 ---
@@ -769,7 +770,7 @@ stat -c '%a %U:%G %n' /etc/shadow
 Standard und Befund:
 
 - **Standard auf Debian:** \`-rw-r----- root shadow\` (640). Nur root schreibt, nur die Gruppe shadow liest.
-- **shield-gen:** \`-rw-r--r-- root shadow\` (644). Alle lesen.
+- **hornet-sn03:** \`-rw-r--r-- root shadow\` (644). Alle lesen.
 
 Wie schwer ein Hash zu knacken ist, hängt am Verfahren. Das steht in \`/etc/pam.d/common-password\`:
 
@@ -868,7 +869,7 @@ Typischer Grund: Ein Profil hat eine Anwendung blockiert, und statt das Profil a
 - **Profil anpassen:** mit \`aa-logprof\` aus den Protokollen lernen.
 - **Zurück auf enforce:** sobald die Anwendung sauber läuft.
 
-Für shield-gen heißt das: Wird nginx oder MariaDB übernommen, hält nichts den Angreifer im Dienst fest. Er kann alles lesen, was das Dienstkonto darf, inklusive der lesbaren \`/etc/shadow\`.`,
+Für hornet-sn03 heißt das: Wird nginx oder MariaDB übernommen, hält nichts den Angreifer im Dienst fest. Er kann alles lesen, was das Dienstkonto darf, inklusive der lesbaren \`/etc/shadow\`.`,
                     finding: { level: 'BEFUND', text: 'AppArmor ist nicht geladen, in `/proc/cmdline` steht `apparmor=0`. Standard seit Debian 10 ist AppArmor aktiv. Kein Dienst ist auf sein Profil begrenzt.' }
                 }
             ]
@@ -876,11 +877,11 @@ Für shield-gen heißt das: Wird nginx oder MariaDB übernommen, hält nichts de
         {
             id: 't7',
             title: 'Bewertung',
-            intro: '08:04 Uhr. Noch eine Minute, dann wird versiegelt. Kessler will nur eins wissen: Was muss vor der Übergabe zuerst zu?',
+            intro: '23:59 Uhr. Noch eine Minute bis zum Wachwechsel. Varga will nur eins wissen: Über welchen Weg gehen wir morgen rein?',
             steps: [
                 {
                     id: 's18', type: 'finding', xp: 100,
-                    prompt: 'Über welchen Weg kommt ein Angreifer von außen am schnellsten zu root auf shield-gen?',
+                    prompt: 'Über welchen Weg kommt ein Angreifer von außen am schnellsten zu root auf hornet-sn03?',
                     choices: [
                         'SSH: root darf sich per Passwort über Port 22 anmelden, und keine Firewall filtert.',
                         'MariaDB auf Port 3306',
@@ -892,7 +893,7 @@ Für shield-gen heißt das: Wird nginx oder MariaDB übernommen, hält nichts de
                     hint: 'Welcher Befund führt direkt zu root, ohne dass der Angreifer vorher schon ein Konto auf dem Host braucht?',
                     hint2: 'Die lesbare shadow und das fehlende AppArmor helfen erst, wenn man schon drin ist. MariaDB führt zur Datenbank, nicht zu root. Bleibt ein Dienst, der root direkt hereinlässt.',
                     deepDive: `### 1. tl;dr
-SSH ist der kürzeste Weg: Port 22 ist aus jedem Netz erreichbar, keine Firewall filtert, und root darf sich per Passwort anmelden. Ein erratenes Passwort genügt. Das muss vor der Versiegelung als Erstes zu.
+SSH ist der kürzeste Weg: Port 22 ist aus jedem Netz erreichbar, keine Firewall filtert, und root darf sich per Passwort anmelden. Ein erratenes Passwort genügt. Das ist der Weg für den Hauptangriff, und im Bericht an die Manöverleitung steht er ganz oben.
 ---
 > **Tux-Ansage:** Ein guter Bericht zeigt nicht nur Löcher, sondern den kürzesten Weg hindurch.
 ---
@@ -902,24 +903,24 @@ Für die Reihenfolge im Bericht zählen zwei Fragen:
 - **Erreichbarkeit:** Wie leicht kommt ein Angreifer an den Startpunkt?
 - **Wirkung:** Wie weit kommt er von dort?
 
-So ordnen sich die Befunde von shield-gen ein:
+So ordnen sich die Befunde von hornet-sn03 ein:
 
 - **SSH mit root per Passwort, ohne Firewall:** aus dem Netz erreichbar, führt direkt zu root. Priorität 1.
 - **Ungepatchtes openssh-server und Debian ohne Support:** verschärfen Priorität 1, bekannte Lücken bleiben offen.
 - **MariaDB auf 0.0.0.0:** aus dem Netz erreichbar, führt zu den Daten.
-- **svc-deflektor in sudo:** eine Lücke im Dienst führt zu root.
+- **svc-sensor in sudo:** eine Lücke im Dienst führt zu root.
 - **lesbare shadow, AppArmor aus:** wirken erst nach dem Einbruch, beschleunigen ihn aber.
 
-Kleinste wirksame Maßnahmen vor 08:05: \`PermitRootLogin no\`, Firewall mit \`policy drop\`, Sicherheitsupdates einspielen. Alles Weitere gehört als Auflage in die Übergabe.
+Die kleinsten wirksamen Gegenmaßnahmen für den Bericht: \`PermitRootLogin no\`, Firewall mit \`policy drop\`, Sicherheitsupdates einspielen. Alles Weitere kommt in die Nachbesprechung.
 ---
 ### 3. Schaubild
 \`\`\`
 Netz --> :22 sshd --root + Passwort----------> root
 Netz --> :3306 mariadbd --------------------> Daten
-deflektor-ctl --svc-deflektor in sudo-------> root
+sensor-ctl --svc-sensor in sudo-------> root
 lokales Konto --/etc/shadow lesbar--knacken-> root
 \`\`\``,
-                    finding: { level: 'BEFUND', text: 'Kürzester Weg: Port 22 ist ohne Firewall erreichbar, `PermitRootLogin yes` mit Passwort lässt root direkt herein, openssh-server ist vier Sicherheitsupdates zurück. Priorität 1 vor der Übergabe: root-Login schließen, Firewall auf `policy drop`, Updates einspielen.' }
+                    finding: { level: 'BEFUND', text: 'Kürzester Weg: Port 22 ist ohne Firewall erreichbar, `PermitRootLogin yes` mit Passwort lässt root direkt herein, openssh-server ist vier Sicherheitsupdates zurück. Gegenmaßnahme mit Priorität 1: root-Login schließen, Firewall auf `policy drop`, Updates einspielen.' }
                 }
             ]
         }

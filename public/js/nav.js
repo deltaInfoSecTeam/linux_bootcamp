@@ -103,13 +103,30 @@
         }
         try {
             const rooms = await window.bootcampRooms.list();
+            // Räume als Baum je Gruppe (container/, os/ …) wie die Kapitelauswahl
+            const groups = new Map();
             rooms.forEach(r => {
-                let tag = '';
-                if (r.badge) tag = (r.tier || 'gold').toUpperCase();
-                if (r.level && r.solved < r.total) tag = r.solved + '/' + r.total;
-                const b = item(r.title, { room: r.id }, 'train-sub');
-                if (tag) { const t = document.createElement('span'); t.className = 'train-tag'; t.textContent = tag; b.appendChild(t); }
-                list.appendChild(b);
+                const g = r.group || 'sonstige';
+                if (!groups.has(g)) groups.set(g, []);
+                groups.get(g).push(r);
+            });
+            const order = ['container', 'os'];
+            const rank = g => (order.includes(g) ? order.indexOf(g) : order.length);
+            [...groups.entries()].sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0])).forEach(([group, members]) => {
+                const g = document.createElement('details');
+                g.className = 'train-group';
+                const gs = document.createElement('summary');
+                gs.textContent = group; // Schrägstrich setzt das CSS beim Aufklappen (wie ls -F)
+                g.appendChild(gs);
+                members.forEach(r => {
+                    let tag = '';
+                    if (r.badge) tag = (r.tier || 'gold').toUpperCase();
+                    if (r.level && r.solved < r.total) tag = r.solved + '/' + r.total;
+                    const b = item(r.title, { room: r.id }, 'train-sub');
+                    if (tag) { const t = document.createElement('span'); t.className = 'train-tag'; t.textContent = tag; b.appendChild(t); }
+                    g.appendChild(b);
+                });
+                list.appendChild(g);
             });
         } catch (e) {
             const hint = document.createElement('div');

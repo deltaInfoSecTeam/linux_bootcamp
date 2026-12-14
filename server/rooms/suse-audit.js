@@ -1,4 +1,4 @@
-// Geführter Raum "SUSE-Audit: Mission Zion".
+// Geführter Raum "SUSE-Audit: Mission Wabe".
 // Fiktiver Host, fiktives System, alle Ausgaben sind Beispieldaten. Lösungen verlassen den Server nie.
 //
 // Aufbau: tasks[] mit steps[] in fester Reihenfolge. Zwei Schritt-Arten:
@@ -14,11 +14,11 @@ const ssOpt = (c, long) => `(?=(?: \\S+)* (?:-[a-z0-9]*${c}[a-z0-9]*|--(?:${long
 const SS_ARGS = '(?: (?:-[a-z0-9]+|--[a-z-]+))+$';
 
 const OUT = {
-    sudoL: String.raw`Matching Defaults entries for pruefer on zion-relay:
+    sudoL: String.raw`Matching Defaults entries for pruefer on hornet-cop:
     always_set_home, env_reset, env_keep="LANG LC_ALL LANGUAGE LINGUAS",
     !insults, secure_path=/usr/sbin\:/usr/bin\:/sbin\:/bin, targetpw
 
-User pruefer may run the following commands on zion-relay:
+User pruefer may run the following commands on hornet-cop:
     (ALL) ALL`,
 
     osRelease: String.raw`NAME="SLES"
@@ -60,7 +60,7 @@ Kein Support: keine Patches mehr, auch nicht gegen Vertrag.`,
 LISTEN 0      128          0.0.0.0:22         0.0.0.0:*     users:(("sshd",pid=1187,fd=3))
 LISTEN 0      511          0.0.0.0:443        0.0.0.0:*     users:(("nginx",pid=1402,fd=8))
 LISTEN 0      244          0.0.0.0:5432       0.0.0.0:*     users:(("postgres",pid=1311,fd=6))
-LISTEN 0      4096       127.0.0.1:7000       0.0.0.0:*     users:(("zion-relay",pid=1520,fd=5))
+LISTEN 0      4096       127.0.0.1:7000       0.0.0.0:*     users:(("lagebild",pid=1520,fd=5))
 LISTEN 0      100        127.0.0.1:25         0.0.0.0:*     users:(("master",pid=1288,fd=13))
 LISTEN 0      128             [::]:22            [::]:*     users:(("sshd",pid=1187,fd=4))`,
 
@@ -105,7 +105,7 @@ UsePAM yes
 X11Forwarding no
 Subsystem	sftp	/usr/lib/ssh/sftp-server`,
 
-    dropIn: String.raw`# Inbetriebnahme Funkrelais - temporaer, vor Abnahme entfernen
+    dropIn: String.raw`# Inbetriebnahme Lagebild - temporaer, vor Abnahme entfernen
 PasswordAuthentication yes
 PermitEmptyPasswords yes`,
 
@@ -123,9 +123,9 @@ maxauthtries 6
 x11forwarding no
 ...`,
 
-    groupWheel: 'wheel:x:497:johndoe,zion-ops',
+    groupWheel: 'wheel:x:497:johndoe,cop-ops',
 
-    passwdS: 'zion-ops NP 11/28/2026 0 99999 7 -1',
+    passwdS: 'cop-ops NP 11/28/2026 0 99999 7 -1',
 
     aa: String.raw`apparmor module is loaded.
 10 profiles are loaded.
@@ -152,11 +152,12 @@ x11forwarding no
 
 module.exports = {
     id: 'suse-audit',
-    title: 'SUSE-Audit: Mission Zion',
-    summary: 'Um 14:00 wird das Funkrelais des Abwehrsystems DEFLEKTOR-7 versiegelt und an einen befreundeten Staat übergeben. Der Integrator nennt den SUSE-Host „gehärtet“. Du hast zehn Minuten, um das zu prüfen.',
+    title: 'SUSE-Audit: Mission Wabe',
+    summary: 'Manöver STAHLREGEN, Tag 2. Um 14:00 öffnet sich das Angriffsfenster des Red Teams, erstes Ziel ist das Lagebild des Drohnenabwehrsystems HORNISSE. Das Betriebsteam nennt den SUSE-Host „gehärtet“. Du hast zehn Minuten, um das zu prüfen.',
+    group: 'os',
     difficulty: 'Einsteiger',
     timeLimitMin: 10,
-    host: 'zion-relay',
+    host: 'hornet-cop',
     user: 'pruefer',
     // ASCII-Banner für Raumliste und Einsatzbeschreibung, höchstens 60 Zeichen breit
     banner: String.raw`
@@ -168,17 +169,17 @@ module.exports = {
 ╚══════╝ ╚═════╝ ╚══════╝╚══════╝
 
 ╔═════════════════════════════════════════════════╗
-║  SEC-TICKET #0918                 [ DRINGEND ]  ║
+║  BLUE TEAM // TICKET B-01         [ DRINGEND ]  ║
 ╠═════════════════════════════════════════════════╣
-║  Von       Kessler, Programmleitung             ║
-║  Betreff   Übergabe DEFLEKTOR-7 um 14:00        ║
-║  Host      zion-relay                           ║
-║  Doku      „gehärtet“ (laut Integrator)         ║
-║  Auftrag   AUDIT // MISSION ZION                ║
+║  Von       Kessler, Manöverleitung              ║
+║  Betreff   Lagebild vor 14:00 prüfen            ║
+║  Host      hornet-cop                           ║
+║  Doku      „gehärtet“ (laut Betrieb)            ║
+║  Auftrag   AUDIT // MISSION WABE                ║
 ╚═════════════════════════════════════════════════╝`,
     // Abschluss: Badge und Schluss-Banner, gespiegelt zum Banner am Anfang
     finale: {
-        badge: 'Zion-Hüter',
+        badge: 'Wabenwächter',
         banner: String.raw`
 ███████╗██╗   ██╗███████╗███████╗
 ██╔════╝██║   ██║██╔════╝██╔════╝
@@ -188,21 +189,21 @@ module.exports = {
 ╚══════╝ ╚═════╝ ╚══════╝╚══════╝
 
 ╔═════════════════════════════════════════════════╗
-║  SEC-TICKET #0918                 [ ERLEDIGT ]  ║
+║  BLUE TEAM // TICKET B-01         [ ERLEDIGT ]  ║
 ╠═════════════════════════════════════════════════╣
-║  An        Kessler, Programmleitung             ║
-║  Betreff   Prüfbericht Zion                     ║
-║  Host      zion-relay                           ║
-║  Status    Bericht übergeben                    ║
-║  Auftrag   MISSION ZION // ERFÜLLT              ║
-║  Badge     ZION-HÜTER                           ║
+║  An        Kessler, Manöverleitung              ║
+║  Betreff   Prüfbericht Lagebild                 ║
+║  Host      hornet-cop                           ║
+║  Status    Bericht vor 14:00 abgegeben          ║
+║  Auftrag   MISSION WABE // ERFÜLLT              ║
+║  Badge     WABENWÄCHTER                         ║
 ╚═════════════════════════════════════════════════╝`
     },
     briefing: {
         scene: [
-            'Mittwoch, 13:48 Uhr. Das nächste Ticket mit dem Vermerk „dringend“ landet bei dir im Sicherheitsteam.',
-            'Kessler aus der Programmleitung schreibt: Um 14:00 wird das Funkrelais von DEFLEKTOR-7 versiegelt und an den befreundeten Staat übergeben. Über diesen Host laufen die Befehle an alle anderen Komponenten. Der Integrator hat ihn laut Übergabeprotokoll „gehärtet“, diesmal auf SUSE Linux Enterprise Server.',
-            'Du bekommst wieder ein Prüfkonto mit sudo-Rechten, gültig für zehn Minuten. Kessler will vor der Versiegelung wissen: Hält die Härtung, oder steht das Relais offen?'
+            'Dienstag, 13:48 Uhr, Manöver STAHLREGEN. Im Gefechtsstand von HORNISSE landet ein Ticket mit dem Vermerk „dringend“ bei dir im Blue Team.',
+            'Kessler aus der Manöverleitung schreibt: Um 14:00 öffnet sich das Angriffsfenster des Red Teams. Erstes Ziel ist das Lagebild. Hier laufen die Meldungen aller Sensorknoten zusammen, und danach führt der Leitstand die Abfangdrohnen. Das Betriebsteam hat den Host laut Inbetriebnahmeprotokoll „gehärtet“, auf SUSE Linux Enterprise Server.',
+            'Du bekommst ein Prüfkonto mit sudo-Rechten, gültig für zehn Minuten. Kessler will vor dem Angriffsfenster wissen: Hält die Härtung, oder steht das Lagebild offen?'
         ],
         mission: 'Prüfe, ob der SUSE-Host wirklich gehärtet ist. Finde die kritischsten Abweichungen vom sicheren Zustand und sag am Ende, wo ein Angreifer am schnellsten durchkäme.',
         rules: [
@@ -261,7 +262,7 @@ sudo grep -v '^#' /etc/sudoers | grep -E 'targetpw|^ALL'
                     commands: [/^(cat|less|more|head) \/etc\/os-release$/i, /^(cat|less|more|head) \/usr\/lib\/os-release$/i],
                     near: [
                         { match: /^(cat|less|more) \/etc\/suse-release$/i, output: 'cat: /etc/SuSE-release: No such file or directory', note: 'Diese Datei gab es bis SLES 12. Seit SLES 15 steht die Version in derselben Datei wie auf jeder anderen modernen Distribution.' },
-                        { match: /^hostnamectl( status)?$/i, output: '   Static hostname: zion-relay\n         Icon name: computer-server\n           Chassis: server\n  Operating System: SUSE Linux Enterprise Server 15 SP3\n       CPE OS Name: cpe:/o:suse:sles:15:sp3\n            Kernel: Linux 5.3.18-59.37-default\n      Architecture: x86-64', note: 'Richtig gelesen, SLES 15 SP3. Gesucht ist aber die Datei, aus der hostnamectl das selbst liest.' }
+                        { match: /^hostnamectl( status)?$/i, output: '   Static hostname: hornet-cop\n         Icon name: computer-server\n           Chassis: server\n  Operating System: SUSE Linux Enterprise Server 15 SP3\n       CPE OS Name: cpe:/o:suse:sles:15:sp3\n            Kernel: Linux 5.3.18-59.37-default\n      Architecture: x86-64', note: 'Richtig gelesen, SLES 15 SP3. Gesucht ist aber die Datei, aus der hostnamectl das selbst liest.' }
                     ],
                     hint: 'Die Datei liegt unter /etc und ihr Name sagt, was drinsteht: Betriebssystem und Release.',
                     hint2: 'cat /etc/ und dahinter os-release.',
@@ -335,7 +336,7 @@ Standard auf SLES: Patches spielt der Admin selbst ein. Gehärtet ist ein Host, 
         {
             id: 't2',
             title: 'Erste Befunde',
-            intro: 'Version und Patchstand liegen vor. Jetzt bewertest du, was das für die Übergabe bedeutet.',
+            intro: 'Version und Patchstand liegen vor. Jetzt bewertest du, was das für den Einsatz im Manöver bedeutet.',
             steps: [
                 {
                     id: 's4', type: 'finding', xp: 50, ref: 's2',
@@ -343,7 +344,7 @@ Standard auf SLES: Patches spielt der Admin selbst ein. Gehärtet ist ein Host, 
                     eolstat: { path: '#os/sles', label: 'SUSE Linux Enterprise Server', excerpt: OUT.eol },
                     choices: [
                         'SLES 15 wird noch bis 2031 unterstützt, also ist auch SP3 sicher.',
-                        'SP3 hat nur noch erweiterten Support, der Integrator muss LTSS buchen.',
+                        'SP3 hat nur noch erweiterten Support, der Betrieb muss LTSS buchen.',
                         'SP3 hat seit dem 31.12.2025 gar keinen Support mehr, auch nicht gegen Aufpreis. Neue Lücken bleiben für immer offen.',
                         'Kein Problem, solange der Host nicht registriert ist.'
                     ],
@@ -374,8 +375,8 @@ SUSEConnect --status-text
 zypper lr
 \`\`\`
 
-Für eine Übergabe an Dritte zählt die Restlaufzeit. Ein Host ohne jeden Support darf so nicht übergeben werden.`,
-                    finding: { level: 'BEFUND', text: 'SLES 15 SP3 hat keinen Support mehr: General Support bis 31.12.2022, LTSS bis 31.12.2025. Patches gibt es nicht einmal mehr gegen Vertrag. Vor der Übergabe mindestens auf 15 SP7 heben, voller Support bis 31.07.2031.' }
+Für ein System im Einsatz zählt die Restlaufzeit. Ein Host ohne jeden Support gehört so nicht in den Einsatz.`,
+                    finding: { level: 'BEFUND', text: 'SLES 15 SP3 hat keinen Support mehr: General Support bis 31.12.2022, LTSS bis 31.12.2025. Patches gibt es nicht einmal mehr gegen Vertrag. Vor dem nächsten Einsatz mindestens auf 15 SP7 heben, voller Support bis 31.07.2031.' }
                 },
                 {
                     id: 's5', type: 'finding', xp: 50, ref: 's3',
@@ -432,17 +433,17 @@ Standard auf SLES: Patches spielt der Admin ein. Gehärtet heißt: Sicherheitspa
                     deepDive: `### 1. tl;dr
 \`ss -tlpn\` zeigt alle lauschenden TCP-Ports mit Adresse und Prozess. \`0.0.0.0\` heißt alle Schnittstellen, \`127.0.0.1\` nur lokal.
 ---
-> **Tux-Ansage:** Ein Relais soll Nachrichten weiterleiten, nicht jedem die Tür aufhalten.
+> **Tux-Ansage:** Ein Lagebild soll Meldungen sammeln, nicht jedem die Tür aufhalten.
 ---
 ### 2. Deep Dive
 Auf SLES 15 ist \`netstat\` nicht mehr vorinstalliert, es steckt im Paket \`net-tools-deprecated\`. \`ss\` ist der Ersatz.
 
-Die Dienste auf zion-relay:
+Die Dienste auf hornet-cop:
 
 - **sshd :22:** Fernwartung, alle Schnittstellen.
 - **nginx :443:** Weboberfläche, alle Schnittstellen.
 - **postgres :5432:** Datenbank, alle Schnittstellen.
-- **zion-relay :7000:** die Relais-Software, nur lokal.
+- **lagebild :7000:** die Lagebild-Software, nur lokal.
 - **master :25:** Postfix für Systemmails, nur lokal. So liefert SLES Postfix auch aus.
 
 Der Prozessname \`master\` gehört zu Postfix. Wer ihn nicht kennt, prüft das so:
@@ -452,16 +453,16 @@ ps -o pid,user,cmd -p 1288
 \`\`\``,
                     display: 'sudo ss -tlpn',
                     output: OUT.ss,
-                    note: 'SSH, nginx und PostgreSQL lauschen auf allen Schnittstellen. Relais-Software und Postfix nur lokal.'
+                    note: 'SSH, nginx und PostgreSQL lauschen auf allen Schnittstellen. Lagebild-Software und Postfix nur lokal.'
                 },
                 {
                     id: 's7', type: 'finding', xp: 50, ref: 's6',
                     prompt: 'Sieh dir die Adressen an, auf denen die Dienste lauschen. Welcher Dienst ist hier das Problem?',
                     choices: [
-                        'Postfix auf 127.0.0.1:25, ein Relais darf keine Mails verschicken.',
+                        'Postfix auf 127.0.0.1:25, ein Lagebild-Server darf keine Mails verschicken.',
                         'Die PostgreSQL-Datenbank lauscht auf 0.0.0.0:5432 und ist damit aus jedem Netz erreichbar.',
-                        'zion-relay auf 127.0.0.1:7000, die Software muss von außen erreichbar sein.',
-                        'nginx auf 443, HTTPS gehört nicht auf ein Relais.'
+                        'lagebild auf 127.0.0.1:7000, die Software muss von außen erreichbar sein.',
+                        'nginx auf 443, HTTPS gehört nicht auf einen Lagebild-Server.'
                     ],
                     correct: 1,
                     keywords: [['postgres', 'postgresql', 'datenbank', '5432', 'db']],
@@ -470,7 +471,7 @@ ps -o pid,user,cmd -p 1288
                     deepDive: `### 1. tl;dr
 PostgreSQL lauscht auf \`0.0.0.0:5432\`. Standard ist \`listen_addresses = 'localhost'\`. Jemand hat die Datenbank also bewusst für alle Netze geöffnet.
 ---
-> **Tux-Ansage:** Die Datenbank ist das Gedächtnis des Relais. Das hängt man nicht ins Schaufenster.
+> **Tux-Ansage:** Die Datenbank ist das Gedächtnis des Lagebilds. Das hängt man nicht ins Schaufenster.
 ---
 ### 2. Deep Dive
 Die Einstellung steht in \`postgresql.conf\`, auf SLES unter \`/var/lib/pgsql/data/\`:
@@ -488,8 +489,8 @@ Wer sich dann anmelden darf, regelt \`pg_hba.conf\` im selben Verzeichnis. Eine 
 sudo grep -v '^#' /var/lib/pgsql/data/pg_hba.conf
 \`\`\`
 
-Gut gelöst sind dagegen zion-relay und Postfix: beide nur auf \`127.0.0.1\`. Das gehört als **OK** in den Bericht.`,
-                    finding: { level: 'BEFUND', text: 'PostgreSQL lauscht auf `0.0.0.0:5432`. Standard ist `listen_addresses = \'localhost\'`. Die Datenbank ist damit aus jedem Netz erreichbar. Gut gelöst: zion-relay auf 127.0.0.1:7000 und Postfix auf 127.0.0.1:25.' }
+Gut gelöst sind dagegen lagebild und Postfix: beide nur auf \`127.0.0.1\`. Das gehört als **OK** in den Bericht.`,
+                    finding: { level: 'BEFUND', text: 'PostgreSQL lauscht auf `0.0.0.0:5432`. Standard ist `listen_addresses = \'localhost\'`. Die Datenbank ist damit aus jedem Netz erreichbar. Gut gelöst: lagebild auf 127.0.0.1:7000 und Postfix auf 127.0.0.1:25.' }
                 },
                 {
                     id: 's8', type: 'cmd', xp: 25,
@@ -554,11 +555,11 @@ eth0 steckt in der Zone \`trusted\` mit target \`ACCEPT\`. firewalld läuft also
 > **Tux-Ansage:** „Firewall läuft“ ist erst die halbe Antwort. Die andere Hälfte heißt: für wen?
 ---
 ### 2. Deep Dive
-Standard, gehärtet und zion-relay im Vergleich:
+Standard, gehärtet und hornet-cop im Vergleich:
 
 - **Standard SLES:** eth0 in \`public\`, frei sind ssh und dhcpv6-client.
 - **Gehärtet:** eth0 in \`public\` oder \`drop\`, frei nur https. SSH nur aus dem Admin-Netz.
-- **zion-relay:** eth0 in \`trusted\`, alles frei.
+- **hornet-cop:** eth0 in \`trusted\`, alles frei.
 
 So sähe eine gehärtete Zuordnung aus:
 
@@ -578,7 +579,7 @@ Typischer Grund für trusted: Bei der Inbetriebnahme hat etwas nicht funktionier
         {
             id: 't4',
             title: 'SSH',
-            intro: 'Port 22 ist offen für alle. Der Integrator schreibt, SSH sei gehärtet. Du prüfst, was wirklich gilt.',
+            intro: 'Port 22 ist offen für alle. Das Betriebsteam schreibt, SSH sei gehärtet. Du prüfst, was wirklich gilt.',
             steps: [
                 {
                     id: 's10', type: 'cmd', xp: 25,
@@ -587,8 +588,8 @@ Typischer Grund für trusted: Bei der Inbetriebnahme hat etwas nicht funktionier
                     root: 'sshd: no hostkeys available -- exiting.',
                     near: [
                         { match: /^(cat|less|more) \/etc\/ssh\/sshd_config$/i, output: OUT.sshdConfig, note: 'Sieht gehärtet aus. Aber oben steht eine Include-Zeile. Was gilt am Ende wirklich? Frag sshd selbst.' },
-                        { match: /^ls( -[a-z]+)? \/etc\/ssh\/sshd_config\.d\/?$/i, output: '50-integrator.conf', note: 'Eine Datei vom Integrator. Was davon am Ende gilt, zeigt sshd mit seinem Testmodus.' },
-                        { match: /^(cat|less|more) \/etc\/ssh\/sshd_config\.d\/50-integrator\.conf$/i, output: OUT.dropIn, note: 'Gefunden. Welcher Wert am Ende gewinnt, zeigt sshd selbst mit seinem Testmodus.' }
+                        { match: /^ls( -[a-z]+)? \/etc\/ssh\/sshd_config\.d\/?$/i, output: '50-betrieb.conf', note: 'Eine Datei vom Betriebsteam. Was davon am Ende gilt, zeigt sshd mit seinem Testmodus.' },
+                        { match: /^(cat|less|more) \/etc\/ssh\/sshd_config\.d\/50-betrieb\.conf$/i, output: OUT.dropIn, note: 'Gefunden. Welcher Wert am Ende gewinnt, zeigt sshd selbst mit seinem Testmodus.' }
                     ],
                     hint: 'sshd hat einen erweiterten Testmodus, der die komplette wirksame Konfiguration ausgibt. Die Option ist ein großes T.',
                     hint2: 'sudo sshd -T.',
@@ -627,16 +628,16 @@ sudo sshd -T | grep -E 'permit|password'
                         'Port 22 ist nicht verändert.'
                     ],
                     correct: 1,
-                    keywords: [['permitemptypasswords', 'empty', 'leer', 'ohne passwort', 'kein passwort'], ['yes', 'erlaubt', 'überschr', 'ueberschr', 'sshd_config.d', 'drop-in', 'dropin', 'include', 'integrator']],
+                    keywords: [['permitemptypasswords', 'empty', 'leer', 'ohne passwort', 'kein passwort'], ['yes', 'erlaubt', 'überschr', 'ueberschr', 'sshd_config.d', 'drop-in', 'dropin', 'include', 'betrieb']],
                     hint: 'Welche Einstellung erlaubt eine Anmeldung, bei der man gar kein Passwort eintippt? Und woher kommt ihr Wert?',
-                    hint2: 'permitemptypasswords yes stammt aus /etc/ssh/sshd_config.d/50-integrator.conf. Die Hauptdatei sagt no, aber die Drop-in-Datei wird zuerst gelesen.',
+                    hint2: 'permitemptypasswords yes stammt aus /etc/ssh/sshd_config.d/50-betrieb.conf. Die Hauptdatei sagt no, aber die Drop-in-Datei wird zuerst gelesen.',
                     deepDive: `### 1. tl;dr
-\`PermitEmptyPasswords yes\` erlaubt die SSH-Anmeldung für Konten ohne Passwort. Standard ist \`no\`. Der Wert kommt aus \`50-integrator.conf\` in \`sshd_config.d\` und überschreibt die saubere Hauptdatei, zusammen mit \`PasswordAuthentication yes\`.
+\`PermitEmptyPasswords yes\` erlaubt die SSH-Anmeldung für Konten ohne Passwort. Standard ist \`no\`. Der Wert kommt aus \`50-betrieb.conf\` in \`sshd_config.d\` und überschreibt die saubere Hauptdatei, zusammen mit \`PasswordAuthentication yes\`.
 ---
 > **Tux-Ansage:** „Temporär“ ist das langlebigste Wort in jeder Konfigurationsdatei.
 ---
 ### 2. Deep Dive
-Die Werte im Vergleich, jeweils Standard, gehärtet und zion-relay:
+Die Werte im Vergleich, jeweils Standard, gehärtet und hornet-cop:
 
 - **PermitRootLogin:** prohibit-password, gehärtet no, hier no. Härtung.
 - **PasswordAuthentication:** yes, gehärtet no, hier yes. Die Hauptdatei sagt no, die Drop-in-Datei gewinnt.
@@ -652,14 +653,14 @@ sudo grep -ri permitempty /etc/ssh/
 \`\`\`
 
 Der Kommentar „vor Abnahme entfernen“ in der Datei zeigt: Das war als Übergangslösung gedacht und ist geblieben.`,
-                    finding: { level: 'BEFUND', text: '`/etc/ssh/sshd_config.d/50-integrator.conf` setzt `PermitEmptyPasswords yes` und `PasswordAuthentication yes` und überschreibt damit die gehärtete Hauptdatei. Standard für PermitEmptyPasswords ist `no`. Konten ohne Passwort können sich per SSH anmelden. Gut: `PermitRootLogin no`.' }
+                    finding: { level: 'BEFUND', text: '`/etc/ssh/sshd_config.d/50-betrieb.conf` setzt `PermitEmptyPasswords yes` und `PasswordAuthentication yes` und überschreibt damit die gehärtete Hauptdatei. Standard für PermitEmptyPasswords ist `no`. Konten ohne Passwort können sich per SSH anmelden. Gut: `PermitRootLogin no`.' }
                 }
             ]
         },
         {
             id: 't5',
             title: 'Konten und Rechte',
-            intro: 'Laut Übergabeprotokoll hat der Integrator in /etc/sudoers.d/ die Gruppe wheel für sudo freigeschaltet. Wer steckt darin, und wie sind diese Konten geschützt?',
+            intro: 'Laut Inbetriebnahmeprotokoll hat das Betriebsteam in /etc/sudoers.d/ die Gruppe wheel für sudo freigeschaltet. Wer steckt darin, und wie sind diese Konten geschützt?',
             steps: [
                 {
                     id: 's12', type: 'cmd', xp: 25,
@@ -667,12 +668,12 @@ Der Kommentar „vor Abnahme entfernen“ in der Datei zeigt: Das war als Überg
                     commands: [/^getent group wheel$/i, /^grep (-[a-z]+ )?['"]?\^?wheel:?['"]? \/etc\/group$/i],
                     near: [
                         { match: /^getent group (sudo|admin)$/i, output: '', note: 'Diese Gruppe gibt es auf SUSE nicht. Hier heißt die Admin-Gruppe wie auf RHEL.' },
-                        { match: /^cat \/etc\/group$/i, output: 'root:x:0:\n...\nwheel:x:497:johndoe,zion-ops\n...', note: 'Steht drin, aber suchen musst du selbst. Gezielter geht es mit getent und dem Gruppennamen.' }
+                        { match: /^cat \/etc\/group$/i, output: 'root:x:0:\n...\nwheel:x:497:johndoe,cop-ops\n...', note: 'Steht drin, aber suchen musst du selbst. Gezielter geht es mit getent und dem Gruppennamen.' }
                     ],
                     hint: 'getent fragt Gruppen ab. Der Gruppenname steht in der Aufgabe.',
                     hint2: 'getent group wheel.',
                     deepDive: `### 1. tl;dr
-Auf SUSE heißt die Admin-Gruppe \`wheel\`. Anders als auf Debian gibt sie aber **nicht automatisch** sudo-Rechte: Die passende Zeile in \`/etc/sudoers\` ist im Standard auskommentiert. Erst eine Regel wie hier vom Integrator macht jedes Mitglied zu root.
+Auf SUSE heißt die Admin-Gruppe \`wheel\`. Anders als auf Debian gibt sie aber **nicht automatisch** sudo-Rechte: Die passende Zeile in \`/etc/sudoers\` ist im Standard auskommentiert. Erst eine Regel wie hier vom Betriebsteam macht jedes Mitglied zu root.
 ---
 > **Tux-Ansage:** Gleicher Name, andere Wirkung. Lies immer auch die Regel, nicht nur die Gruppe.
 ---
@@ -683,7 +684,7 @@ Die Admin-Gruppe je Familie:
 - **RHEL:** \`wheel\`, im Standard aktiv.
 - **SUSE:** \`wheel\`, im Standard **auskommentiert**. Stattdessen gilt \`ALL ALL=(ALL) ALL\` mit \`targetpw\`.
 
-Die Regel des Integrators findest du so:
+Die Regel des Betriebsteams findest du so:
 
 \`\`\`
 sudo grep -r wheel /etc/sudoers /etc/sudoers.d/
@@ -692,7 +693,7 @@ sudo grep -r wheel /etc/sudoers /etc/sudoers.d/
 Steht dort \`%wheel ALL=(ALL) ALL\`, fragt sudo nach dem eigenen Passwort des Mitglieds, nicht nach dem von root. Mit \`NOPASSWD:\` fragt es gar nicht.`,
                     display: 'getent group wheel',
                     output: OUT.groupWheel,
-                    note: 'Zwei Mitglieder: johndoe und zion-ops. Der zweite Name gehört keiner Person.'
+                    note: 'Zwei Mitglieder: johndoe und cop-ops. Der zweite Name gehört keiner Person.'
                 },
                 {
                     id: 's13', type: 'finding', xp: 50, ref: 's12',
@@ -700,22 +701,22 @@ Steht dort \`%wheel ALL=(ALL) ALL\`, fragt sudo nach dem eigenen Passwort des Mi
                     choices: [
                         'johndoe, persönliche Konten dürfen auf SUSE nie in wheel.',
                         'Die GID 497 ist zu niedrig für eine Admin-Gruppe.',
-                        'zion-ops ist ein Sammelkonto, das keiner Person gehört. Wer es benutzt, wird root, und im Log steht kein Name.',
+                        'cop-ops ist ein Sammelkonto, das keiner Person gehört. Wer es benutzt, wird root, und im Log steht kein Name.',
                         'Kein Problem, zwei Admins sind üblich.'
                     ],
                     correct: 2,
-                    keywords: [['zion-ops', 'zion', 'sammel', 'gruppenkonto', 'geteilt', 'gemeinsam', 'shared', 'keine person', 'nicht persönlich', 'unpersönlich']],
+                    keywords: [['cop-ops', 'sammel', 'gruppenkonto', 'geteilt', 'gemeinsam', 'shared', 'keine person', 'nicht persönlich', 'unpersönlich']],
                     hint: 'Welches der beiden Konten lässt sich keinem Menschen zuordnen?',
-                    hint2: 'zion-ops ist ein Betriebskonto, das sich mehrere teilen. Wer damit root wird, bleibt anonym.',
+                    hint2: 'cop-ops ist ein Betriebskonto, das sich mehrere teilen. Wer damit root wird, bleibt anonym.',
                     deepDive: `### 1. tl;dr
-\`zion-ops\` ist ein Sammelkonto in der Gruppe wheel. Mehrere Menschen teilen sich die Anmeldung, und jeder wird damit root. Wer was getan hat, lässt sich später nicht mehr feststellen.
+\`cop-ops\` ist ein Sammelkonto in der Gruppe wheel. Mehrere Menschen teilen sich die Anmeldung, und jeder wird damit root. Wer was getan hat, lässt sich später nicht mehr feststellen.
 ---
 > **Tux-Ansage:** Ein Schlüssel für alle heißt: Wenn etwas fehlt, war es keiner.
 ---
 ### 2. Deep Dive
 Sammelkonten verstoßen gegen zwei Grundregeln:
 
-- **Zurechenbarkeit:** Jede Aktion muss einer Person zugeordnet werden können. Im Log steht nur \`zion-ops\`.
+- **Zurechenbarkeit:** Jede Aktion muss einer Person zugeordnet werden können. Im Log steht nur \`cop-ops\`.
 - **Entzug:** Verlässt jemand das Team, müsste das Passwort für alle geändert werden. Das passiert selten.
 
 Die saubere Lösung:
@@ -726,25 +727,25 @@ Die saubere Lösung:
 Wer das Konto zuletzt benutzt hat, zeigt:
 
 \`\`\`
-last zion-ops | head
+last cop-ops | head
 \`\`\`
 
 Wie das Konto geschützt ist, prüfst du im nächsten Schritt.`,
-                    finding: { level: 'BEFUND', text: 'Das Sammelkonto `zion-ops` ist Mitglied der Gruppe `wheel`, die per Regel in `/etc/sudoers.d/` sudo-Rechte bekommt. Mehrere Personen teilen sich damit root, Aktionen sind keiner Person zuzuordnen.' }
+                    finding: { level: 'BEFUND', text: 'Das Sammelkonto `cop-ops` ist Mitglied der Gruppe `wheel`, die per Regel in `/etc/sudoers.d/` sudo-Rechte bekommt. Mehrere Personen teilen sich damit root, Aktionen sind keiner Person zuzuordnen.' }
                 },
                 {
                     id: 's14', type: 'cmd', xp: 25,
-                    prompt: 'Wie ist zion-ops geschützt? Lass dir den Passwortstatus des Kontos anzeigen, ohne die Hashes auszugeben.',
-                    commands: [/^passwd (-S|--status) zion-ops$/i],
+                    prompt: 'Wie ist cop-ops geschützt? Lass dir den Passwortstatus des Kontos anzeigen, ohne die Hashes auszugeben.',
+                    commands: [/^passwd (-S|--status) cop-ops$/i],
                     root: 'passwd: Permission denied.',
                     near: [
                         { match: /^(cat|less|more) \/etc\/shadow$/i, output: 'Abgebrochen: Bitte keine Hashes ausgeben. Gesucht ist nur der Status des Kontos.', note: 'Den Inhalt brauchst du nicht. passwd kann den Status eines Kontos kurz zusammenfassen.' },
-                        { match: /^getent shadow zion-ops$/i, output: 'Abgebrochen: Bitte keine Einträge aus shadow ausgeben. Gesucht ist nur der Status des Kontos.', note: 'Nah dran, aber passwd fasst den Status in einer Zeile zusammen.' },
-                        { match: /^chage -l zion-ops$/i, output: 'Last password change\t\t\t\t\t: Nov 28, 2026\nPassword expires\t\t\t\t\t: never\nPassword inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: never\nMinimum number of days between password change\t\t: 0\nMaximum number of days between password change\t\t: 99999\nNumber of days of warning before password expires\t: 7', note: 'chage zeigt Laufzeiten. Ob überhaupt ein Passwort gesetzt ist, verrät es nicht. Das kann passwd.' },
-                        { match: /^getent passwd zion-ops$/i, output: 'zion-ops:x:1002:100:Zion Betrieb:/home/zion-ops:/bin/bash', note: 'Ein normales Konto mit Login-Shell. Das x verweist nur auf shadow. Den Passwortstatus zeigt passwd.' }
+                        { match: /^getent shadow cop-ops$/i, output: 'Abgebrochen: Bitte keine Einträge aus shadow ausgeben. Gesucht ist nur der Status des Kontos.', note: 'Nah dran, aber passwd fasst den Status in einer Zeile zusammen.' },
+                        { match: /^chage -l cop-ops$/i, output: 'Last password change\t\t\t\t\t: Nov 28, 2026\nPassword expires\t\t\t\t\t: never\nPassword inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: never\nMinimum number of days between password change\t\t: 0\nMaximum number of days between password change\t\t: 99999\nNumber of days of warning before password expires\t: 7', note: 'chage zeigt Laufzeiten. Ob überhaupt ein Passwort gesetzt ist, verrät es nicht. Das kann passwd.' },
+                        { match: /^getent passwd cop-ops$/i, output: 'cop-ops:x:1002:100:Lagebild Betrieb:/home/cop-ops:/bin/bash', note: 'Ein normales Konto mit Login-Shell. Das x verweist nur auf shadow. Den Passwortstatus zeigt passwd.' }
                     ],
                     hint: 'passwd ändert nicht nur Passwörter. Eine Option zeigt den Status, auf Englisch „status“, als großes S.',
-                    hint2: 'sudo passwd -S zion-ops.',
+                    hint2: 'sudo passwd -S cop-ops.',
                     deepDive: `### 1. tl;dr
 \`passwd -S\` fasst den Passwortstatus eines Kontos in einer Zeile zusammen, ohne den Hash zu zeigen. Das zweite Feld ist entscheidend: \`P\`, \`L\` oder \`NP\`.
 ---
@@ -754,7 +755,7 @@ Wie das Konto geschützt ist, prüfst du im nächsten Schritt.`,
 Die Zeile liest du so:
 
 \`\`\`
-zion-ops NP 11/28/2026 0 99999 7 -1
+cop-ops NP 11/28/2026 0 99999 7 -1
 name     |  |          | |     | +-- Tage bis Sperre nach Ablauf
          |  |          | |     +---- Warnung vor Ablauf
          |  |          | +---------- höchstes Alter in Tagen
@@ -774,9 +775,9 @@ Für andere Konten braucht \`passwd -S\` root. Alle Konten auf einmal:
 \`\`\`
 sudo passwd -Sa
 \`\`\``,
-                    display: 'sudo passwd -S zion-ops',
+                    display: 'sudo passwd -S cop-ops',
                     output: OUT.passwdS,
-                    note: 'NP: Das Konto zion-ops hat kein Passwort.'
+                    note: 'NP: Das Konto cop-ops hat kein Passwort.'
                 },
                 {
                     id: 's15', type: 'finding', xp: 50, ref: 's14',
@@ -784,7 +785,7 @@ sudo passwd -Sa
                     choices: [
                         'Das Konto ist gesperrt, niemand kann sich damit anmelden.',
                         'Das Passwort läuft nie ab, das ist das Hauptproblem.',
-                        'zion-ops hat kein Passwort. Da SSH leere Passwörter erlaubt, kommt jeder ohne Passwort als zion-ops auf den Host.',
+                        'cop-ops hat kein Passwort. Da SSH leere Passwörter erlaubt, kommt jeder ohne Passwort als cop-ops auf den Host.',
                         'Kein Problem, ohne Passwort ist kein Login möglich.'
                     ],
                     correct: 2,
@@ -792,7 +793,7 @@ sudo passwd -Sa
                     hint: 'Was heißt NP, und welche SSH-Einstellung hast du gerade gefunden?',
                     hint2: 'NP heißt: leeres Passwort. PermitEmptyPasswords yes heißt: SSH nimmt das an.',
                     deepDive: `### 1. tl;dr
-\`zion-ops\` hat kein Passwort (\`NP\`), und SSH erlaubt leere Passwörter. Wer den Kontonamen kennt, ist drin. Standard auf SLES: Neue Konten bekommen ein Passwort oder bleiben gesperrt (\`L\`), und SSH lehnt leere Passwörter ab.
+\`cop-ops\` hat kein Passwort (\`NP\`), und SSH erlaubt leere Passwörter. Wer den Kontonamen kennt, ist drin. Standard auf SLES: Neue Konten bekommen ein Passwort oder bleiben gesperrt (\`L\`), und SSH lehnt leere Passwörter ab.
 ---
 > **Tux-Ansage:** Zwei kleine Nachlässigkeiten ergeben zusammen eine offene Tür.
 ---
@@ -809,14 +810,14 @@ Die PAM-Gegenprobe:
 grep nullok /etc/pam.d/common-auth
 \`\`\`
 
-Auf zion-relay liefert sie einen Treffer. Damit ist die Kette geschlossen.
+Auf hornet-cop liefert sie einen Treffer. Damit ist die Kette geschlossen.
 
 Ein Konto ohne Passwort darf es auf einem Server nicht geben. Entweder ein Passwort setzen und Schlüssel verwenden, oder das Konto sperren:
 
 \`\`\`
-passwd -l zion-ops
+passwd -l cop-ops
 \`\`\``,
-                    finding: { level: 'BEFUND', text: 'Das Konto `zion-ops` hat kein Passwort (`passwd -S`: `NP`). Zusammen mit `PermitEmptyPasswords yes` in SSH und `nullok` in PAM kann sich jeder ohne Passwort als zion-ops anmelden. Standard ist ein gesetztes Passwort oder ein gesperrtes Konto.' }
+                    finding: { level: 'BEFUND', text: 'Das Konto `cop-ops` hat kein Passwort (`passwd -S`: `NP`). Zusammen mit `PermitEmptyPasswords yes` in SSH und `nullok` in PAM kann sich jeder ohne Passwort als cop-ops anmelden. Standard ist ein gesetztes Passwort oder ein gesperrtes Konto.' }
                 }
             ]
         },
@@ -879,7 +880,7 @@ AppArmor läuft, aber alle Profile stehen auf \`complain\`. Standard auf SLES 15
 ### 2. Deep Dive
 complain hat einen legitimen Zweck: ein neues Profil ausprobieren, Verstöße sammeln und das Profil danach anpassen. Das gilt für ein einzelnes Programm und eine begrenzte Zeit.
 
-Auf zion-relay stehen alle Profile auf complain, auch die von SUSE mitgelieferten. Das spricht dafür, dass jemand pauschal umgestellt hat, zum Beispiel so:
+Auf hornet-cop stehen alle Profile auf complain, auch die von SUSE mitgelieferten. Das spricht dafür, dass jemand pauschal umgestellt hat, zum Beispiel so:
 
 \`\`\`
 aa-complain /etc/apparmor.d/*
@@ -899,23 +900,23 @@ sudo grep 'apparmor="ALLOWED"' /var/log/audit/audit.log | tail
         {
             id: 't7',
             title: 'Bewertung',
-            intro: '13:59 Uhr. Noch eine Minute bis zur Versiegelung. Kessler will wissen: Welche Tür muss zuerst zu?',
+            intro: '13:59 Uhr. Noch eine Minute bis zum Angriffsfenster. Kessler will wissen: Welche Tür muss zuerst zu?',
             steps: [
                 {
                     id: 's18', type: 'finding', xp: 100,
-                    prompt: 'Über welchen Weg kommt ein Angreifer von außen am schnellsten zu root auf zion-relay?',
+                    prompt: 'Über welchen Weg kommt ein Angreifer von außen am schnellsten zu root auf hornet-cop?',
                     choices: [
-                        'SSH als zion-ops: kein Passwort, leere Passwörter erlaubt, eth0 in der Zone trusted, und wheel gibt sudo.',
+                        'SSH als cop-ops: kein Passwort, leere Passwörter erlaubt, eth0 in der Zone trusted, und wheel gibt sudo.',
                         'PostgreSQL auf Port 5432',
                         'Die fehlenden Sicherheitspatches',
                         'AppArmor im Modus complain'
                     ],
                     correct: 0,
-                    keywords: [['zion-ops', 'leer', 'kein passwort', 'ohne passwort', 'permitempty', 'empty'], ['ssh', 'wheel', 'sudo', 'root']],
+                    keywords: [['cop-ops', 'leer', 'kein passwort', 'ohne passwort', 'permitempty', 'empty'], ['ssh', 'wheel', 'sudo', 'root']],
                     hint: 'Welcher Weg braucht weder ein Passwort noch eine bekannte Lücke?',
                     hint2: 'PostgreSQL führt zu den Daten, die Patches brauchen einen passenden Exploit, AppArmor wirkt erst nach dem Einbruch. Bleibt ein Konto, das gar nichts verlangt.',
                     deepDive: `### 1. tl;dr
-Der kürzeste Weg ist eine Kette aus vier Befunden: Port 22 ist durch die Zone trusted offen, SSH lässt leere Passwörter zu, zion-ops hat keins, und wheel gibt sudo. Ein Angreifer braucht nur den Kontonamen.
+Der kürzeste Weg ist eine Kette aus vier Befunden: Port 22 ist durch die Zone trusted offen, SSH lässt leere Passwörter zu, cop-ops hat keins, und wheel gibt sudo. Ein Angreifer braucht nur den Kontonamen.
 ---
 > **Tux-Ansage:** Kein Befund allein hätte gereicht. Zusammen sind sie eine Rolltreppe zu root.
 ---
@@ -925,24 +926,24 @@ Für die Reihenfolge im Bericht zählen zwei Fragen:
 - **Erreichbarkeit:** Wie leicht kommt ein Angreifer an den Startpunkt?
 - **Wirkung:** Wie weit kommt er von dort?
 
-So ordnen sich die Befunde von zion-relay ein:
+So ordnen sich die Befunde von hornet-cop ein:
 
-- **zion-ops ohne Passwort per SSH, mit sudo über wheel:** aus dem Netz erreichbar, führt direkt zu root. Priorität 1.
+- **cop-ops ohne Passwort per SSH, mit sudo über wheel:** aus dem Netz erreichbar, führt direkt zu root. Priorität 1.
 - **Zone trusted:** öffnet alle Ports und verschärft jeden anderen Befund.
-- **PostgreSQL auf 0.0.0.0:** führt zu den Daten des Relais.
+- **PostgreSQL auf 0.0.0.0:** führt zu den Daten des Lagebilds.
 - **SP3 ohne Support, Patches fehlen:** bekannte Lücken bleiben dauerhaft offen.
 - **AppArmor nur complain:** wirkt erst nach dem Einbruch.
 
-Jedes Glied der Kette zu schließen, reicht schon. Am schnellsten vor 14:00: \`50-integrator.conf\` entfernen, \`zion-ops\` sperren, eth0 in die Zone public. Alles Weitere gehört als Auflage in die Übergabe.
+Jedes Glied der Kette zu schließen, reicht schon. Am schnellsten vor 14:00: \`50-betrieb.conf\` entfernen, \`cop-ops\` sperren, eth0 in die Zone public. Alles Weitere gehört als Auflage in den Bericht an die Manöverleitung.
 ---
 ### 3. Schaubild
 \`\`\`
 Netz --> eth0 (Zone trusted) --> :22 sshd
-     --> zion-ops, leeres Passwort erlaubt
+     --> cop-ops, leeres Passwort erlaubt
      --> wheel --> sudo --> root
 Netz --> :5432 postgres ---------> Daten
 \`\`\``,
-                    finding: { level: 'BEFUND', text: 'Kürzester Weg: eth0 in Zone `trusted`, SSH mit `PermitEmptyPasswords yes`, Konto `zion-ops` ohne Passwort, Mitglied in `wheel` mit sudo. Priorität 1 vor der Übergabe: Drop-in `50-integrator.conf` entfernen, zion-ops sperren, eth0 in die Zone public.' }
+                    finding: { level: 'BEFUND', text: 'Kürzester Weg: eth0 in Zone `trusted`, SSH mit `PermitEmptyPasswords yes`, Konto `cop-ops` ohne Passwort, Mitglied in `wheel` mit sudo. Priorität 1 vor dem Angriffsfenster: Drop-in `50-betrieb.conf` entfernen, cop-ops sperren, eth0 in die Zone public.' }
                 }
             ]
         }
