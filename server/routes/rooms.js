@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const db = require('../db');
+const { EOLSTAT_URL } = require('../config');
 const { authenticateToken } = require('../middleware/auth');
 
 // Räume liegen als server/rooms/<id>.js und werden beim Start alphabetisch geladen
@@ -52,6 +53,10 @@ function publicStep(step, p, unlocked, level) {
     if (!p?.solved_at) out.hints = [step.hint, step.hint2].slice(0, Math.min(stage, 2));
     if (p?.solved_at && stage >= 3) out.deepDive = step.deepDive;
     if (step.type === 'finding' && unlocked && level === 'leicht') out.choices = step.choices;
+    // Nachschlagen in eolstat: Link, wenn eolstat konfiguriert ist, sonst der feste Auszug
+    if (step.eolstat && unlocked) out.eolstat = EOLSTAT_URL
+        ? { url: EOLSTAT_URL + '/' + step.eolstat.path, label: step.eolstat.label }
+        : { label: step.eolstat.label, output: step.eolstat.excerpt };
     if (p?.solved_at) {
         if (step.type === 'cmd') Object.assign(out, { command: step.display, output: step.output, note: step.note });
         else Object.assign(out, { finding: step.finding, solution: step.choices[step.correct] });

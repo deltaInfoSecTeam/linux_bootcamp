@@ -163,6 +163,21 @@
     const revealedMark = `<span class="dis-mark dis-mark--warn">MUSTERLÖSUNG</span>`;
     const deepDive = (md, open) => md ? `<details class="room-deepdive"${open ? ' open' : ''}><summary>Vertiefung</summary><div class="dis-prose dis-prose--read">${parseMarkdown(md)}</div></details>` : '';
 
+    // Befund-Schritte zeigen die Ausgabe, auf die sie sich beziehen (ref), damit sie ohne Zurückblättern lösbar sind
+    function eolOut(s) {
+        const e = s.eolstat;
+        if (!e) return '';
+        if (e.url) return `<p class="room-eol">Nachschlagen: <a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.label)} in eolstat öffnen</a></p>`;
+        return `<details class="room-ref" open><summary>Auszug aus eolstat: ${esc(e.label)}</summary><pre class="dis-term-out room-out">${esc(e.output)}</pre></details>`;
+    }
+
+    function refOut(s) {
+        if (!s.ref) return '';
+        const r = room.tasks.flatMap(t => t.steps || []).find(x => x.id === s.ref);
+        if (!r || !r.solved || r.type !== 'cmd') return '';
+        return `<details class="room-ref" open><summary>Ausgabe von ${esc(r.command)}</summary>${term(promptLine() + cmdLine(r.command) + `<pre class="dis-term-out room-out">${esc(r.output)}</pre>`)}</details>`;
+    }
+
     function renderStep(s) {
         if (s.type === 'cmd') {
             if (s.solved) return `<div class="room-step room-step--done"><div class="room-ask room-ask--done">${s.deepDive ? revealedMark + ' ' : ''}${esc(s.prompt)}</div>
@@ -181,6 +196,7 @@
                <div class="room-actions"><button type="submit" class="mode-btn active">Prüfen</button>${hintBtn(s)}</div>`;
         return `<form class="room-step room-current room-finding-step" data-step="${esc(s.id)}" data-type="finding">
             <div class="room-ask"><span class="room-ask-label">Befund</span>${esc(s.prompt)} ${xpLabel(s)}</div>
+            ${refOut(s)}${eolOut(s)}
             ${input}
             ${room.level === 'leicht' ? `<div class="room-actions">${hintBtn(s)}</div>` : ''}
             ${hintText(s)}<div class="room-feedback"></div>
