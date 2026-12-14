@@ -1,4 +1,4 @@
-// Geführter Raum "BSD-Audit: Mission Ionenkanone".
+// Geführter Raum "BSD-Audit: Mission Funkloch".
 // Fiktiver Host, fiktives System, alle Ausgaben sind Beispieldaten. Lösungen verlassen den Server nie.
 //
 // Aufbau: tasks[] mit steps[] in fester Reihenfolge. Zwei Schritt-Arten:
@@ -10,7 +10,7 @@
 // finding.level: BEFUND | PRÜFEN | OK – Härtung immer als Abweichung vom Standardwert beschreiben.
 
 const OUT = {
-    sudoL: String.raw`User pruefer may run the following commands on ion-cannon:
+    sudoL: String.raw`User wartung may run the following commands on hornet-gw:
     (ALL) ALL`,
 
     version: '13.2-RELEASE-p4',
@@ -39,7 +39,7 @@ Kein Support: keine Sicherheitskorrekturen mehr, weder für Kernel noch Basissys
 root     sshd       812   4  tcp4   *:22                  *:*
 www      nginx      905   6  tcp4   *:443                 *:*
 mysql    mysqld     870   21 tcp46  *:3306                *:*
-ionfire  ion-fire   944   5  tcp4   127.0.0.1:7700        *:*
+funkgw   funk-gw    944   5  tcp4   127.0.0.1:7700        *:*
 root     syslogd    650   7  udp4   *:514                 *:*`,
 
     netstat: String.raw`Active Internet connections (including servers)
@@ -86,19 +86,20 @@ PermitRootLogin yes
 #X11Forwarding no
 Subsystem	sftp	/usr/libexec/sftp-server`,
 
-    groupWheel: 'wheel:*:0:root,johndoe,ionfire',
+    groupWheel: 'wheel:*:0:root,johndoe,funkgw',
 
     masterLs: '-rw-r--r--  1 root  wheel  1923 Dec 10 17:44 /etc/master.passwd'
 };
 
 module.exports = {
     id: 'bsd-audit',
-    title: 'BSD-Audit: Mission Ionenkanone',
-    summary: 'Um 06:00 wird der Feuerleitrechner des Abwehrsystems DEFLEKTOR-7 versiegelt und an einen befreundeten Staat übergeben. Der Integrator nennt den FreeBSD-Host „gehärtet“. Du hast zehn Minuten, um das zu prüfen.',
+    title: 'BSD-Audit: Mission Funkloch',
+    summary: 'Manöver STAHLREGEN, Tag 3: Das Red Team hat einen vergessenen Wartungszugang zum Funk-Gateway des Drohnenabwehrsystems HORNISSE. Um 06:00 rotiert der Betreiber die Schlüssel. Du hast zehn Minuten, um herauszufinden, ob das Red Team trotzdem bleiben kann.',
+    group: 'os',
     difficulty: 'Einsteiger',
     timeLimitMin: 10,
-    host: 'ion-cannon',
-    user: 'pruefer',
+    host: 'hornet-gw',
+    user: 'wartung',
     // ASCII-Banner für Raumliste und Einsatzbeschreibung, höchstens 60 Zeichen breit
     banner: String.raw`
 ██████╗ ███████╗██████╗
@@ -109,17 +110,17 @@ module.exports = {
 ╚═════╝ ╚══════╝╚═════╝
 
 ╔═════════════════════════════════════════════════╗
-║  SEC-TICKET #0920                 [ DRINGEND ]  ║
+║  RED TEAM // AUFTRAG R-02           [ GEHEIM ]  ║
 ╠═════════════════════════════════════════════════╣
-║  Von       Kessler, Programmleitung             ║
-║  Betreff   Übergabe DEFLEKTOR-7 um 06:00        ║
-║  Host      ion-cannon                           ║
-║  Doku      „gehärtet“ (laut Integrator)         ║
-║  Auftrag   AUDIT // MISSION IONENKANONE         ║
+║  Von       Varga, Red Team                      ║
+║  Betreff   Zugang Funk-Gateway                  ║
+║  Host      hornet-gw                            ║
+║  Fenster   bis 06:00 (Schlüsselrotation)        ║
+║  Auftrag   AUFKLÄRUNG // MISSION FUNKLOCH       ║
 ╚═════════════════════════════════════════════════╝`,
     // Abschluss: Badge und Schluss-Banner, gespiegelt zum Banner am Anfang
     finale: {
-        badge: 'Kanonen-Wächter',
+        badge: 'Funkloch-Finder',
         banner: String.raw`
 ██████╗ ███████╗██████╗
 ██╔══██╗██╔════╝██╔══██╗
@@ -129,25 +130,25 @@ module.exports = {
 ╚═════╝ ╚══════╝╚═════╝
 
 ╔═════════════════════════════════════════════════╗
-║  SEC-TICKET #0920                 [ ERLEDIGT ]  ║
+║  RED TEAM // AUFTRAG R-02         [ ERLEDIGT ]  ║
 ╠═════════════════════════════════════════════════╣
-║  An        Kessler, Programmleitung             ║
-║  Betreff   Prüfbericht Ionenkanone              ║
-║  Host      ion-cannon                           ║
-║  Status    Bericht übergeben                    ║
-║  Auftrag   MISSION IONENKANONE // ERFÜLLT       ║
-║  Badge     KANONEN-WÄCHTER                      ║
+║  An        Varga, Red Team                      ║
+║  Betreff   Aufklärung Funk-Gateway              ║
+║  Host      hornet-gw                            ║
+║  Status    Bericht an Manöverleitung            ║
+║  Auftrag   MISSION FUNKLOCH // ERFÜLLT          ║
+║  Badge     FUNKLOCH-FINDER                      ║
 ╚═════════════════════════════════════════════════╝`
     },
     briefing: {
         scene: [
-            'Freitag, 05:48 Uhr. Das Telefon reißt dich aus dem Bereitschaftsdienst. Kessler aus der Programmleitung klingt, als hätte er nicht geschlafen.',
-            'Um 06:00 wird der Feuerleitrechner von DEFLEKTOR-7 versiegelt und an den befreundeten Staat übergeben. Dieser Host gibt die Feuerbefehle frei. Der Integrator hat ihn laut Übergabeprotokoll „gehärtet“, diesmal auf FreeBSD.',
-            'Du bekommst ein Prüfkonto mit sudo-Rechten, gültig für zehn Minuten. Kessler will vor der Versiegelung wissen: Kann sich jemand auf diesem Host festsetzen, ohne dass es jemand merkt?'
+            'Mittwoch, 05:48 Uhr. Manöver STAHLREGEN, Tag drei. Das Blue Team hat Lagebild und Leitstand gehalten. Varga vom Red Team weckt dich mit einem Becher Kaffee und einem Grinsen.',
+            'Über einen vergessenen Wartungszugang sind wir auf dem Funk-Gateway, diesmal FreeBSD. Es verbindet die Drohnen mit dem Lagebild. Fällt es aus, fliegt HORNISSE blind. Laut Betriebsdoku ist es „gehärtet“.',
+            'Das Wartungskonto hat sudo-Rechte. Um 06:00 rotiert der Betreiber die Schlüssel, dann ist der Zugang weg. Bis dahin will Varga wissen: Können wir uns auf diesem Host festsetzen, ohne dass es jemand merkt?'
         ],
-        mission: 'Prüfe, ob der FreeBSD-Host wirklich gehärtet ist. Finde die kritischsten Abweichungen vom sicheren Zustand und sag am Ende, wie sich ein Angreifer unbemerkt festsetzen könnte.',
+        mission: 'Klär auf, ob das Funk-Gateway wirklich gehärtet ist. Finde die kritischsten Abweichungen vom sicheren Zustand und sag am Ende, wie sich das Red Team unbemerkt festsetzen könnte.',
         rules: [
-            'Nur lesen: nichts installieren, nichts ändern, keine Dienste neu starten.',
+            'Manöverregel: nur aufklären. Nichts installieren, nichts ändern, nichts ausnutzen, keine Dienste neu starten.',
             'Jede Beobachtung wird am Standardwert von FreeBSD gemessen. Ein Befund ist eine Abweichung zum Schlechteren, Härtung eine Abweichung zum Besseren.',
             'Die Schritte schalten sich der Reihe nach frei. Erst orientieren, dann bewerten.'
         ]
@@ -193,7 +194,7 @@ Im Basissystem ist der Weg zu root \`su\`. Wer \`su\` benutzen darf, regelt die 
                     commands: [/^freebsd-version( -u)?$/i],
                     near: [
                         { match: /^freebsd-version (-[kru]+ ?)+$/i, output: '13.2-RELEASE-p2\n13.2-RELEASE-p2\n13.2-RELEASE-p4', note: 'Kernel installiert, Kernel laufend, Userland. Der Kernel steht auf p2, das Userland auf p4. Gesucht ist erst einmal nur die Version des Userlands.' },
-                        { match: /^uname( -[a-z]+)?$/i, output: 'FreeBSD ion-cannon 13.2-RELEASE-p2 FreeBSD 13.2-RELEASE-p2 GENERIC amd64', note: 'Das ist der laufende Kernel. Auf FreeBSD kann das Userland neuer sein. Frag das Werkzeug, das beides kennt.' },
+                        { match: /^uname( -[a-z]+)?$/i, output: 'FreeBSD hornet-gw 13.2-RELEASE-p2 FreeBSD 13.2-RELEASE-p2 GENERIC amd64', note: 'Das ist der laufende Kernel. Auf FreeBSD kann das Userland neuer sein. Frag das Werkzeug, das beides kennt.' },
                         { match: /^(cat|less|more|head) \/etc\/os-release$/i, output: 'NAME=FreeBSD\nVERSION="13.2-RELEASE-p4"\nVERSION_ID="13.2"\nID=freebsd\nANSI_COLOR="0;31"\nPRETTY_NAME="FreeBSD 13.2-RELEASE-p4"\nCPE_NAME="cpe:/o:freebsd:freebsd:13.2"\nHOME_URL="https://FreeBSD.org/"\nBUG_REPORT_URL="https://bugs.FreeBSD.org/"', note: 'Richtig gelesen. Diese Datei erzeugt FreeBSD beim Booten aus einem anderen Werkzeug. Frag das Werkzeug direkt.' }
                     ],
                     hint: 'Das Werkzeug heißt wie das System, mit einem Bindestrich und dem Wort für Version.',
@@ -216,7 +217,7 @@ Die Optionen:
 - **-r:** laufender Kernel.
 - **-u:** Userland.
 
-Auf ion-cannon ist der Kernel bei p2, das Userland bei p4. \`freebsd-update\` patcht nicht jedes Mal den Kernel, nur wenn eine Lücke ihn betrifft. Steht der installierte Kernel aber höher als der laufende, fehlt ein Neustart.`,
+Auf hornet-gw ist der Kernel bei p2, das Userland bei p4. \`freebsd-update\` patcht nicht jedes Mal den Kernel, nur wenn eine Lücke ihn betrifft. Steht der installierte Kernel aber höher als der laufende, fehlt ein Neustart.`,
                     display: 'freebsd-version',
                     output: OUT.version,
                     note: 'FreeBSD 13.2, Patch-Stand p4.'
@@ -261,7 +262,7 @@ Liest niemand die Mails von root, bleibt die Warnung ungelesen.`,
         {
             id: 't2',
             title: 'Erste Befunde',
-            intro: 'Version und Pakete liegen vor. Jetzt bewertest du, was das für die Übergabe bedeutet.',
+            intro: 'Version und Pakete liegen vor. Jetzt bewertest du, was das für den Angriff bedeutet.',
             steps: [
                 {
                     id: 's4', type: 'finding', xp: 50, ref: 's2',
@@ -347,7 +348,7 @@ Die nächtliche Prüfung \`410.pkg-audit\` meldet Lücken an root. Gehärtet hei
                     near: [
                         { match: /^ss( .*)?$/i, output: 'sh: ss: not found', note: 'ss gibt es nur auf Linux. FreeBSD hat ein eigenes Werkzeug, dessen Name mit Socket anfängt.' },
                         { match: /^netstat( -[a-z]+)+$/i, output: OUT.netstat, note: 'Die Ports sind da, aber nicht, welcher Prozess sie hält. Das eigene Werkzeug von FreeBSD zeigt beides.' },
-                        { match: /^sockstat( -[a-z0-9]+)*$/i, output: OUT.sockstat + '\npruefer  sshd       1311  4  tcp4   192.0.2.20:22         192.0.2.77:52144', note: 'Da sind auch bestehende Verbindungen dabei. Es fehlt die Option, die nur lauschende Sockets zeigt.' }
+                        { match: /^sockstat( -[a-z0-9]+)*$/i, output: OUT.sockstat + '\nwartung  sshd       1311  4  tcp4   192.0.2.20:22         192.0.2.77:52144', note: 'Da sind auch bestehende Verbindungen dabei. Es fehlt die Option, die nur lauschende Sockets zeigt.' }
                     ],
                     hint: 'Das Werkzeug heißt sockstat. Du brauchst eine Option für lauschende Sockets, wie bei ss.',
                     hint2: 'sockstat -4l.',
@@ -368,12 +369,12 @@ Die Spalte PROTO:
 - **tcp4 / udp4:** nur IPv4.
 - **tcp46:** ein Socket für IPv4 und IPv6.
 
-Die Dienste auf ion-cannon:
+Die Dienste auf hornet-gw:
 
 - **sshd :22:** Fernwartung.
 - **nginx :443:** Webserver.
 - **mysqld :3306:** Datenbank, auf allen Adressen.
-- **ion-fire :7700:** die Feuerleitung selbst, nur lokal.
+- **funk-gw :7700:** die Funkbrücke zu den Drohnen, nur lokal.
 - **syslogd :514:** Systemlog. Im Standard läuft er mit \`-s\` und nimmt nichts aus dem Netz an. Prüfen mit \`sysrc syslogd_flags\`.`,
                     display: 'sockstat -4l',
                     output: OUT.sockstat,
@@ -383,7 +384,7 @@ Die Dienste auf ion-cannon:
                     id: 's7', type: 'finding', xp: 50, ref: 's6',
                     prompt: 'Einer der Dienste ist weiter erreichbar, als er sein müsste. Was ist hier das Problem?',
                     choices: [
-                        'ion-fire lauscht nur lokal und kann deshalb nicht feuern.',
+                        'funk-gw lauscht nur lokal und erreicht deshalb keine Drohnen.',
                         'MySQL lauscht auf allen Adressen. Die Datenbank ist aus dem Netz erreichbar, obwohl sie nur lokal gebraucht wird.',
                         'sshd sollte auf einem anderen Port als 22 lauschen.',
                         'nginx läuft als Benutzer www und nicht als root.'
@@ -442,7 +443,7 @@ Ob pf beim Booten startet, regelt \`/etc/rc.conf\`. Lesen ohne Ändern:
 sysrc pf_enable pflog_enable
 \`\`\`
 
-Hier steht \`pf_enable: NO\`, aber \`pflog_enable: YES\`. Jemand hat das Protokoll eingerichtet, die Firewall selbst aber nicht. Im Übergabeprotokoll steht vermutlich „pf eingerichtet“.
+Hier steht \`pf_enable: NO\`, aber \`pflog_enable: YES\`. Jemand hat das Protokoll eingerichtet, die Firewall selbst aber nicht. In der Betriebsdoku steht vermutlich „pf eingerichtet“.
 
 Die Regeln stehen in \`/etc/pf.conf\`. Ob die Datei gültig ist, prüft ohne zu laden:
 
@@ -505,7 +506,7 @@ SSH sollte zusätzlich auf ein Verwaltungsnetz beschränkt sein, zum Beispiel \`
                     prompt: 'Lies die Konfiguration des SSH-Servers.',
                     commands: [/^(cat|less|more) \/etc\/ssh\/sshd_config$/i, /^grep (-[a-z]+ )*['"]?permitrootlogin['"]? \/etc\/ssh\/sshd_config$/i],
                     near: [
-                        { match: /^sshd -T( .*)?$/i, output: 'Abgebrochen: sshd -T braucht root und gibt die ganze wirksame Konfiguration aus. Für den Anfang reicht die Datei.', note: 'Lies erst die Datei, die der Integrator bearbeitet hat.' },
+                        { match: /^sshd -T( .*)?$/i, output: 'Abgebrochen: sshd -T braucht root und gibt die ganze wirksame Konfiguration aus. Für den Anfang reicht die Datei.', note: 'Lies erst die Datei, die der Betreiber bearbeitet hat.' },
                         { match: /^(cat|less|more) \/usr\/local\/etc\/ssh\/sshd_config$/i, output: 'cat: /usr/local/etc/ssh/sshd_config: No such file or directory', note: 'sshd gehört zum Basissystem, nicht zu den Paketen. Die Datei liegt unter /etc.' }
                     ],
                     hint: 'sshd ist auf FreeBSD Teil des Basissystems. Die Konfiguration liegt also unter /etc.',
@@ -522,7 +523,7 @@ OpenSSH schreibt die Standardwerte als Kommentar in die Datei. Das macht das Aud
 grep -v '^#' /etc/ssh/sshd_config | grep .
 \`\`\`
 
-Auf ion-cannon bleiben zwei übrig:
+Auf hornet-gw bleiben zwei übrig:
 
 - **PermitRootLogin yes:** root darf sich direkt anmelden.
 - **Subsystem sftp:** Standard, unverändert.
@@ -585,8 +586,8 @@ grep 'root' /var/log/auth.log | tail
                     prompt: 'Wer ist Mitglied der Gruppe wheel?',
                     commands: [/^pw groupshow wheel$/i, /^getent group wheel$/i, /^grep (-[a-z]+ )?['"]?\^?wheel:?['"]? \/etc\/group$/i],
                     near: [
-                        { match: /^(cat|less|more) \/etc\/group$/i, output: 'wheel:*:0:root,johndoe,ionfire\ndaemon:*:1:\n...', note: 'Steht ganz oben, aber gezielter geht es mit dem Werkzeug von FreeBSD für Benutzer und Gruppen.' },
-                        { match: /^(id|groups)$/i, output: 'uid=1003(pruefer) gid=1003(pruefer) groups=1003(pruefer)', note: 'Das bist du. Gefragt ist, wer sonst in wheel steht.' }
+                        { match: /^(cat|less|more) \/etc\/group$/i, output: 'wheel:*:0:root,johndoe,funkgw\ndaemon:*:1:\n...', note: 'Steht ganz oben, aber gezielter geht es mit dem Werkzeug von FreeBSD für Benutzer und Gruppen.' },
+                        { match: /^(id|groups)$/i, output: 'uid=1003(wartung) gid=1003(wartung) groups=1003(wartung)', note: 'Das bist du. Gefragt ist, wer sonst in wheel steht.' }
                     ],
                     hint: 'Benutzer und Gruppen verwaltet FreeBSD mit pw. Der Unterbefehl zum Anzeigen einer Gruppe heißt groupshow.',
                     hint2: 'pw groupshow wheel.',
@@ -600,7 +601,7 @@ grep 'root' /var/log/auth.log | tail
 
 \`\`\`
 pw groupshow wheel
-pw usershow ionfire
+pw usershow funkgw
 \`\`\`
 
 Aufbau der Zeile:
@@ -608,7 +609,7 @@ Aufbau der Zeile:
 - **wheel:** Name.
 - **\\*:** Passwortfeld, ungenutzt.
 - **0:** Gruppen-ID. Auf FreeBSD hat wheel die 0.
-- **root,johndoe,ionfire:** Mitglieder.
+- **root,johndoe,funkgw:** Mitglieder.
 
 Standard auf FreeBSD: nur root. Die Regel steht in \`/etc/pam.d/su\`:
 
@@ -617,23 +618,23 @@ auth  requisite  pam_group.so  no_warn group=wheel root_only fail_safe ruser
 \`\`\``,
                     display: 'pw groupshow wheel',
                     output: OUT.groupWheel,
-                    note: 'Drei Mitglieder: root, johndoe und ionfire. Der Name ionfire passt zum Prozess ion-fire.'
+                    note: 'Drei Mitglieder: root, johndoe und funkgw. Der Name funkgw passt zum Prozess funk-gw.'
                 },
                 {
                     id: 's13', type: 'finding', xp: 50, ref: 's12',
                     prompt: 'Schau dir die Mitglieder von wheel an. Was ist hier das Problem?',
                     choices: [
                         'root sollte nicht in wheel sein.',
-                        'Das Dienstkonto ionfire ist in wheel. Wer den Dienst übernimmt, darf mit su root werden, sobald er das root-Passwort kennt.',
+                        'Das Dienstkonto funkgw ist in wheel. Wer den Dienst übernimmt, darf mit su root werden, sobald er das root-Passwort kennt.',
                         'wheel hat die Gruppen-ID 0, das ist ein Fehler.',
                         'johndoe ist ein Beispielkonto und muss gelöscht werden.'
                     ],
                     correct: 1,
-                    keywords: [['ionfire', 'ion-fire', 'dienst'], ['wheel', 'su', 'root', 'rechte', 'entfern']],
+                    keywords: [['funkgw', 'funk-gw', 'dienst'], ['wheel', 'su', 'root', 'rechte', 'entfern']],
                     hint: 'Welches Mitglied ist kein Mensch, sondern ein Dienst?',
-                    hint2: 'ionfire gehört zum Prozess ion-fire aus sockstat. Ein Dienst braucht kein su.',
+                    hint2: 'funkgw gehört zum Prozess funk-gw aus sockstat. Ein Dienst braucht kein su.',
                     deepDive: `### 1. tl;dr
-\`ionfire\` ist das Konto des Dienstes ion-fire. Ein Dienst braucht keinen Weg zu root. Steht er in wheel, fehlt einem Angreifer, der den Dienst übernimmt, nur noch das root-Passwort.
+\`funkgw\` ist das Konto des Dienstes funk-gw. Ein Dienst braucht keinen Weg zu root. Steht er in wheel, fehlt einem Angreifer, der den Dienst übernimmt, nur noch das root-Passwort.
 ---
 > **Tux-Ansage:** Der Lieferwagen hat einen Parkausweis für die Chefetage.
 ---
@@ -647,11 +648,11 @@ Dienstkonten sollen so wenig wie möglich dürfen. Gute Dienstkonten haben:
 Prüfen ohne Änderung:
 
 \`\`\`
-pw usershow ionfire
+pw usershow funkgw
 \`\`\`
 
-Standard auf FreeBSD: wheel enthält nur root. Gehärtet: nur benannte Admins in wheel. Typischer Grund für die Abweichung: Beim Einrichten musste der Dienst etwas als root tun, und \`pw groupmod wheel -m ionfire\` war schneller als eine saubere Lösung.`,
-                    finding: { level: 'BEFUND', text: 'Das Dienstkonto `ionfire` ist Mitglied in `wheel` (Standard auf FreeBSD: nur root). Wer den Dienst übernimmt und das root-Passwort kennt, darf mit su root werden. Aus wheel entfernen, Login-Shell nologin.' }
+Standard auf FreeBSD: wheel enthält nur root. Gehärtet: nur benannte Admins in wheel. Typischer Grund für die Abweichung: Beim Einrichten musste der Dienst etwas als root tun, und \`pw groupmod wheel -m funkgw\` war schneller als eine saubere Lösung.`,
+                    finding: { level: 'BEFUND', text: 'Das Dienstkonto `funkgw` ist Mitglied in `wheel` (Standard auf FreeBSD: nur root). Wer den Dienst übernimmt und das root-Passwort kennt, darf mit su root werden. Aus wheel entfernen, Login-Shell nologin.' }
                 },
                 {
                     id: 's14', type: 'cmd', xp: 25,
@@ -763,21 +764,21 @@ Der Wert lässt sich im Betrieb nur erhöhen, nie senken. Senken geht nur mit ei
                 },
                 {
                     id: 's17', type: 'finding', xp: 50, ref: 's16',
-                    prompt: 'Der securelevel steht auf -1. Wie bewertest du das für einen versiegelten Feuerleitrechner?',
+                    prompt: 'Der securelevel steht auf -1. Wie bewertest du das für ein Gateway, das sich im Betrieb nicht verändern soll?',
                     choices: [
                         '-1 ist die höchste Stufe, besser geht es nicht.',
                         'securelevel gibt es nur auf OpenBSD, die Zeile ist bedeutungslos.',
                         'Kein Befund, der Wert gilt nur bis zum nächsten Neustart.',
-                        'Bei -1 darf root alles: Kernel-Module laden, Schutzflags an Logs und Programmen entfernen. Ein versiegelter Host braucht mindestens 1, bei pf sogar 3.'
+                        'Bei -1 darf root alles: Kernel-Module laden, Schutzflags an Logs und Programmen entfernen. Ein Gateway, das sich nicht verändern soll, braucht mindestens 1, bei pf sogar 3.'
                     ],
                     correct: 3,
                     keywords: [['securelevel', 'secure level', '-1'], ['modul', 'kld', 'kernel', 'schg', 'sappnd', 'flag', 'log', 'rootkit', 'manipul', '1', '2', '3', 'erhöh', 'erhoeh']],
-                    hint: 'Was darf root bei -1, was bei 1 nicht mehr? Und was soll ein versiegelter Host verhindern?',
-                    hint2: 'Ab 1 kann root keine Kernel-Module laden und keine Schutzflags an Dateien entfernen. Das ist genau das, was ein versiegelter Host braucht.',
+                    hint: 'Was darf root bei -1, was bei 1 nicht mehr? Und was soll ein unveränderliches Gateway verhindern?',
+                    hint2: 'Ab 1 kann root keine Kernel-Module laden und keine Schutzflags an Dateien entfernen. Das ist genau das, was ein unveränderliches Gateway braucht.',
                     deepDive: `### 1. tl;dr
-Standard ist \`-1\`, und für einen gewöhnlichen Server ist das kein Fehler. Ein versiegelter Feuerleitrechner soll sich aber nach der Übergabe nicht mehr verändern. Dafür braucht er mindestens securelevel 1. Mit pf als Firewall sogar 3, damit niemand die Regeln ändert.
+Standard ist \`-1\`, und für einen gewöhnlichen Server ist das kein Fehler. Ein Funk-Gateway soll sich im Einsatz aber nicht mehr verändern. Dafür braucht er mindestens securelevel 1. Mit pf als Firewall sogar 3, damit niemand die Regeln ändert.
 ---
-> **Tux-Ansage:** Ein Siegel, das man ohne Spuren wieder ablösen kann, ist kein Siegel.
+> **Tux-Ansage:** Ein Schutz, den root ohne Spuren wieder abschalten kann, ist kein Schutz.
 ---
 ### 2. Deep Dive
 Was ein Angreifer mit root bei -1 tun kann, bei 1 nicht:
@@ -786,7 +787,7 @@ Was ein Angreifer mit root bei -1 tun kann, bei 1 nicht:
 - **sappnd an Logs entfernen:** Ist ein Log nur anhängbar, kann selbst root nichts löschen. Bei -1 nimmt er das Flag einfach weg.
 - **schg an Programmen entfernen:** Ist \`/sbin\` unveränderlich, kann niemand \`login\` oder \`sshd\` austauschen. Bei -1 schon.
 
-Gehärtet für einen versiegelten Host:
+Gehärtet für ein unveränderliches Gateway:
 
 \`\`\`
 # /etc/rc.conf
@@ -801,48 +802,48 @@ ls -lo /var/log/auth.log /sbin/init
 \`\`\`
 
 Die Spalte nach der Gruppe zeigt \`sappnd\` oder \`schg\`. Ein \`-\` heißt: kein Schutz.`,
-                    finding: { level: 'BEFUND', text: 'kern.securelevel ist -1 (FreeBSD-Standard: -1). Für einen versiegelten Host fehlt die Härtung: root kann Kernel-Module laden und Schutzflags an Logs und Programmen entfernen. Mindestens securelevel 1, mit pf 3, dazu schg und sappnd auf kritische Dateien.' }
+                    finding: { level: 'BEFUND', text: 'kern.securelevel ist -1 (FreeBSD-Standard: -1). Für ein Gateway, das sich nicht verändern soll, fehlt die Härtung: root kann Kernel-Module laden und Schutzflags an Logs und Programmen entfernen. Mindestens securelevel 1, mit pf 3, dazu schg und sappnd auf kritische Dateien.' }
                 }
             ]
         },
         {
             id: 't7',
             title: 'Bewertung',
-            intro: '05:59 Uhr. Kessler hält das Siegel schon in der Hand und will nur eine Antwort: Kann sich jemand auf ion-cannon festsetzen, ohne dass wir es merken?',
+            intro: '05:59 Uhr. In einer Minute rotiert der Betreiber die Schlüssel. Varga will nur eine Antwort: Können wir uns auf hornet-gw festsetzen, ohne dass es jemand merkt?',
             steps: [
                 {
                     id: 's18', type: 'finding', xp: 100,
-                    prompt: 'Wie würde sich ein Angreifer nach der Versiegelung auf ion-cannon festsetzen, ohne dass es auffällt?',
+                    prompt: 'Wie würde sich das Red Team nach der Schlüsselrotation auf hornet-gw festsetzen, ohne dass es auffällt?',
                     choices: [
-                        'Über die Datenbank auf 3306, indem er die Feuerbefehle ändert.',
-                        'Er wird root über SSH mit dem geknackten oder erratenen root-Passwort, und weil der securelevel -1 ist, lädt er ein Rootkit als Kernel-Modul und löscht seine Spuren aus den Logs.',
+                        'Über die Datenbank auf 3306, indem es die Funkbefehle ändert.',
+                        'Es wird root über SSH mit dem geknackten oder erratenen root-Passwort, und weil der securelevel -1 ist, lädt es ein Rootkit als Kernel-Modul und löscht seine Spuren aus den Logs.',
                         'Über das nicht mehr unterstützte FreeBSD 13.2.',
                         'Über das Konto johndoe in wheel.'
                     ],
                     correct: 1,
                     keywords: [['securelevel', 'kernel', 'modul', 'rootkit', 'log', 'spur', 'flag'], ['root', 'ssh', 'permitrootlogin', 'master.passwd', 'passwort']],
-                    hint: 'Zwei Fragen: Wie wird er root? Und was hindert root sonst daran, sich unsichtbar zu machen?',
+                    hint: 'Zwei Fragen: Wie wird man root? Und was hindert root sonst daran, sich unsichtbar zu machen?',
                     hint2: 'root kommt per SSH direkt rein, das Passwort lässt sich aus master.passwd knacken. securelevel -1 lässt root Module laden und Log-Flags entfernen.',
                     deepDive: `### 1. tl;dr
-Der Weg: Hash aus der lesbaren master.passwd oder Passwort raten, als root per SSH rein, weil pf aus ist und \`PermitRootLogin yes\` gilt. Danach erlaubt securelevel -1 alles, was ein Rootkit braucht. Die Spuren verschwinden, und das Siegel bleibt scheinbar intakt.
+Der Weg: Hash aus der lesbaren master.passwd oder Passwort raten, als root per SSH rein, weil pf aus ist und \`PermitRootLogin yes\` gilt. Danach erlaubt securelevel -1 alles, was ein Rootkit braucht. Die Spuren verschwinden, und das Gateway sieht unberührt aus.
 ---
 > **Tux-Ansage:** Rein kommen ist ein Befund. Unsichtbar bleiben ist der Albtraum.
 ---
 ### 2. Deep Dive
-Kessler fragt nicht, wie jemand reinkommt, sondern ob er bleiben kann, ohne aufzufallen. Für den Bericht zählen deshalb zwei Fragen:
+Varga fragt nicht, wie das Red Team reinkommt, sondern ob es bleiben kann, ohne aufzufallen. Die Schlüsselrotation um 06:00 nimmt nur den Zugang, nicht ein Rootkit. Für den Bericht zählen deshalb zwei Fragen:
 
 - **Erreichbarkeit:** Wie kommt jemand zu root?
 - **Dauerhaftigkeit:** Was hindert root daran, sich zu verstecken?
 
 So ordnen sich die Befunde ein:
 
-- **securelevel -1:** nichts hindert root am Verstecken. Priorität 1 für ein Siegel.
+- **securelevel -1:** nichts hindert root am Verstecken. Priorität 1 für den Bericht.
 - **PermitRootLogin yes und pf aus:** root ist von überall per Passwort erreichbar.
 - **master.passwd lesbar:** liefert den root-Hash zum Offline-Knacken.
-- **ionfire in wheel, MySQL im Netz, Pakete mit Lücken:** weitere Wege zu einem ersten Konto.
+- **funkgw in wheel, MySQL im Netz, Pakete mit Lücken:** weitere Wege zu einem ersten Konto.
 - **FreeBSD 13.2 ohne Support:** jede neue Lücke im Kernel bleibt offen.
 
-Am schnellsten vor 06:00: PermitRootLogin no, pf mit block-Regel aktivieren, master.passwd auf 600, root-Passwort ändern, securelevel auf 2 beim nächsten Start. Das Upgrade auf 14 oder 15 gehört als Auflage in die Übergabe.
+Was das Blue Team am schnellsten schließen sollte: PermitRootLogin no, pf mit block-Regel aktivieren, master.passwd auf 600, root-Passwort ändern, securelevel auf 2 beim nächsten Start. Das Upgrade auf 14 oder 15 gehört als Auflage in den Bericht an die Manöverleitung.
 ---
 ### 3. Schaubild
 \`\`\`
@@ -855,7 +856,7 @@ master.passwd (644) --> Hash offline knacken
          root --> securelevel -1
                   --> kldload rootkit
                   --> sappnd von Logs entfernen
-                  --> Spuren gelöscht, Siegel intakt
+                  --> Spuren gelöscht, Gateway unauffällig
 \`\`\``,
                     finding: { level: 'BEFUND', text: 'Festsetzen ohne Spuren: root per SSH (PermitRootLogin yes, pf aus), Passwort aus der lesbaren master.passwd geknackt. securelevel -1 erlaubt dann Rootkit als Kernel-Modul und das Entfernen von Log-Schutzflags. Priorität 1: PermitRootLogin no, pf an, master.passwd 600, root-Passwort ändern, securelevel 2.' }
                 }

@@ -190,6 +190,7 @@ module.exports = {
     id: 'kubernetes-audit',
     title: 'Kubernetes-Audit: Mission Logistik',
     summary: 'Ab Montag rollt das Weihnachtsgeschäft über die Sendungsverfolgung. Das Plattformteam bittet dich als Analystin oder Analyst aus dem Sicherheitsteam um einen Blick auf den Kubernetes-Cluster dahinter. Fünfzehn Minuten, ein sudo-Konto auf dem Control-Plane-Node, ein Prüfbericht.',
+    group: 'container',
     difficulty: 'Fortgeschritten',
     timeLimitMin: 15,
     host: 'cp-01',

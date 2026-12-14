@@ -220,6 +220,7 @@ module.exports = {
     id: 'docker-audit',
     title: 'Docker-Audit: Mission Webshop',
     summary: 'Das Entwicklungsteam will am Freitag live gehen und bittet dich als Analystin oder Analyst aus dem Sicherheitsteam um einen schnellen Blick auf den Docker-Host. Zehn Minuten, ein sudo-Konto, ein Prüfbericht.',
+    group: 'container',
     difficulty: 'Einsteiger',
     timeLimitMin: 10,
     host: 'app-host',

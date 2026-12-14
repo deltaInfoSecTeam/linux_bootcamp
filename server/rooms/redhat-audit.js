@@ -1,4 +1,4 @@
-// Geführter Raum "RedHat-Audit: Mission Nebukadnezar".
+// Geführter Raum "RedHat-Audit: Mission Königin".
 // Fiktiver Host, fiktives System, alle Ausgaben sind Beispieldaten. Lösungen verlassen den Server nie.
 //
 // Aufbau: tasks[] mit steps[] in fester Reihenfolge. Zwei Schritt-Arten:
@@ -14,12 +14,12 @@ const ssOpt = (c, long) => `(?=(?: \\S+)* (?:-[a-z0-9]*${c}[a-z0-9]*|--(?:${long
 const SS_ARGS = '(?: (?:-[a-z0-9]+|--[a-z-]+))+$';
 
 const OUT = {
-    sudoL: String.raw`Matching Defaults entries for pruefer on nebu-core:
+    sudoL: String.raw`Matching Defaults entries for pruefer on hornet-c2:
     !visiblepw, always_set_home, match_group_by_gid, always_query_group_plugin,
     env_reset, env_keep="COLORS DISPLAY HOSTNAME HISTSIZE KDEDIR LS_COLORS",
     secure_path=/sbin\:/bin\:/usr/sbin\:/usr/bin
 
-User pruefer may run the following commands on nebu-core:
+User pruefer may run the following commands on hornet-c2:
     (ALL) ALL`,
 
     osRelease: String.raw`NAME="Red Hat Enterprise Linux"
@@ -57,7 +57,7 @@ LISTEN 0      128          0.0.0.0:22         0.0.0.0:*     users:(("sshd",pid=1
 LISTEN 0      32                 *:21               *:*     users:(("vsftpd",pid=1156,fd=3))
 LISTEN 0      511                *:443              *:*     users:(("httpd",pid=1210,fd=4))
 LISTEN 0      4096               *:9090             *:*     users:(("systemd",pid=1,fd=61))
-LISTEN 0      4096       127.0.0.1:8800       0.0.0.0:*     users:(("nebu-track",pid=1488,fd=7))
+LISTEN 0      4096       127.0.0.1:8800       0.0.0.0:*     users:(("leitstand",pid=1488,fd=7))
 LISTEN 0      128             [::]:22            [::]:*     users:(("sshd",pid=1094,fd=4))`,
 
     fwStatus: String.raw`● firewalld.service - firewalld - dynamic firewall daemon
@@ -118,11 +118,12 @@ Max kernel policy version:      33`
 
 module.exports = {
     id: 'redhat-audit',
-    title: 'RedHat-Audit: Mission Nebukadnezar',
-    summary: 'Um 22:00 wird die Zielerfassung des Abwehrsystems DEFLEKTOR-7 versiegelt und an einen befreundeten Staat übergeben. Der Integrator nennt den Red-Hat-Host „gehärtet“. Du hast zehn Minuten, um das zu prüfen.',
+    title: 'RedHat-Audit: Mission Königin',
+    summary: 'Manöver STAHLREGEN, Tag 2. Um 22:00 öffnet sich das nächste Angriffsfenster des Red Teams, Ziel ist der Leitstand des Drohnenabwehrsystems HORNISSE. Der Integrator nennt den Red-Hat-Host „gehärtet“. Du hast zehn Minuten, um das zu prüfen.',
+    group: 'os',
     difficulty: 'Einsteiger',
     timeLimitMin: 10,
-    host: 'nebu-core',
+    host: 'hornet-c2',
     user: 'pruefer',
     // ASCII-Banner für Raumliste und Einsatzbeschreibung, höchstens 60 Zeichen breit
     banner: String.raw`
@@ -134,17 +135,17 @@ module.exports = {
 ╚═╝  ╚═╝╚══════╝╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝
 
 ╔═════════════════════════════════════════════════╗
-║  SEC-TICKET #0919                 [ DRINGEND ]  ║
+║  BLUE TEAM // TICKET B-02         [ DRINGEND ]  ║
 ╠═════════════════════════════════════════════════╣
-║  Von       Kessler, Programmleitung             ║
-║  Betreff   Übergabe DEFLEKTOR-7 um 22:00        ║
-║  Host      nebu-core                            ║
+║  Von       Kessler, Manöverleitung              ║
+║  Betreff   Leitstand vor 22:00 prüfen           ║
+║  Host      hornet-c2                            ║
 ║  Doku      „gehärtet“ (laut Integrator)         ║
-║  Auftrag   AUDIT // MISSION NEBUKADNEZAR        ║
+║  Auftrag   AUDIT // MISSION KÖNIGIN             ║
 ╚═════════════════════════════════════════════════╝`,
     // Abschluss: Badge und Schluss-Banner, gespiegelt zum Banner am Anfang
     finale: {
-        badge: 'Nebukadnezar-Lotse',
+        badge: 'Königinnen-Garde',
         banner: String.raw`
 ██████╗ ███████╗██████╗ ██╗  ██╗ █████╗ ████████╗
 ██╔══██╗██╔════╝██╔══██╗██║  ██║██╔══██╗╚══██╔══╝
@@ -154,23 +155,23 @@ module.exports = {
 ╚═╝  ╚═╝╚══════╝╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝
 
 ╔═════════════════════════════════════════════════╗
-║  SEC-TICKET #0919                 [ ERLEDIGT ]  ║
+║  BLUE TEAM // TICKET B-02         [ ERLEDIGT ]  ║
 ╠═════════════════════════════════════════════════╣
-║  An        Kessler, Programmleitung             ║
-║  Betreff   Prüfbericht Nebukadnezar             ║
-║  Host      nebu-core                            ║
-║  Status    Bericht übergeben                    ║
-║  Auftrag   MISSION NEBUKADNEZAR // ERFÜLLT      ║
-║  Badge     NEBUKADNEZAR-LOTSE                   ║
+║  An        Kessler, Manöverleitung              ║
+║  Betreff   Prüfbericht Leitstand                ║
+║  Host      hornet-c2                            ║
+║  Status    Bericht vor 22:00 abgegeben          ║
+║  Auftrag   MISSION KÖNIGIN // ERFÜLLT           ║
+║  Badge     KÖNIGINNEN-GARDE                     ║
 ╚═════════════════════════════════════════════════╝`
     },
     briefing: {
         scene: [
-            'Donnerstag, 21:48 Uhr. Kurz vor Feierabend landet noch ein Ticket mit dem Vermerk „dringend“ im Sicherheitsteam.',
-            'Kessler aus der Programmleitung schreibt: Um 22:00 wird die Zielerfassung von DEFLEKTOR-7 versiegelt und an den befreundeten Staat übergeben. Dieser Host berechnet, worauf das System zielt. Der Integrator hat ihn laut Übergabeprotokoll „gehärtet“, diesmal auf Red Hat Enterprise Linux.',
-            'Du bekommst ein Prüfkonto mit sudo-Rechten, gültig für zehn Minuten. Kessler will vor der Versiegelung wissen: Wer außer dem Empfänger hat danach noch Zugriff?'
+            'Dienstag, 21:48 Uhr, Manöver STAHLREGEN. Das Lagebild hat das Angriffsfenster am Nachmittag überstanden. Jetzt landet das nächste Ticket mit dem Vermerk „dringend“ bei dir im Blue Team.',
+            'Kessler aus der Manöverleitung schreibt: Um 22:00 öffnet sich das nächste Angriffsfenster. Ziel ist der Leitstand, die Königin im Stock: Hier fällt die Feuerfreigabe für die Abfangdrohnen. Der Integrator, das Systemhaus, das den Leitstand aufgebaut hat, nennt ihn laut Inbetriebnahmeprotokoll „gehärtet“, diesmal auf Red Hat Enterprise Linux.',
+            'Du bekommst ein Prüfkonto mit sudo-Rechten, gültig für zehn Minuten. Kessler will vor dem Angriffsfenster wissen: Wer außer dem Betriebsteam kommt an den Leitstand?'
         ],
-        mission: 'Prüfe, ob der Red-Hat-Host wirklich gehärtet ist. Finde die kritischsten Abweichungen vom sicheren Zustand und sag am Ende, wer nach der Versiegelung noch zu root kommt.',
+        mission: 'Prüfe, ob der Red-Hat-Host wirklich gehärtet ist. Finde die kritischsten Abweichungen vom sicheren Zustand und sag am Ende, wer außer dem Betriebsteam noch zu root kommt.',
         rules: [
             'Nur lesen: nichts installieren, nichts ändern, keine Dienste neu starten.',
             'Jede Beobachtung wird am Standardwert von RHEL gemessen. Ein Befund ist eine Abweichung zum Schlechteren, Härtung eine Abweichung zum Besseren.',
@@ -228,8 +229,8 @@ sudo grep -v '^#' /etc/sudoers /etc/sudoers.d/*
                     prompt: 'Welches Betriebssystem in welcher Version läuft auf dem Host? Lies die Datei, in der das steht.',
                     commands: [/^(cat|less|more|head) \/etc\/os-release$/i, /^(cat|less|more|head) \/usr\/lib\/os-release$/i, /^(cat|less|more|head) \/etc\/redhat-release$/i],
                     near: [
-                        { match: /^hostnamectl( status)?$/i, output: '   Static hostname: nebu-core\n         Icon name: computer-server\n           Chassis: server\n  Operating System: Red Hat Enterprise Linux 8.10 (Ootpa)\n       CPE OS Name: cpe:/o:redhat:enterprise_linux:8::baseos\n            Kernel: Linux 4.18.0-553.22.1.el8_10.x86_64\n      Architecture: x86-64', note: 'Richtig gelesen, RHEL 8.10. Gesucht ist aber die Datei, aus der hostnamectl das selbst liest.' },
-                        { match: /^uname( -[a-z]+)?$/i, output: 'Linux nebu-core 4.18.0-553.22.1.el8_10.x86_64 #1 SMP x86_64 x86_64 x86_64 GNU/Linux', note: 'Das ist der Kernel. Das el8_10 im Namen verrät die Familie, aber nicht den Namen der Distribution.' }
+                        { match: /^hostnamectl( status)?$/i, output: '   Static hostname: hornet-c2\n         Icon name: computer-server\n           Chassis: server\n  Operating System: Red Hat Enterprise Linux 8.10 (Ootpa)\n       CPE OS Name: cpe:/o:redhat:enterprise_linux:8::baseos\n            Kernel: Linux 4.18.0-553.22.1.el8_10.x86_64\n      Architecture: x86-64', note: 'Richtig gelesen, RHEL 8.10. Gesucht ist aber die Datei, aus der hostnamectl das selbst liest.' },
+                        { match: /^uname( -[a-z]+)?$/i, output: 'Linux hornet-c2 4.18.0-553.22.1.el8_10.x86_64 #1 SMP x86_64 x86_64 x86_64 GNU/Linux', note: 'Das ist der Kernel. Das el8_10 im Namen verrät die Familie, aber nicht den Namen der Distribution.' }
                     ],
                     hint: 'Die Datei liegt unter /etc und ihr Name sagt, was drinsteht: Betriebssystem und Release.',
                     hint2: 'cat /etc/ und dahinter os-release.',
@@ -303,14 +304,14 @@ Auf RHEL 8 ist \`yum\` nur ein Verweis auf \`dnf\`. Beide Namen funktionieren.`,
         {
             id: 't2',
             title: 'Erste Befunde',
-            intro: 'Version und Patchstand liegen vor. Jetzt bewertest du, was das für die Übergabe bedeutet. Nicht jede Prüfung endet mit einem Befund.',
+            intro: 'Version und Patchstand liegen vor. Jetzt bewertest du, was das für den Einsatz bedeutet. Nicht jede Prüfung endet mit einem Befund.',
             steps: [
                 {
                     id: 's4', type: 'finding', xp: 50, ref: 's2',
                     prompt: 'Prüfe in eolstat, welchen Support RHEL 8 heute noch hat. Wie bewertest du das?',
                     eolstat: { path: '#os/rhel', label: 'Red Hat Enterprise Linux', excerpt: OUT.eol },
                     choices: [
-                        'RHEL 8 hat keinen Support mehr, der Host darf so nicht übergeben werden.',
+                        'RHEL 8 hat keinen Support mehr, der Host darf so nicht in den Einsatz.',
                         'RHEL 8 ist in der Wartungsphase bis 31.05.2029. Sicherheitskorrekturen kommen noch. Kein akuter Befund, aber das Upgrade auf 9 oder 10 gehört in die Planung.',
                         'RHEL 8.10 ist die neueste Version, besser geht es nicht.',
                         'Ohne Abo gibt es nur noch Support bis Ende des Jahres.'
@@ -320,7 +321,7 @@ Auf RHEL 8 ist \`yum\` nur ein Verweis auf \`dnf\`. Beide Namen funktionieren.`,
                     hint: 'Such in eolstat die Zeile 8. Was steht in der Spalte Status, und was heißt das laut Fußzeile?',
                     hint2: 'Nur Wartung heißt: Sicherheitskorrekturen kommen weiter, bis 31.05.2029. Das ist kein Befund, aber ein Termin.',
                     deepDive: `### 1. tl;dr
-RHEL 8 ist seit dem 31.05.2024 in der Wartungsphase. Sicherheitskorrekturen kommen bis zum 31.05.2029, danach nur noch gegen Aufpreis über ELS bis 2032. Für die Übergabe reicht das. Die Migration auf 9 oder 10 muss aber geplant werden.
+RHEL 8 ist seit dem 31.05.2024 in der Wartungsphase. Sicherheitskorrekturen kommen bis zum 31.05.2029, danach nur noch gegen Aufpreis über ELS bis 2032. Für den Einsatz reicht das. Die Migration auf 9 oder 10 muss aber geplant werden.
 ---
 > **Tux-Ansage:** Nicht jede graue Strähne ist ein Notfall. Ein Termin beim Friseur ist trotzdem fällig.
 ---
@@ -339,14 +340,14 @@ Für RHEL 8:
 
 Die Bewertung ist hier **OK**: Patches gibt es, nur eingespielt werden müssen sie. Ein Auditor, der jeden älteren Release als Befund meldet, verliert schnell sein Gewicht im Bericht.
 
-Eine Auflage gehört trotzdem in die Übergabe: Der Empfänger muss ein Upgrade vor 2029 einplanen. Den Pfad prüft ohne Änderung:
+Eine Auflage gehört trotzdem in den Bericht: Der Betrieb muss ein Upgrade vor 2029 einplanen. Den Pfad prüft ohne Änderung:
 
 \`\`\`
 leapp preupgrade
 \`\`\`
 
 Das schreibt nur einen Bericht, schaltet aber nichts um. Im Audit trotzdem nicht ausführen, es installiert vorher Pakete.`,
-                    finding: { level: 'OK', text: 'RHEL 8.10 ist in der Wartungsphase, Sicherheitskorrekturen kommen bis 31.05.2029, mit ELS bis 31.05.2032. Kein Befund. Auflage für die Übergabe: Upgrade auf RHEL 9 oder 10 vor 2029 einplanen.' }
+                    finding: { level: 'OK', text: 'RHEL 8.10 ist in der Wartungsphase, Sicherheitskorrekturen kommen bis 31.05.2029, mit ELS bis 31.05.2032. Kein Befund. Auflage für den Betrieb: Upgrade auf RHEL 9 oder 10 vor 2029 einplanen.' }
                 },
                 {
                     id: 's5', type: 'finding', xp: 50, ref: 's3',
@@ -418,13 +419,13 @@ Die Adressspalte kennt vier Formen:
 - **\\*:** ein Socket für IPv4 und IPv6 zugleich.
 - **127.0.0.1:** nur lokal.
 
-Die Dienste auf nebu-core:
+Die Dienste auf hornet-c2:
 
 - **sshd :22:** Fernwartung.
 - **vsftpd :21:** FTP-Server. Auf RHEL nicht vorinstalliert.
 - **httpd :443:** Apache mit TLS.
 - **systemd :9090:** Hier lauscht systemd für die Web-Konsole Cockpit. Der Dienst startet erst, wenn jemand verbindet. Im Standard ist das ausgeschaltet.
-- **nebu-track :8800:** die Zielerfassung selbst, nur lokal.`,
+- **leitstand :8800:** die Leitstand-Software mit der Feuerfreigabe, nur lokal.`,
                     display: 'sudo ss -tlpn',
                     output: OUT.ss,
                     note: 'Fünf Dienste aus dem Netz erreichbar. Zwei davon sind im Standard nicht da: FTP auf 21 und Cockpit auf 9090.'
@@ -435,7 +436,7 @@ Die Dienste auf nebu-core:
                     choices: [
                         'sshd lauscht doppelt, einmal für IPv4 und einmal für IPv6.',
                         'Auf Port 21 läuft ein FTP-Server. FTP überträgt Benutzername und Passwort im Klartext, jeder im Netz kann mitlesen.',
-                        'nebu-track lauscht nur auf 127.0.0.1 und ist deshalb nicht erreichbar.',
+                        'leitstand lauscht nur auf 127.0.0.1 und ist deshalb nicht erreichbar.',
                         'httpd auf 443 nutzt eine unsichere Portnummer.'
                     ],
                     correct: 1,
@@ -484,7 +485,7 @@ sudo grep 'OK LOGIN' /var/log/vsftpd.log
                     hint: 'firewalld wird mit firewall-cmd gesteuert. Es gibt eine Option, die nur den Zustand meldet.',
                     hint2: 'firewall-cmd --state.',
                     deepDive: `### 1. tl;dr
-\`firewall-cmd --state\` meldet \`running\` oder \`not running\`. Auf nebu-core läuft keine Firewall. Jeder lauschende Port ist damit aus dem Netz erreichbar.
+\`firewall-cmd --state\` meldet \`running\` oder \`not running\`. Auf hornet-c2 läuft keine Firewall. Jeder lauschende Port ist damit aus dem Netz erreichbar.
 ---
 > **Tux-Ansage:** Eine Firewall, die nicht läuft, hat die gleiche Wirkung wie keine.
 ---
@@ -552,7 +553,7 @@ SELinux ersetzt keine Firewall. SELinux regelt, was ein Prozess auf dem Host dar
             steps: [
                 {
                     id: 's10', type: 'cmd', xp: 25,
-                    prompt: 'Welche systemweite Kryptorichtlinie ist auf nebu-core eingestellt?',
+                    prompt: 'Welche systemweite Kryptorichtlinie ist auf hornet-c2 eingestellt?',
                     commands: [/^update-crypto-policies --show$/i, /^(cat|less|more) \/etc\/crypto-policies\/config$/i],
                     near: [
                         { match: /^(cat|less|more) \/etc\/ssh\/sshd_config$/i, output: OUT.sshdConfigRh, note: 'Keine Zeile zu Ciphers oder MACs. Der Kommentar oben sagt, woher sie kommen: aus der systemweiten Richtlinie.' },
@@ -670,21 +671,21 @@ lastlog -u integrator
                         'wheel hat die Gruppen-ID 10, das ist zu niedrig.',
                         'johndoe ist in wheel, das ist ein Beispielkonto.',
                         'Die Gruppe wheel sollte leer sein, sonst funktioniert sudo nicht.',
-                        'Das Konto integrator ist noch in wheel. Der Integrator hat damit auch nach der Übergabe volle root-Rechte.'
+                        'Das Konto integrator ist noch in wheel. Der Integrator hat damit auch im laufenden Betrieb volle root-Rechte.'
                     ],
                     correct: 3,
-                    keywords: [['integrator'], ['wheel', 'sudo', 'root', 'admin', 'rechte', 'entfern', 'sperr', 'übergabe', 'uebergabe', 'extern']],
-                    hint: 'Wer von beiden gehört nach der Versiegelung nicht mehr auf diesen Host?',
+                    keywords: [['integrator'], ['wheel', 'sudo', 'root', 'admin', 'rechte', 'entfern', 'sperr', 'betrieb', 'systemhaus', 'extern']],
+                    hint: 'Wer von beiden gehört im laufenden Betrieb nicht mehr auf diesen Host?',
                     hint2: 'Der Integrator baut das System, betreibt es aber nicht. Sein Konto hat in wheel nichts mehr verloren.',
                     deepDive: `### 1. tl;dr
-Das Konto \`integrator\` gehört dem Dienstleister, der den Host eingerichtet hat. In wheel hat es per sudo volle root-Rechte. Nach der Übergabe muss es raus, am besten ganz gesperrt.
+Das Konto \`integrator\` gehört dem Systemhaus, das den Host eingerichtet hat. In wheel hat es per sudo volle root-Rechte. Nach der Inbetriebnahme muss es raus, am besten ganz gesperrt.
 ---
 > **Tux-Ansage:** Der Handwerker gibt nach dem Umbau den Schlüssel ab. Auch wenn er sehr nett war.
 ---
 ### 2. Deep Dive
-Typisch bei Übergaben: Während der Einrichtung braucht der Integrator root. Danach wird vergessen, das Konto zu entfernen.
+Typisch nach einer Inbetriebnahme: Während der Einrichtung braucht der Integrator root. Danach wird vergessen, das Konto zu entfernen.
 
-Bei der Übergabe gehören geprüft:
+Nach der Inbetriebnahme gehören geprüft:
 
 - **Gruppen:** wheel und alle Gruppen mit Regeln in sudoers.
 - **Schlüssel:** \`~integrator/.ssh/authorized_keys\`, sonst geht es auch ohne Passwort.
@@ -697,7 +698,7 @@ usermod -L -e 1 integrator
 \`\`\`
 
 Im Audit wird das nur empfohlen, nicht getan.`,
-                    finding: { level: 'BEFUND', text: 'Das Konto `integrator` des externen Dienstleisters ist Mitglied in `wheel` und hat damit per sudo volle root-Rechte. Vor der Übergabe aus wheel entfernen und sperren, authorized_keys prüfen.' }
+                    finding: { level: 'BEFUND', text: 'Das Konto `integrator` des externen Systemhauses ist Mitglied in `wheel` und hat damit per sudo volle root-Rechte. Vor dem Angriffsfenster aus wheel entfernen und sperren, authorized_keys prüfen.' }
                 },
                 {
                     id: 's14', type: 'cmd', xp: 25,
@@ -838,7 +839,7 @@ permissive heißt: SELinux sieht alles und verhindert nichts. Standard auf RHEL 
 > **Tux-Ansage:** Ein Rauchmelder ohne Sprinkler. Er meldet den Brand, löschen tut er nicht.
 ---
 ### 2. Deep Dive
-Ein Beispiel auf nebu-core:
+Ein Beispiel auf hornet-c2:
 
 - Ein Angreifer übernimmt vsftpd.
 - vsftpd läuft im Etikett \`ftpd_t\`.
@@ -862,11 +863,11 @@ sudo semanage permissive -l
         {
             id: 't7',
             title: 'Bewertung',
-            intro: '21:59 Uhr. Kessler steht schon mit dem Siegel bereit und will nur eine Antwort: Wer kommt nach der Übergabe noch zu root?',
+            intro: '21:59 Uhr. In einer Minute öffnet sich das Angriffsfenster. Kessler will nur eine Antwort: Über welches Konto kommt das Red Team zu root?',
             steps: [
                 {
                     id: 's18', type: 'finding', xp: 100,
-                    prompt: 'Über welchen Weg kommt nach der Versiegelung am schnellsten jemand zu root auf nebu-core?',
+                    prompt: 'Über welchen Weg kommt ein Angreifer am schnellsten zu root auf hornet-c2?',
                     choices: [
                         'Über das Konto integrator: Es ist in wheel, sein Passwort geht per FTP im Klartext übers Netz, und ohne Firewall ist SSH für jeden erreichbar.',
                         'Über die Kryptorichtlinie LEGACY',
@@ -878,7 +879,7 @@ sudo semanage permissive -l
                     hint: 'Welcher Weg braucht keine Lücke, sondern nur ein Passwort? Und wo bekommt man das her?',
                     hint2: 'LEGACY braucht einen Mitlauscher mit viel Rechenleistung, die Advisories einen Exploit, SELinux wirkt erst nach dem Einbruch. Bleibt ein Konto mit sudo, dessen Passwort im Klartext unterwegs ist.',
                     deepDive: `### 1. tl;dr
-Der kürzeste Weg ist das Konto \`integrator\`: in wheel, also root per sudo. Sein Passwort geht über FTP im Klartext durchs Netz, und weil keine Firewall läuft, ist SSH von überall erreichbar. Der Integrator selbst braucht nicht einmal das.
+Der kürzeste Weg ist das Konto \`integrator\`: in wheel, also root per sudo. Sein Passwort geht über FTP im Klartext durchs Netz, und weil keine Firewall läuft, ist SSH von überall erreichbar. Das Red Team muss nur mitlauschen, der Integrator selbst braucht nicht einmal das.
 ---
 > **Tux-Ansage:** Der Schlüssel steckt noch, und eine Kopie liegt auf der Postkarte.
 ---
@@ -888,7 +889,7 @@ Für die Reihenfolge im Bericht zählen zwei Fragen:
 - **Erreichbarkeit:** Wie leicht kommt jemand an den Startpunkt?
 - **Wirkung:** Wie weit kommt er von dort?
 
-So ordnen sich die Befunde von nebu-core ein:
+So ordnen sich die Befunde von hornet-c2 ein:
 
 - **integrator in wheel, Passwort per FTP im Klartext:** führt direkt zu root. Priorität 1.
 - **firewalld aus:** öffnet alle Dienste und verschärft jeden anderen Befund.
@@ -897,7 +898,7 @@ So ordnen sich die Befunde von nebu-core ein:
 - **Advisories offen:** bekannte Lücken bleiben offen, obwohl Korrekturen bereitliegen.
 - **RHEL 8.10 in Wartung:** kein Befund, aber eine Auflage.
 
-Am schnellsten vor 22:00: integrator aus wheel entfernen und sperren, vsftpd stoppen, firewalld aktivieren. Alles Weitere gehört als Auflage in die Übergabe.
+Am schnellsten vor 22:00: integrator aus wheel entfernen und sperren, vsftpd stoppen, firewalld aktivieren. Alles Weitere gehört als Auflage in den Bericht an die Manöverleitung.
 ---
 ### 3. Schaubild
 \`\`\`
@@ -907,7 +908,7 @@ Netz --> :21 vsftpd --> Passwort im Klartext
      --> wheel --> sudo --> root
 Dienst übernommen --> /etc/shadow (644, permissive)
 \`\`\``,
-                    finding: { level: 'BEFUND', text: 'Kürzester Weg: Konto `integrator` in `wheel`, Passwort über FTP im Klartext, SSH ohne Firewall von überall erreichbar. Priorität 1 vor der Übergabe: integrator aus wheel entfernen und sperren, vsftpd stoppen, firewalld aktivieren.' }
+                    finding: { level: 'BEFUND', text: 'Kürzester Weg: Konto `integrator` in `wheel`, Passwort über FTP im Klartext, SSH ohne Firewall von überall erreichbar. Priorität 1 vor dem Angriffsfenster: integrator aus wheel entfernen und sperren, vsftpd stoppen, firewalld aktivieren.' }
                 }
             ]
         }

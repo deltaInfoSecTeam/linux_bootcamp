@@ -104,7 +104,7 @@ router.get('/', (req, res) => {
     res.json(ROOMS.map(r => {
         const s = roomState(r, req.user.id);
         const done = db.getRoomCompletion(req.user.id, r.id);
-        return { badge: done ? r.finale.badge : null, tier: done?.tier || null, replay: !!done, id: r.id, title: r.title, summary: r.summary, banner: r.banner, briefing: r.briefing, host: r.host, user: r.user, difficulty: r.difficulty, timeLimitMin: r.timeLimitMin, total: s.steps.length, solved: s.solvedCount, level: db.getRoomLevel(req.user.id, r.id) };
+        return { badge: done ? r.finale.badge : null, tier: done?.tier || null, replay: !!done, id: r.id, title: r.title, summary: r.summary, banner: r.banner, briefing: r.briefing, host: r.host, user: r.user, group: r.group || 'sonstige', difficulty: r.difficulty, timeLimitMin: r.timeLimitMin, total: s.steps.length, solved: s.solvedCount, level: db.getRoomLevel(req.user.id, r.id) };
     }));
 });
 
