@@ -1,4 +1,4 @@
-const CACHE_NAME = 'linux-bootcamp-v224';
+const CACHE_NAME = 'linux-bootcamp-v226';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -98,11 +98,15 @@ self.addEventListener('fetch', (event) => {
   if (reqUrl.pathname.includes('/img/brand/') || /\/(css|js)\/brand\.(css|js)$/.test(reqUrl.pathname)) {
     event.respondWith(
       fetch(event.request).then((response) => {
-        if (response.ok) {
+        // An expired login makes the proxy redirect assets to the sign-in page too. That
+        // answer (opaque, redirected or an error) is no stylesheet; serving it left a white
+        // page without corporate design. Use the cached copy instead and cache only direct hits.
+        if (response.ok && !response.redirected) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          return response;
         }
-        return response;
+        return caches.match(event.request).then((cached) => cached || response);
       }).catch(() => caches.match(event.request))
     );
     return;
