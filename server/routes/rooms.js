@@ -1,11 +1,17 @@
 // Geführte Räume: Schritte streng der Reihe nach, Prüfung und XP nur auf dem Server.
 // Gesuchte Kommandos, richtige Auswahl und Stichwörter verlassen den Server nie.
 // Stufen: leicht = Befunde per Auswahl, mittel = Befunde eintippen, schwer = eintippen ohne Tipps.
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
 const db = require('../db');
 const { authenticateToken } = require('../middleware/auth');
 
-const ROOMS = [require('../rooms/docker-audit'), require('../rooms/kubernetes-audit')];
+// Räume liegen als server/rooms/<id>.js und werden beim Start alphabetisch geladen
+const ROOM_DIR = path.join(__dirname, '..', 'rooms');
+const ROOMS = fs.existsSync(ROOM_DIR)
+    ? fs.readdirSync(ROOM_DIR).filter(f => f.endsWith('.js')).sort().map(f => require(path.join(ROOM_DIR, f)))
+    : [];
 const byId = new Map(ROOMS.map(r => [r.id, r]));
 const LEVELS = ['leicht', 'mittel', 'schwer'];
 
