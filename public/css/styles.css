@@ -2093,18 +2093,19 @@ body.is-admin .admin-only { display: block !important; }
 .train-group > summary { padding: 4px 6px 4px 20px; }
 .train-group > summary:hover, .train-group[open] > summary { color: var(--dis-matrix); }
 /* tree-Äste: senkrechter Strich je Eintrag, waagrechter Ast als Hintergrund */
-.train-list > .train-item, .train-list > .train-group, .train-group > .train-item {
+.train-list > .train-item, .train-list > .train-group, .train-group > .train-item, .train-group > .train-group {
     position: relative;
     background-image: linear-gradient(var(--dis-border), var(--dis-border));
     background-repeat: no-repeat;
     background-size: 14px 1px;
     background-position: 0 calc(4px + 0.65em);
 }
-.train-list > .train-item::before, .train-list > .train-group::before, .train-group > .train-item::before {
+.train-list > .train-item::before, .train-list > .train-group::before, .train-group > .train-item::before, .train-group > .train-group::before {
     content: ''; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid var(--dis-border);
 }
-.train-list > :last-child::before, .train-group > .train-item:last-child::before { bottom: auto; height: calc(4px + 0.65em); }
-.train-group > .train-item { margin-left: 20px; width: calc(100% - 20px); }
+.train-list > :last-child::before, .train-group > :last-child::before { bottom: auto; height: calc(4px + 0.65em); }
+/* Teil eines Moduls (z. B. git()/grundlagen/) als dritte Ebene */
+.train-group > .train-item, .train-group > .train-group { margin-left: 20px; width: calc(100% - 20px); }
 .train-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; text-align: left; background-color: transparent; border: 1px solid transparent; border-radius: var(--radius-md); color: var(--dis-text-2); font: inherit; padding: 4px 6px 4px 20px; cursor: pointer; }
 .train-item:hover { color: var(--dis-text); background-color: var(--dis-surface-hover); }
 .train-item.active { color: var(--dis-matrix); border-color: var(--dis-matrix-dim); background-color: color-mix(in srgb, var(--dis-matrix) 10%, transparent); }

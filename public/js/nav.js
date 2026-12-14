@@ -17,7 +17,12 @@
 
     function chapterName(cat) {
         if (/^\d/.test(cat)) return cat;
-        return cat.includes('::') ? cat.split('::').slice(1).join('::').trim() : 'Allgemeines Kapitel';
+        return cat.includes('::') ? cat.split('::').pop().trim() : 'Allgemeines Kapitel';
+    }
+    // Teil eines Moduls ("Git::Grundlagen::1. …" -> "Git::Grundlagen"), sonst null
+    function partOf(cat) {
+        const parts = cat.split('::');
+        return parts.length > 2 ? parts.slice(0, -1).join('::') : null;
     }
 
     // Lektionsbaum aus den geladenen Fragen: Modul -> Kapitel
@@ -33,7 +38,8 @@
 
     function categoriesOf(lesson) {
         if (lesson.startsWith('g:')) return [...new Set(QUESTIONS.map(q => q.category))].filter(c => groupNameOf(c) === lesson.slice(2));
-        if (lesson.startsWith('c:')) return [lesson.slice(2)];
+        if (lesson.startsWith('p:')) return [...new Set(QUESTIONS.map(q => q.category))].filter(c => partOf(c) === lesson.slice(2));
+        if (lesson.startsWith('c:')) return QUESTIONS.some(q => q.category === lesson.slice(2)) ? [lesson.slice(2)] : [];
         return [];
     }
     function validLesson(lesson) { return typeof lesson === 'string' && (lesson === 'all' || categoriesOf(lesson).length > 0) ? lesson : 'all'; }
@@ -65,7 +71,24 @@
             gs.textContent = group;
             g.appendChild(gs);
             g.appendChild(item('* ganzes Modul', { mode: def.mode, lesson: 'g:' + group }, 'train-sub'));
-            cats.forEach(c => g.appendChild(item(chapterName(c), { mode: def.mode, lesson: 'c:' + c }, 'train-sub')));
+            // Kapitel direkt im Modul, Teile (Modul::Teil::Kapitel) als eigene Unterordner
+            const parts = new Map();
+            cats.forEach(c => {
+                const p = partOf(c);
+                if (!p) { g.appendChild(item(chapterName(c), { mode: def.mode, lesson: 'c:' + c }, 'train-sub')); return; }
+                if (!parts.has(p)) parts.set(p, []);
+                parts.get(p).push(c);
+            });
+            parts.forEach((pcats, p) => {
+                const pg = document.createElement('details');
+                pg.className = 'train-group train-part';
+                const ps = document.createElement('summary');
+                ps.textContent = p.split('::').pop().trim().toLowerCase();
+                pg.appendChild(ps);
+                pg.appendChild(item('* ganzer Teil', { mode: def.mode, lesson: 'p:' + p }, 'train-sub'));
+                pcats.forEach(c => pg.appendChild(item(chapterName(c), { mode: def.mode, lesson: 'c:' + c }, 'train-sub')));
+                g.appendChild(pg);
+            });
             list.appendChild(g);
         });
         d.appendChild(list);
@@ -168,8 +191,7 @@
         const b = nav.querySelector(sel);
         if (!b) return;
         b.classList.add('active');
-        const g = b.closest('.train-group');
-        if (g) g.open = true;
+        for (let g = b.closest('.train-group'); g; g = g.parentElement.closest('.train-group')) g.open = true;
     }
 
     function showQuizView() {

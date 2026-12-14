@@ -831,7 +831,7 @@ window.renderAdminContentTree = function() {
             let gName = parts[0].trim().toLowerCase().replace(/\s+/g, '.');
             if (!gName.endsWith('()')) gName += '()';
             groupName = gName;
-            displayName = parts.slice(1).join('::');
+            displayName = parts.slice(1).join(' / ');
         } else {
             let gName = cat.trim().toLowerCase().replace(/\s+/g, '.');
             if (!gName.endsWith('()')) gName += '()';

@@ -937,7 +937,7 @@ let QUESTIONS = [
     },
     {
         "id": 132,
-        "category": "Git::1. Klon und Spiegel",
+        "category": "Git::Spiegeln::1. Klon und Spiegel",
         "question": "Ihr wollt die Repos eures Teams auf einen anderen Server umziehen. Ein Kollege fragt, ob dafür ein normales 'git clone' reicht oder ob es 'git clone --mirror' sein muss. Erkläre den Unterschied und was du für den Umzug nimmst.",
         "answer": "**`git clone`** ist zum **Arbeiten** gedacht. Es legt ein Arbeitsverzeichnis mit ausgecheckten Dateien an. Lokal gibt es nur **einen Branch**, meist `main`. Alle anderen Branches kennt der Klon nur als Verweise auf den Server (`origin/dev`, `origin/test` …), nicht als eigene Branches.\n\n**`git clone --mirror`** ist eine **vollständige Kopie**. Es legt ein Repository ohne Arbeitsverzeichnis an (*bare*, Ordner `app.git`) und übernimmt **alle Referenzen** unverändert: alle Branches, alle Tags und weitere Refs des Servers.\n\nFür einen Umzug oder eine Sicherung nimmst du den **Spiegel**. Nur so kommt alles mit, was auf dem Server liegt. Mit einem normalen Klon fehlen am Ziel später Branches, ohne dass eine Fehlermeldung erscheint.",
         "keywords": ["arbeitsverzeichnis|arbeiten|ausgecheckt", "ein branch|einen branch|nur main|lokaler branch", "mirror|spiegel", "alle branches|alle refs|alle referenzen|vollständig|komplett", "tags", "bare|ohne arbeitsverzeichnis"],
@@ -948,7 +948,7 @@ let QUESTIONS = [
     },
     {
         "id": 32,
-        "category": "Git::1. Klon und Spiegel",
+        "category": "Git::Spiegeln::1. Klon und Spiegel",
         "question": "Ein Repo hat 23 Branches. Du klonst es ganz normal, kopierst den Ordner auf einen anderen Rechner und schiebst von dort mit 'git push --all' in ein neues, leeres Repo. Wie viele Branches kommen dort an, und warum?",
         "answer": "Es kommt **nur ein Branch** an, meist `main`.\n\nDer Grund: `git push --all` schiebt nur **lokale Branches** (`refs/heads/*`). Nach einem normalen Klon gibt es davon nur einen. Die anderen 22 Branches liegen im Klon nur als **Remote-Tracking-Branches** (`origin/dev`, `origin/test` …), also als Notiz, wo die Branches auf dem Server stehen. Die schiebt `--all` nicht mit.\n\nDas Tückische: Keine Meldung warnt davor. Am Ziel sieht alles normal aus, es fehlen nur 22 Branches.\n\nRichtig wäre:\n- gleich einen **Spiegel** nehmen (`git clone --mirror`), oder\n- die Remote-Tracking-Branches ausdrücklich als Branches schieben: `git push neu 'refs/remotes/origin/*:refs/heads/*'` und danach `git push neu --tags`.",
         "keywords": ["ein branch|einer|nur main|1 branch", "lokal|refs/heads", "remote-tracking|origin/|remote tracking", "push --all|--all", "mirror|spiegel|refs/remotes"],
@@ -959,7 +959,7 @@ let QUESTIONS = [
     },
     {
         "id": 232,
-        "category": "Git::1. Klon und Spiegel",
+        "category": "Git::Spiegeln::1. Klon und Spiegel",
         "question": "Ein Kollege schlägt vor, ein Repo umzuziehen, indem er die Dateien über die Weboberfläche des neuen Servers hochlädt oder den Projektordner einfach auf einen USB-Stick kopiert. Was geht bei beiden Wegen verloren, und welchen Weg empfiehlst du stattdessen?",
         "answer": "**Dateien hochladen:** Am Ziel kommt nur der **aktuelle Stand** an. Es fehlen die gesamte **Historie** (Commits, Autoren, Zeitpunkte, Signaturen), alle anderen **Branches** und alle **Tags**. Für Git ist das ein neues Projekt, das bei null beginnt.\n\n**Ordner kopieren:** Die Historie wäre im versteckten Ordner `.git` zwar dabei, aber beim Kopieren gehen leicht Dinge verloren: versteckte Dateien, **Dateirechte** wie das Ausführbar-Bit oder Dateinamen mit Umlauten. Außerdem besteht ein Repo aus tausenden Einzeldateien. Ob alles vollständig angekommen ist, lässt sich kaum prüfen.\n\n**Besser:**\n- mit Netzverbindung: Spiegel (`git clone --mirror`) und `git push --all` plus `git push --tags` ins neue Repo,\n- ohne Netzverbindung: ein **Bundle**, also das ganze Repo in einer Datei, dazu eine **Prüfsumme**. Eine Datei lässt sich sicher transportieren und prüfen, und Git kontrolliert beim Einlesen jedes Objekt.",
         "keywords": ["historie|commits|verlauf", "branches", "tags", "rechte|versteckt|\\.git|umlaute|vollständig", "bundle|mirror|spiegel", "prüfsumme|prüfen|sha256"],
@@ -970,7 +970,7 @@ let QUESTIONS = [
     },
     {
         "id": 133,
-        "category": "Git::2. Remotes und Zugang",
+        "category": "Git::Spiegeln::2. Remotes und Zugang",
         "question": "Euer Repo ist umgezogen. In deinem lokalen Klon zeigt das Remote 'origin' noch auf die alte Adresse. Stelle es auf die neue Adresse 'https://git.example.org/team/app.git' um.",
         "answer": "`git remote set-url origin https://git.example.org/team/app.git`\n\nDer Befehl ändert nur, **wohin** `git fetch`, `git pull` und `git push` künftig gehen. Deine Commits, Branches und Dateien bleiben unverändert, du musst also nicht neu klonen.\n\nKontrolle mit `git remote -v`: Beide Zeilen (fetch und push) müssen die neue Adresse zeigen. Danach testet `git fetch`, ob die neue Adresse erreichbar ist und die Anmeldung funktioniert.",
         "validationType": "command",
@@ -981,7 +981,7 @@ let QUESTIONS = [
     },
     {
         "id": 33,
-        "category": "Git::2. Remotes und Zugang",
+        "category": "Git::Spiegeln::2. Remotes und Zugang",
         "question": "Du willst ein privates Repo über 'git@github.com:org/app.git' klonen und erhältst 'Permission denied (publickey)'. 'gh auth status' zeigt aber, dass du bei GitHub angemeldet bist. Woran liegt das, und wie löst du es?",
         "answer": "Git kennt zwei Wege zum Server, jeder mit **eigener Anmeldung**:\n- **HTTPS** (`https://github.com/org/app.git`): Anmeldung mit einem **Token**.\n- **SSH** (`git@github.com:org/app.git`): Anmeldung mit einem **SSH-Schlüssel**.\n\n`gh auth login` hat dich über **HTTPS** angemeldet und sich als Credential-Helper eingetragen. Das gilt aber nur für HTTPS-Adressen. Deine Adresse `git@github.com:…` nutzt **SSH**, und dafür ist bei deinem Konto kein Schlüssel hinterlegt. Daher „publickey“.\n\nLösung, eine von beiden:\n- die **HTTPS-Adresse** verwenden: `git clone https://github.com/org/app.git`, oder\n- einen **SSH-Schlüssel** erzeugen (`ssh-keygen -t ed25519`) und beim Konto hinterlegen; testen mit `ssh -T git@github.com`.",
         "keywords": ["ssh", "https", "token|gh|angemeldet", "schlüssel|key|publickey", "zwei wege|getrennt|unterschiedlich|anderer weg|eigene anmeldung"],
@@ -992,7 +992,7 @@ let QUESTIONS = [
     },
     {
         "id": 233,
-        "category": "Git::2. Remotes und Zugang",
+        "category": "Git::Spiegeln::2. Remotes und Zugang",
         "question": "Ein Server soll jede Nacht automatisch den neuesten Stand eines privaten Repos holen und daraus die Anwendung bauen. Welche Art von Zugang richtest du dafür ein, und warum nimmst du nicht einfach dein persönliches Token?",
         "answer": "Einen **Deploy-Key**: einen SSH-Schlüssel, der nur für **dieses eine Repo** gilt, nur **Lesezugriff** hat und eigens für **diesen Server** erzeugt wird. Weil der Abruf ohne Menschen läuft, hat der Schlüssel keine Passphrase. Umso wichtiger ist, dass er wenig darf.\n\n**Warum kein persönliches Token oder persönlicher Schlüssel?** Die gelten für **alle Repos**, auf die du Zugriff hast, und meist auch zum **Schreiben**. Wird der Server kompromittiert, hätte ein Angreifer damit Zugriff auf alles, was du darfst. Mit dem Deploy-Key kann er nur dieses eine Repo lesen. Außerdem hängt der Zugang dann nicht an deiner Person: Verlässt du das Team, läuft der Abruf weiter.\n\nZusätzlich holt der Server nur mit `git pull --ff-only`. So erzeugt er nie eigene Commits und bricht ab, falls die Historie auf dem Server unerwartet umgeschrieben wurde.",
         "keywords": ["deploy-key|deploy key|deploykey", "lese|read|nur lesen|read-only", "ein repo|einzelnes repo|dieses repo|nur dieses", "persönlich|alle repos|schreib", "kompromittiert|angreifer|risiko|minimal|wenig rechte"],
@@ -1003,7 +1003,7 @@ let QUESTIONS = [
     },
     {
         "id": 134,
-        "category": "Git::3. Alle Repos spiegeln",
+        "category": "Git::Spiegeln::3. Alle Repos spiegeln",
         "question": "Du sollst alle Repos einer GitHub-Organisation spiegeln und versuchst 'git clone --mirror https://github.com/org/*.git'. Warum funktioniert das nicht, und wie gehst du stattdessen vor?",
         "answer": "Git kennt **keine Platzhalter** für entfernte Repos. Ein Klon braucht genau **eine Adresse**. Das `*` wird weder von Git noch vom Server aufgelöst, sondern als Teil der Adresse gesendet, und ein Repo mit diesem Namen gibt es nicht.\n\nStattdessen in zwei Schritten:\n1. **Liste der Repos holen**, über die API des Anbieters, z. B. mit dem GitHub-Werkzeug `gh`:\n```bash\ngh repo list org --limit 500 --json name -q '.[].name' > repos.txt\n```\n2. **In einer Schleife** jedes Repo einzeln spiegeln:\n```bash\nwhile read -r r; do\n  git clone --mirror \"https://github.com/org/$r.git\"\ndone < repos.txt\n```\nDie Liste `repos.txt` dient später auch als Checkliste für die Gegenprobe.",
         "keywords": ["platzhalter|wildcard|stern|\\*", "eine adresse|einzeln|jedes repo", "liste|api|gh repo list", "schleife|loop|while|for"],
@@ -1014,7 +1014,7 @@ let QUESTIONS = [
     },
     {
         "id": 34,
-        "category": "Git::3. Alle Repos spiegeln",
+        "category": "Git::Spiegeln::3. Alle Repos spiegeln",
         "question": "Du stehst im Spiegel 'app.git' und hast das neue Ziel als Remote 'neu' eingetragen. Schiebe alle Branches dorthin. Die Tags folgen in einem zweiten Schritt.",
         "answer": "`git push --all neu`\n\n`--all` schiebt **alle Branches** (`refs/heads/*`) zum Remote `neu`. Weil du in einem Spiegel stehst, sind das wirklich alle Branches des alten Servers, nicht nur einer wie nach einem normalen Klon.\n\nTags gehören nicht dazu. Die schiebst du danach mit `git push --tags neu`. Zusammen ergibt das den vollständigen Code-Stand, ohne fremde Refs wie GitHubs `refs/pull/*`.",
         "validationType": "command",
@@ -1025,7 +1025,7 @@ let QUESTIONS = [
     },
     {
         "id": 234,
-        "category": "Git::3. Alle Repos spiegeln",
+        "category": "Git::Spiegeln::3. Alle Repos spiegeln",
         "question": "Für den Umzug von GitHub auf einen eigenen Server wird 'git push --all' plus 'git push --tags' empfohlen und nicht 'git push --mirror'. Erkläre, welche zwei Probleme '--mirror' dabei verursachen kann.",
         "answer": "**1. Fremde Refs:** `--mirror` schiebt **alle** Refs des Spiegels. Bei GitHub gehören dazu auch die internen `refs/pull/*`, die Stände aller Pull Requests, oft tausende. Viele Server lehnen solche Refs ab, der Push scheitert ganz oder teilweise. Und selbst wenn er klappt, liegt am Ziel Ballast, mit dem dort niemand etwas anfangen kann.\n\n**2. Löschen am Ziel:** `--mirror` macht das Ziel zu einer exakten Kopie und **löscht** dort alle Refs, die es im Spiegel nicht gibt. Ist das Ziel nicht leer, etwa weil dort schon jemand einen Branch angelegt hat, ist dieser danach weg.\n\n`--all` und `--tags` schieben dagegen nur **Branches und Tags** und **löschen nichts**. Das ist genau der Code-Stand, den man umziehen will.",
         "keywords": ["refs/pull|pull request|fremde refs|interne refs|alle refs", "abgelehnt|lehnt|scheitert|fehler", "lösch", "nur branches|branches und tags", "ziel"],
@@ -1036,7 +1036,7 @@ let QUESTIONS = [
     },
     {
         "id": 135,
-        "category": "Git::4. Bundles",
+        "category": "Git::Spiegeln::4. Bundles",
         "question": "Der Zielserver steht in einem abgeschotteten Netz ohne Verbindung zur Quelle. Was ist ein Git-Bundle, und warum eignet es sich für diesen Fall besser als ein kopierter Projektordner?",
         "answer": "Ein **Bundle** ist ein ganzes Git-Repository in **einer einzigen Datei**: alle Commits sowie die Branches und Tags, die man beim Erstellen auswählt. Git kann die Datei wie einen Server benutzen, also daraus **klonen** oder **fetchen**.\n\nSo läuft der Transport:\n```bash\n# Quelle\ngit -C app.git bundle create /pfad/app.bundle --branches --tags\n# Ziel, nach dem Transport per USB\ngit clone --mirror app.bundle app.git\n```\n\nVorteile gegenüber einem kopierten Ordner:\n- **eine Datei** statt tausender: einfach zu transportieren,\n- **eine Prüfsumme** genügt, um die Unversehrtheit zu belegen,\n- Git **prüft beim Einlesen** jedes Objekt und meldet Beschädigungen.",
         "keywords": ["eine datei|einzelne datei|einer datei", "ohne netz|offline|usb|datenträger|schleuse", "klonen|clone|fetch", "commits|branches|tags|historie", "prüfsumme|prüft|vollständig"],
@@ -1047,7 +1047,7 @@ let QUESTIONS = [
     },
     {
         "id": 35,
-        "category": "Git::4. Bundles",
+        "category": "Git::Spiegeln::4. Bundles",
         "question": "Erstelle aus dem Repo im aktuellen Verzeichnis ein Bundle 'app.bundle', das alle Branches und alle Tags enthält.",
         "answer": "`git bundle create app.bundle --branches --tags`\n\n`git bundle create` erwartet zuerst den Dateinamen, danach die Refs, die hinein sollen. `--branches` nimmt alle Branches, `--tags` alle Tags.\n\n`--all` würde zusätzlich alle weiteren Refs mitnehmen, bei GitHub-Spiegeln z. B. die vielen `refs/pull/*`, die man am Ziel nicht braucht. Danach prüfst du das Bundle mit `git bundle verify app.bundle`, und zwar innerhalb eines Repos.",
         "validationType": "command",
@@ -1058,7 +1058,7 @@ let QUESTIONS = [
     },
     {
         "id": 235,
-        "category": "Git::4. Bundles",
+        "category": "Git::Spiegeln::4. Bundles",
         "question": "Du stehst im Ordner 'mirror/' und rufst 'git -C app.git bundle create ../usb/app.bundle --all' auf. Git meldet, dass es '…/app.git/../usb/app.bundle.lock' nicht erstellen kann, obwohl der Ordner 'usb/' direkt neben 'mirror/' liegt. Später meldet 'git bundle verify app.bundle' außerhalb eines Repos ebenfalls einen Fehler. Erkläre beide Fehler.",
         "answer": "**1. Der Pfad:** `git -C app.git` wechselt **vor** der Ausführung in den Ordner `app.git`. Alle relativen Pfade gelten dann **ab dort**:\n- `../usb` von `mirror/app.git` aus ergibt `mirror/usb`, und den gibt es nicht.\n- Gemeint war `usb/` neben `mirror/`, von `app.git` aus also `../../usb`.\n\nLösung: bei `-C` immer **absolute Pfade** verwenden, z. B. `~/umzug/usb/app.bundle`.\n\n**2. Die Prüfung:** `git bundle verify` braucht ein **Repository**. Es prüft nämlich, ob die Voraussetzungen des Bundles (Commits, auf denen es aufbaut) in der Objektdatenbank vorhanden sind. Außerhalb eines Repos gibt es keine Objektdatenbank, also schlägt der Aufruf fehl, obwohl das Bundle in Ordnung ist.\n\nLösung: `verify` im Spiegel selbst aufrufen (`git -C app.git bundle verify …`) oder das Bundle testweise klonen und Branches und Tags zählen.",
         "keywords": ["-c|wechselt|verzeichnis|ordner", "relativ", "absolut", "repository|repo|objektdatenbank", "verify|voraussetzung|prerequisite", "klonen|clone|testklon"],
@@ -1069,7 +1069,7 @@ let QUESTIONS = [
     },
     {
         "id": 136,
-        "category": "Git::5. Transport über eine Datenschleuse",
+        "category": "Git::Spiegeln::5. Transport über eine Datenschleuse",
         "question": "Bevor die Bundles per USB-Stick transportiert werden, sollen sie überprüfbar sein. Erzeuge im aktuellen Ordner für alle '.bundle'-Dateien eine Prüfsummendatei 'SHA256SUMS'.",
         "answer": "`sha256sum *.bundle > SHA256SUMS`\n\nFür jede Datei berechnet `sha256sum` einen Fingerabdruck und schreibt ihn mit dem Dateinamen in `SHA256SUMS`. Ändert sich unterwegs auch nur ein Bit, ergibt sich ein völlig anderer Wert.\n\nAm Ziel prüfst du mit `sha256sum -c SHA256SUMS`. Jede Zeile muss `OK` melden. Ein `FAILED` heißt: Diese Datei ist beschädigt oder verändert und darf nicht verwendet werden.",
         "validationType": "command",
@@ -1080,7 +1080,7 @@ let QUESTIONS = [
     },
     {
         "id": 36,
-        "category": "Git::5. Transport über eine Datenschleuse",
+        "category": "Git::Spiegeln::5. Transport über eine Datenschleuse",
         "question": "Die Datei 'SHA256SUMS' liegt zusammen mit den Bundles auf dem USB-Stick. Trotzdem soll ihre eigene Prüfsumme zusätzlich auf einem zweiten Weg zum Ziel, z. B. als Foto oder per Telefon. Warum reicht der Stick allein nicht?",
         "answer": "Eine Prüfsumme auf dem Stick schützt nur vor **zufälligen Fehlern**, also vor defekten Sticks oder abgebrochenen Kopien.\n\nGegen **absichtliche Manipulation** hilft sie nicht: Wer unterwegs eine Datei auf dem Stick verändern kann, kann auch `SHA256SUMS` passend neu berechnen. Dann meldet `sha256sum -c` am Ziel trotzdem überall `OK`.\n\nDas deckt nur ein Vergleichswert auf, der **über einen anderen Kanal** kommt. Der Angreifer müsste dann beide Wege gleichzeitig fälschen. Deshalb:\n- auf der Quellseite `sha256sum SHA256SUMS` notieren und getrennt übermitteln (Foto, Telefon, Zettel),\n- am Ziel denselben Wert berechnen und vergleichen.\n\nNoch besser ist eine **Signatur** (`gpg --detach-sign SHA256SUMS`). Dann braucht es keinen zweiten Kanal mehr, sobald der öffentliche Schlüssel einmal sicher übergeben wurde.",
         "keywords": ["manipul|verändert|fälsch|angreifer", "neu berechnen|anpassen|mitändern|ebenfalls ändern", "zweiter kanal|anderer kanal|getrennt|unabhängig|zweiten weg", "übertragungsfehler|defekt|zufällig|beschädigt", "signatur|gpg|signieren"],
@@ -1091,7 +1091,7 @@ let QUESTIONS = [
     },
     {
         "id": 236,
-        "category": "Git::5. Transport über eine Datenschleuse",
+        "category": "Git::Spiegeln::5. Transport über eine Datenschleuse",
         "question": "Die Bundles müssen per USB-Stick über einen Windows-11-Schleusenrechner, auf dem du keine Admin-Rechte hast, auf ein Linux-System im internen Netz. Wie verschlüsselst du den Transport, und welche Verfahren scheiden aus?",
         "answer": "**Grundidee:** Der Windows-Rechner ist nur eine **Durchreiche**. Er muss die Datei weder öffnen noch entschlüsseln. Verschlüsselt wird auf der **Quellseite**, entschlüsselt erst auf dem **Linux-Ziel**, also dort, wo die Werkzeuge vorhanden sind.\n\nGeeignet:\n- `gpg --symmetric --cipher-algo AES256`: ein Passwort, AES-256, auf Linux überall vorhanden.\n- ein **7z-Archiv** mit AES-256 und verschlüsselten Dateinamen: `7z a -p -mhe=on`.\n\nScheiden aus:\n- **VeraCrypt**: Zum Einbinden eines Containers braucht es einen Treiber und damit **Admin-Rechte**.\n- **ZIP-Verschlüsselung des Explorers**: Das alte ZipCrypto-Verfahren ist **zu schwach**.\n- **BitLocker To Go**: Entsperren geht ohne Admin, aber eingerichtet werden muss es auf einem Windows mit Pro- oder Enterprise-Lizenz, und auf Linux braucht man Zusatzwerkzeuge.\n\nVorher mit dem Betrieb der Schleuse klären: Viele Schleusen lassen **verschlüsselte Archive nicht durch**, weil der Virenscanner nicht hineinsehen kann.",
         "keywords": ["durchreiche|nur durch|weiterreichen|nicht entschlüssel", "quelle|vorher verschlüssel|linux", "gpg|7z|7-zip|aes", "veracrypt", "admin|treiber", "zip|zu schwach|schwach"],
@@ -1102,7 +1102,7 @@ let QUESTIONS = [
     },
     {
         "id": 137,
-        "category": "Git::6. Gegenprobe und Umstellung",
+        "category": "Git::Spiegeln::6. Gegenprobe und Umstellung",
         "question": "Ihr zieht eure Repos per Spiegel oder Bundle auf einen neuen Server um. Ein Kollege geht davon aus, dass damit alles umgezogen ist. Was kommt dabei nicht mit, und warum?",
         "answer": "Spiegel und Bundle transportieren nur, was **im Git-Repository selbst** steckt: Commits, Branches und Tags. Vieles andere gehört nicht zu Git, sondern zur **Plattform** (GitHub, GitLab …). Das kommt nicht mit:\n- **Issues** sowie **Pull bzw. Merge Requests** mit allen Kommentaren,\n- **Releases** mit ihren angehängten Dateien,\n- das **Wiki**: Es ist ein eigenes Repo (`<repo>.wiki.git`) und muss extra gespiegelt werden,\n- **Git-LFS-Dateien**: große Dateien liegen in einem eigenen Speicher; im Repo stehen nur Verweise,\n- **Deploy-Keys, Secrets, Webhooks**,\n- **Einstellungen** wie geschützte Branches und Berechtigungen.\n\nDeshalb vor dem Umzug eine Liste machen, was davon gebraucht wird, und es eigens übertragen oder am Ziel neu anlegen.",
         "keywords": ["issues|tickets", "pull request|merge request|kommentare", "wiki", "lfs", "secrets|deploy-key|webhook|einstellungen|berechtigungen", "plattform|nicht im repo|nicht in git"],
@@ -1113,7 +1113,7 @@ let QUESTIONS = [
     },
     {
         "id": 37,
-        "category": "Git::6. Gegenprobe und Umstellung",
+        "category": "Git::Spiegeln::6. Gegenprobe und Umstellung",
         "question": "Nach dem Umzug willst du prüfen, ob alle Branches am neuen Server angekommen sind. Liste die Branches des Repos 'https://git.example.org/team/app.git' auf, ohne es zu klonen.",
         "answer": "`git ls-remote --heads https://git.example.org/team/app.git`\n\n`git ls-remote` fragt beim Server nur die **Liste der Refs** ab, mit Commit-Hash und Namen. Es lädt keine Dateien und legt kein Repo an, deshalb geht es auch bei großen Repos schnell. `--heads` beschränkt die Liste auf Branches.\n\nFür die Gegenprobe zählst du mit `| wc -l` und vergleichst mit der Quelle. Stimmen Anzahl und Hashes überein, ist der Stand identisch. Tags listet `--tags` auf.",
         "validationType": "command",
@@ -1124,7 +1124,7 @@ let QUESTIONS = [
     },
     {
         "id": 237,
-        "category": "Git::6. Gegenprobe und Umstellung",
+        "category": "Git::Spiegeln::6. Gegenprobe und Umstellung",
         "question": "Alle Repos liegen jetzt im internen Git. Beschreibe die Schritte einer sauberen Umstellung, bevor die alten Repos gelöscht werden dürfen, und begründe, warum nicht sofort gelöscht wird.",
         "answer": "1. **Gegenprobe:** Für jedes Repo Branches und Tags an Quelle und Ziel zählen und vergleichen (`git ls-remote`), den Standard-Branch prüfen.\n2. **Klone umstellen:** auf allen Rechnern `git remote set-url origin <neue-adresse>`.\n3. **Automationen umstellen:** Sync-Skripte, CI und nächtliche Builds auf die neue Adresse, mit neuen Deploy-Keys (nur Lesen).\n4. **Plattform-Inhalte** übernehmen, soweit nötig: Issues, Wiki, Releases, Schutzregeln für Branches.\n5. **Alte Repos archivieren**, also schreibgeschützt stellen, statt sie zu löschen.\n6. **Aufräumen:** Stick, Kopien auf der Schleuse und entpackte Dateien löschen, alte Tokens und Deploy-Keys widerrufen.\n\n**Warum nicht sofort löschen?** Solange nicht nachgewiesen ist, dass am neuen Ort alles vollständig ist und alle Abläufe laufen, ist das alte Repo der **Rückweg**. Durch die Archivierung arbeitet niemand mehr versehentlich auf dem alten Stand, aber nichts ist verloren. Gelöscht wird erst nach einer vereinbarten Frist.",
         "keywords": ["gegenprobe|zählen|vergleich|prüfen", "set-url|umstellen|klone", "automation|ci|skript|build|deploy", "archiv|schreibgeschützt", "aufräumen|widerruf|tokens|löschen", "rückweg|zurück|sicherheit|nachweis"],
@@ -1135,7 +1135,7 @@ let QUESTIONS = [
     },
     {
         "id": 138,
-        "category": "Git::7. Aktualisieren",
+        "category": "Git::Spiegeln::7. Aktualisieren",
         "question": "Auf einem Server soll ein Repo aktualisiert werden. Hole den neuesten Stand vom Remote, aber nur, wenn dein Branch einfach vorgespult werden kann, ohne dass ein Merge-Commit entsteht.",
         "answer": "`git pull --ff-only`\n\n*ff* steht für **Fast-Forward**, also Vorspulen. Der Befehl übernimmt die neuen Commits nur, wenn dein lokaler Stand ein **direkter Vorgänger** des Remote-Stands ist. Dann rückt dein Branch einfach nach vorn.\n\nIst das nicht möglich, weil lokal eigene Commits liegen oder die Historie auf dem Remote umgeschrieben wurde, **bricht der Befehl ab**, statt einen Merge-Commit zu erzeugen. Auf einem Server ist das genau richtig: Dort sollte niemand entwickeln, ein Abbruch ist also ein Warnsignal, dem man erst nachgeht.",
         "validationType": "command",
@@ -1146,7 +1146,7 @@ let QUESTIONS = [
     },
     {
         "id": 38,
-        "category": "Git::7. Aktualisieren",
+        "category": "Git::Spiegeln::7. Aktualisieren",
         "question": "Bevor du eine Installation auf einem Server aktualisierst, willst du sehen, ob und was sich auf dem Remote geändert hat, ohne schon etwas zu übernehmen. Beschreibe dein Vorgehen mit den passenden Befehlen.",
         "answer": "1. **`git fetch`** holt die neuen Commits vom Remote, ändert aber **nichts** an deinen Dateien. Nur `origin/main` rückt nach.\n2. **`git status`** zeigt, ob dein Stand hinterherhängt („behind by 3 commits“) und ob es lokale Änderungen gibt, die bei einem Update stören würden.\n3. **Ansehen, was kommt:**\n```bash\ngit log --oneline HEAD..origin/main     # die neuen Commits\ngit diff --stat HEAD origin/main        # welche Dateien sich ändern\n```\n4. **Erst dann übernehmen:** `git pull --ff-only` und den Dienst neu bauen bzw. neu starten.\n\nSo weißt du **vorher**, was das Update mitbringt, etwa eine geänderte Konfiguration oder ein Datenbank-Update, und kannst dich darauf einstellen.",
         "keywords": ["fetch", "status", "log|diff", "nichts|ohne zu übernehmen|unverändert|keine änderung", "pull|übernehmen|danach"],
@@ -1157,7 +1157,7 @@ let QUESTIONS = [
     },
     {
         "id": 238,
-        "category": "Git::7. Aktualisieren",
+        "category": "Git::Spiegeln::7. Aktualisieren",
         "question": "Nach einem Update auf dem Server sehen manche Nutzer einer installierten Web-App (PWA) noch den alten Stand, z. B. ohne die neuen Fragen. Andere sehen schon den neuen. Woran liegt das, und was hilft dauerhaft?",
         "answer": "Eine PWA hat einen **Service Worker**. Er speichert die Dateien der App im **Cache** des Geräts, damit sie schnell und auch offline lädt. Bei jedem Aufruf liefert er die Dateien aus diesem Cache, nicht frisch vom Server.\n\nEin neuer Service Worker wird nur installiert, wenn sich die Datei `sw.js` selbst geändert hat. Bleiben ihr Inhalt und damit der **Cache-Name** gleich, liefert der alte Service Worker weiter die **alten Dateien**, auch wenn der Server längst neue hat. Wer die App frisch installiert hat oder deren Cache gelöscht wurde, sieht dagegen schon den neuen Stand.\n\n**Dauerhafte Abhilfe:** bei jedem Update die **Cache-Version** in `sw.js` erhöhen, z. B. von `app-v188` auf `app-v189`. Dann erkennt der Browser einen neuen Service Worker, installiert ihn, löscht den alten Cache und lädt die aktuellen Dateien.\n\nEinzelnen Nutzern hilft kurzfristig, die App einmal ganz zu schließen und neu zu öffnen.",
         "keywords": ["service worker|serviceworker|sw\\.js", "cache", "alte|alter stand|veraltet", "version|cache-name|cache name", "erhöhen|ändern|hochzählen|neue version"],
@@ -1168,7 +1168,7 @@ let QUESTIONS = [
     },
     {
         "id": 139,
-        "category": "Git Grundlagen::1. Was ist Git?",
+        "category": "Git::Grundlagen::1. Was ist Git?",
         "question": "Ein neuer Kollege fragt dich, wozu euer Team Git benutzt. Erkläre ihm, was Git ist und welche drei Aufgaben es in einem Projekt übernimmt.",
         "answer": "**Git ist ein Versionsverwaltungssystem.** Es merkt sich jeden Stand eines Projekts, den du bewusst festhältst. So ein festgehaltener Stand heißt **Commit**.\n\nDamit übernimmt Git drei Aufgaben:\n- **Nachvollziehen:** Zu jeder Änderung steht fest, wer sie wann und warum gemacht hat (`git log`).\n- **Zurückgehen:** Jeder frühere Stand lässt sich wiederherstellen, wenn etwas kaputtgeht.\n- **Zusammenarbeiten:** Mehrere Personen arbeiten gleichzeitig am selben Projekt, Git führt ihre Änderungen zusammen.\n\nGit ist nicht auf Programmcode beschränkt. Konfigurationsdateien, Skripte und Dokumentation lassen sich genauso versionieren.",
         "keywords": ["versionsverwaltung|versionskontrolle", "commit|stand|version|schnappschuss", "nachvollziehen|historie|verlauf|änderungen", "zurück|wiederherstellen|rückgängig", "zusammenarbeit|team|mehrere|gemeinsam|zusammenführen"],
@@ -1179,7 +1179,7 @@ let QUESTIONS = [
     },
     {
         "id": 39,
-        "category": "Git Grundlagen::1. Was ist Git?",
+        "category": "Git::Grundlagen::1. Was ist Git?",
         "question": "Mit Subversion, einer zentralen Versionsverwaltung, kannst du ohne Verbindung zum Server nicht committen, mit Git schon. Erkläre den Unterschied zwischen zentraler und verteilter Versionsverwaltung und warum Git deshalb auch offline funktioniert.",
         "answer": "**Zentral (z. B. Subversion):** Die Historie liegt nur auf einem Server. Auf deinem Rechner hast du nur den aktuellen Stand der Dateien. Für Commit, Log oder den Vergleich mit alten Ständen brauchst du eine Verbindung zum Server. Fällt er aus, kann niemand weiterarbeiten.\n\n**Verteilt (Git):** Jeder Klon enthält die **vollständige Historie** im Ordner `.git`. Commit, Log, Diff und Branches laufen **lokal**. Deshalb funktioniert Git offline und ist schnell. Mit anderen tauschst du Änderungen erst aus, wenn du willst: `git push` schickt deine Commits, `git pull` holt die der anderen.\n\nDer Server, z. B. bei GitHub oder GitLab, ist bei Git nur ein **gemeinsamer Treffpunkt**. Nebeneffekt: Jeder Klon ist zugleich eine komplette Sicherung.",
         "keywords": ["zentral", "verteilt|dezentral", "vollständig|komplett|ganze historie|gesamte historie", "lokal|offline", "server", "push|pull|austausch"],
@@ -1190,7 +1190,7 @@ let QUESTIONS = [
     },
     {
         "id": 239,
-        "category": "Git Grundlagen::1. Was ist Git?",
+        "category": "Git::Grundlagen::1. Was ist Git?",
         "question": "Ein bereits gepushter Commit wird nachträglich verändert und erneut gepusht. Erkläre, was ein Commit technisch ist und warum alle, die den alten Stand haben, diese Änderung bemerken.",
         "answer": "Ein Commit ist ein gespeichertes Objekt mit:\n- einem **Schnappschuss** aller Dateien (Verweis auf einen *Tree*),\n- Autor, Zeitpunkt und Commit-Nachricht,\n- dem Verweis auf seinen **Vorgänger** (Parent).\n\nSeine ID ist eine **Prüfsumme (Hash)**, die Git aus genau diesen Inhalten berechnet, z. B. `9a8b7c…`. Ändert man auch nur ein Zeichen, ergibt sich ein anderer Hash, also ein **neuer Commit**. Weil jeder Nachfolger den Hash seines Vorgängers enthält, bekommen auch **alle späteren Commits neue IDs**.\n\nWer den alten Stand hat, sieht deshalb sofort, dass die Historie nicht mehr zusammenpasst: `git pull` meldet auseinanderlaufende Branches, und `git push` wird ohne `--force` abgelehnt. Nachträglich ändern geht also nur sichtbar, nie heimlich.",
         "keywords": ["hash|prüfsumme|sha|checksumme", "vorgänger|parent|eltern", "schnappschuss|snapshot|tree|inhalt", "neuer commit|neue id|anderer hash|andere id", "nachfolger|kette|alle späteren|folgende"],
@@ -1201,7 +1201,7 @@ let QUESTIONS = [
     },
     {
         "id": 140,
-        "category": "Git Grundlagen::2. Erste Schritte",
+        "category": "Git::Grundlagen::2. Erste Schritte",
         "question": "Du stehst im Terminal im Ordner 'projekt', der ein paar Skripte enthält. Mit welchem Befehl machst du daraus ein Git-Repository?",
         "answer": "`git init`\n\nDer Befehl legt im aktuellen Ordner den versteckten Unterordner `.git` an. Darin speichert Git alles: Commits, Branches und Einstellungen. Deine vorhandenen Dateien bleiben unverändert und sind zunächst **untracked**, also noch nicht versioniert. Erst mit `git add` und `git commit` kommt der erste Stand in die Historie.\n\nEin bestehendes Repository von einem Server holst du dagegen mit `git clone <adresse>`. Dafür brauchst du kein `git init`.",
         "validationType": "command",
@@ -1212,7 +1212,7 @@ let QUESTIONS = [
     },
     {
         "id": 40,
-        "category": "Git Grundlagen::2. Erste Schritte",
+        "category": "Git::Grundlagen::2. Erste Schritte",
         "question": "Bevor du deinen ersten Commit machst, muss Git wissen, wer du bist. Trage den Namen 'Max Muster' so ein, dass er für alle Repositories deines Benutzerkontos gilt.",
         "answer": "```bash\ngit config --global user.name \"Max Muster\"\ngit config --global user.email \"max@example.com\"\n```\nGit schreibt Name und E-Mail in **jeden Commit** als Autor. Fehlen sie, bricht `git commit` mit einer Aufforderung ab. Die E-Mail-Adresse trägst du auf dieselbe Weise ein.\n\n`--global` speichert die Werte in `~/.gitconfig`, sie gelten damit für alle Repositories deines Benutzers. Ohne `--global` gilt die Einstellung nur im aktuellen Repository (`.git/config`), z. B. für eine dienstliche Adresse in einem einzelnen Projekt. Was gerade gilt, zeigt `git config --list --show-origin`.",
         "validationType": "command",
@@ -1223,7 +1223,7 @@ let QUESTIONS = [
     },
     {
         "id": 240,
-        "category": "Git Grundlagen::2. Erste Schritte",
+        "category": "Git::Grundlagen::2. Erste Schritte",
         "question": "'git status' zeigt eine neue Datei unter 'Untracked files'. Erkläre, was das bedeutet, und beschreibe die vier Zustände, die eine Datei in Git haben kann, jeweils mit dem Befehl, der sie in den nächsten Zustand bringt.",
         "answer": "**Untracked** heißt: Git kennt die Datei noch nicht. Sie steht in keinem Commit, und Git verfolgt ihre Änderungen nicht.\n\nDie vier Zustände:\n1. **untracked**: neu, noch nicht versioniert. `git add` merkt sie vor.\n2. **staged**: für den nächsten Commit vorgemerkt. `git commit` hält sie fest.\n3. **unmodified**: genau wie im letzten Commit, es gibt nichts zu tun.\n4. **modified**: seit dem letzten Commit geändert, aber noch nicht vorgemerkt. `git add` macht sie wieder zu staged.\n\nDer Kreislauf lautet also: ändern, `git add`, `git commit`. Wichtig: `git add` merkt den Stand **zum Zeitpunkt des Befehls** vor. Änderst du die Datei danach noch einmal, ist sie gleichzeitig staged (alte Änderung) und modified (neue Änderung).",
         "keywords": ["untracked|unbekannt|nicht versioniert", "staged|vorgemerkt|staging|index", "unmodified|unverändert", "modified|geändert", "git add", "git commit"],
@@ -1234,7 +1234,7 @@ let QUESTIONS = [
     },
     {
         "id": 141,
-        "category": "Git Grundlagen::3. Änderungen festhalten",
+        "category": "Git::Grundlagen::3. Änderungen festhalten",
         "question": "Du hast die Datei 'readme.md' geändert und willst die Änderung im nächsten Commit haben. Mit welchem Befehl merkst du sie dafür vor?",
         "answer": "`git add readme.md`\n\nGit übernimmt Änderungen nicht automatisch in einen Commit. Mit `git add` legst du die Datei in den **Staging-Bereich**, also auf die Liste für den nächsten Commit. Erst `git commit -m \"Readme ergänzt\"` hält sie dann in der Historie fest.\n\n`git status` zeigt die Datei danach unter „Changes to be committed“. `git add .` merkt alle geänderten Dateien auf einmal vor; meist ist es aber besser, gezielt auszuwählen.",
         "validationType": "command",
@@ -1245,7 +1245,7 @@ let QUESTIONS = [
     },
     {
         "id": 41,
-        "category": "Git Grundlagen::3. Änderungen festhalten",
+        "category": "Git::Grundlagen::3. Änderungen festhalten",
         "question": "Du hast in 'login.js' einen Fehler behoben und nebenbei an der Dokumentation im Ordner 'docs/' gearbeitet. Wie hilft dir der Staging-Bereich, daraus saubere Commits zu machen, und wie gehst du vor?",
         "answer": "Der Staging-Bereich (auch **Index**) liegt zwischen deinen Dateien und der Historie. In ihm legst du fest, **was genau in den nächsten Commit kommt**. So teilst du zwei unabhängige Änderungen in **zwei getrennte Commits** auf:\n\n```bash\ngit add login.js\ngit commit -m \"Login: Fehler bei leerem Passwort behoben\"\ngit add docs/\ngit commit -m \"Doku: Anmeldung beschrieben\"\n```\n\nVorteil: Jeder Commit hat genau ein Thema. Die Historie bleibt lesbar, und muss der Fix später zurückgenommen werden (`git revert`), bleibt die Dokumentation unberührt. Mit `git add -p` kannst du sogar einzelne Abschnitte einer Datei vormerken.",
         "keywords": ["staging|index|vormerken", "auswählen|auswahl|gezielt|festlegen|bestimmen", "getrennt|zwei commits|aufteilen|einzeln", "thema|sauber|übersicht|nachvollziehbar|lesbar", "git add"],
@@ -1256,7 +1256,7 @@ let QUESTIONS = [
     },
     {
         "id": 241,
-        "category": "Git Grundlagen::3. Änderungen festhalten",
+        "category": "Git::Grundlagen::3. Änderungen festhalten",
         "question": "Du sollst dir einen Überblick über ein Repository mit mehreren Branches verschaffen und nutzt 'git log --oneline --graph --all'. Was zeigt dir der Befehl, und was bedeutet die Markierung HEAD in der Ausgabe?",
         "answer": "Der Befehl zeigt die Historie als kompakten Baum:\n- `--oneline`: eine Zeile pro Commit, mit kurzem Hash und Nachricht,\n- `--graph`: Verzweigungen und Zusammenführungen als Linien,\n- `--all`: **alle Branches** und Tags, nicht nur den aktuellen.\n\n**HEAD** zeigt, **wo du gerade stehst**. Normalerweise zeigt HEAD auf einen Branch, z. B. `HEAD -> main`, und dieser Branch zeigt auf seinen neuesten Commit. Ein neuer Commit landet dort, wo HEAD steht, und der Branch rückt mit.\n\nZeigt HEAD direkt auf einen Commit statt auf einen Branch (*detached HEAD*, z. B. nach `git checkout a1b2c3`), gehören neue Commits zu keinem Branch und gehen beim Wechseln leicht verloren.",
         "keywords": ["alle branches|--all|sämtliche", "graph|baum|verzweigung|grafik|linien", "eine zeile|oneline|kompakt", "head", "aktuell|gerade|wo du stehst|position|zeiger"],
@@ -1267,7 +1267,7 @@ let QUESTIONS = [
     },
     {
         "id": 142,
-        "category": "Git Grundlagen::4. Branches",
+        "category": "Git::Grundlagen::4. Branches",
         "question": "Du willst eine neue Funktion entwickeln, ohne 'main' zu verändern. Lege einen Branch 'feature' an und wechsle mit einem einzigen Befehl direkt dorthin.",
         "answer": "`git switch -c feature`\n\n`-c` steht für *create*: Git legt den Branch an, und du stehst sofort darauf. Er beginnt bei dem Commit, auf dem du gerade warst. Neue Commits landen ab jetzt auf `feature`, `main` bleibt unverändert.\n\nÄltere Schreibweise mit gleicher Wirkung: `git checkout -b feature`. Zurück geht es mit `git switch main`.",
         "validationType": "command",
@@ -1278,7 +1278,7 @@ let QUESTIONS = [
     },
     {
         "id": 42,
-        "category": "Git Grundlagen::4. Branches",
+        "category": "Git::Grundlagen::4. Branches",
         "question": "Du stehst auf 'main' und führst 'git merge feature' aus. Manchmal entsteht dabei ein zusätzlicher Merge-Commit, manchmal nicht. Erkläre, wann es einen Fast-Forward gibt und wann einen Merge-Commit.",
         "answer": "Das hängt davon ab, ob sich `main` seit dem Abzweigen von `feature` verändert hat.\n\n**Fast-Forward:** `main` hat **keine eigenen neuen Commits**. Dann liegt `feature` einfach „vor“ `main`, und Git schiebt den Zeiger `main` nur nach vorn auf den letzten Commit von `feature`. Es entsteht kein neuer Commit, die Historie bleibt eine gerade Linie.\n\n**Merge-Commit:** **Beide** Branches haben neue Commits, die Historie hat sich also verzweigt. Git führt beide Stände zusammen und legt dafür einen neuen Commit mit **zwei Vorgängern** an.\n\nWer immer einen Merge-Commit möchte, damit später sichtbar bleibt, dass ein Feature zusammengeführt wurde, nutzt `git merge --no-ff feature`.",
         "keywords": ["fast-forward|fast forward|vorspulen", "keine eigenen|keine neuen|unverändert", "beide|verzweigt|auseinander", "zeiger|verschieben|schiebt|nach vorn", "merge-commit|merge commit|neuer commit", "zwei vorgänger|zwei eltern"],
@@ -1289,7 +1289,7 @@ let QUESTIONS = [
     },
     {
         "id": 242,
-        "category": "Git Grundlagen::4. Branches",
+        "category": "Git::Grundlagen::4. Branches",
         "question": "Ein Kollege arbeitet seit sechs Wochen auf seinem Branch, ohne Änderungen aus 'main' zu übernehmen. Welche Probleme drohen beim Zusammenführen, und wie hätte er sie vermeiden können?",
         "answer": "Während er getrennt arbeitet, entwickeln andere `main` weiter. Beide Stände laufen immer weiter auseinander. Beim späten Zusammenführen drohen:\n- **viele und große Konflikte**, oft in Code, den er gar nicht mehr im Kopf hat,\n- **Fehler, die erst spät auffallen**, weil sein Code nie zusammen mit den neuen Änderungen getestet wurde,\n- **doppelte Arbeit**, weil er Dinge baut, die in `main` inzwischen anders gelöst sind.\n\nVermeiden lässt sich das mit **kurzen Branches**, die nach Tagen statt Wochen zurückfließen, und indem er **regelmäßig `main` einbindet**:\n```bash\ngit switch feature\ngit merge main      # oder: git rebase main\n```\nViele kleine Konflikte sind schnell gelöst, ein riesiger am Ende kostet Tage.",
         "keywords": ["konflikt", "auseinander|abweichen|veraltet", "spät|am ende", "regelmäßig|häufig|oft|täglich", "kurz|klein", "merge main|rebase|einbinden|aktualisieren"],
@@ -1300,7 +1300,7 @@ let QUESTIONS = [
     },
     {
         "id": 143,
-        "category": "Git Grundlagen::5. Arbeiten mit Remotes",
+        "category": "Git::Grundlagen::5. Arbeiten mit Remotes",
         "question": "Nach 'git clone' taucht in vielen Befehlen der Name 'origin' auf, z. B. in 'git push origin main'. Was ist 'origin', und wo kommt der Name her?",
         "answer": "`origin` ist der **Kurzname für das Remote-Repository**, von dem du geklont hast, also für dessen Adresse auf dem Server. Git legt ihn beim **Klonen** automatisch an, damit du nicht jedes Mal die volle Adresse tippen musst.\n\n`git push origin main` heißt also: Schicke den Branch `main` zum Remote mit dem Namen `origin`.\n\nDer Name ist nur eine Konvention und lässt sich ändern. `git remote -v` zeigt Namen und Adressen an. Ein Repository kann auch mehrere Remotes haben, z. B. `origin` und `backup`.",
         "keywords": ["remote|entfernt", "kurzname|name|alias|bezeichnung", "adresse|url|server", "klon|clone|geklont"],
@@ -1311,7 +1311,7 @@ let QUESTIONS = [
     },
     {
         "id": 43,
-        "category": "Git Grundlagen::5. Arbeiten mit Remotes",
+        "category": "Git::Grundlagen::5. Arbeiten mit Remotes",
         "question": "Du willst wissen, ob es auf dem Server neue Commits gibt, ohne dass sich an deinen Dateien etwas ändert. Nimmst du 'git fetch' oder 'git pull'? Begründe und erkläre den Unterschied.",
         "answer": "**`git fetch`** ist hier richtig. Es **lädt** neue Commits und Branches vom Server und aktualisiert nur die Remote-Branches wie `origin/main`. Deine eigenen Branches und Dateien bleiben **unverändert**. Danach kannst du in Ruhe ansehen, was neu ist:\n```bash\ngit fetch\ngit log --oneline main..origin/main\n```\n\n**`git pull`** ist `fetch` **plus Zusammenführen**: Es übernimmt die neuen Commits sofort in deinen aktuellen Branch (Merge oder Rebase) und ändert damit deine Dateien. Dabei können Konflikte entstehen.\n\nMerke: `fetch` heißt nachsehen, `pull` heißt übernehmen.",
         "keywords": ["fetch", "lädt|herunterladen|holt|laden", "unverändert|ändert nichts|nicht verändert", "pull", "zusammenführen|merge|rebase|übernimmt"],
@@ -1322,7 +1322,7 @@ let QUESTIONS = [
     },
     {
         "id": 243,
-        "category": "Git Grundlagen::5. Arbeiten mit Remotes",
+        "category": "Git::Grundlagen::5. Arbeiten mit Remotes",
         "question": "Dein 'git push' wird mit der Meldung 'rejected ... (fetch first)' abgelehnt. Was ist passiert, wie behebst du es richtig, und warum ist 'git push --force' hier die falsche Lösung?",
         "answer": "Auf dem Server liegen **Commits, die du lokal noch nicht hast**, meist von Kollegen. Dein Branch und der auf dem Server haben sich auseinanderentwickelt. Würde der Server deinen Push annehmen, wären ihre Commits weg. Darum lehnt er ab.\n\nRichtig ist:\n```bash\ngit pull --rebase   # fremde Commits holen, deine obendrauf setzen\n# Konflikte lösen, falls nötig, dann testen\ngit push\n```\nStatt `--rebase` geht auch ein normales `git pull` mit Merge-Commit.\n\n`git push --force` überschreibt den Branch auf dem Server mit deinem Stand. Die **Commits der anderen gehen verloren**, und wer sie schon geholt hat, bekommt Probleme. Auf gemeinsamen Branches wie `main` ist das tabu.",
         "keywords": ["neue commits|nicht lokal|kollegen|andere", "pull|fetch", "rebase|merge|zusammenführen", "force", "überschreibt|verloren|löscht|weg"],
@@ -1333,7 +1333,7 @@ let QUESTIONS = [
     },
     {
         "id": 144,
-        "category": "Git Grundlagen::6. Merge-Konflikte",
+        "category": "Git::Grundlagen::6. Merge-Konflikte",
         "question": "Zwei Kollegen haben in 'config.txt' dieselbe Zeile 'port 80' geändert, einer auf 'port 8080', der andere auf 'port 8443'. Beim Zusammenführen meldet Git einen Konflikt. Warum kann Git das nicht selbst lösen?",
         "answer": "Ein **Merge-Konflikt** entsteht, wenn **beide Seiten dieselbe Stelle** einer Datei **unterschiedlich** geändert haben. Git sieht zwei gleichberechtigte Änderungen an derselben Zeile und kann nicht wissen, welche fachlich richtig ist. Diese **Entscheidung** muss ein Mensch treffen.\n\nÄndern beide Seiten dagegen **verschiedene Stellen**, zum Beispiel der eine Zeile 3 und der andere Zeile 20, führt Git das automatisch zusammen.\n\nWeitere Konfliktfälle: Eine Seite löscht eine Datei, die die andere geändert hat, oder beide legen eine Datei mit gleichem Namen und unterschiedlichem Inhalt an.",
         "keywords": ["dieselbe|gleiche|selbe", "stelle|zeile", "unterschiedlich|verschieden|beide", "entscheiden|entscheidung|welche|richtig|mensch"],
@@ -1344,7 +1344,7 @@ let QUESTIONS = [
     },
     {
         "id": 44,
-        "category": "Git Grundlagen::6. Merge-Konflikte",
+        "category": "Git::Grundlagen::6. Merge-Konflikte",
         "question": "Nach einem Merge stehen in einer Datei plötzlich die Zeichen '<<<<<<<', '=======' und '>>>>>>>'. Was bedeuten diese Markierungen, und mit welchen Schritten löst du den Konflikt?",
         "answer": "Das sind **Konfliktmarker**. Git schreibt beide Versionen der umstrittenen Stelle in die Datei:\n- zwischen `<<<<<<< HEAD` und `=======`: **deine Version** (aktueller Branch),\n- zwischen `=======` und `>>>>>>> feature`: die **Version des anderen Branches**.\n\nLösen in drei Schritten:\n1. Datei bearbeiten: entscheiden, was bleibt (eine Version, beide oder eine Mischung), und **alle Markerzeilen löschen**.\n2. `git add datei` meldet Git, dass der Konflikt gelöst ist.\n3. `git commit` schließt den Merge ab.\n\nWer abbrechen will, kommt mit `git merge --abort` zum Stand vor dem Merge zurück.",
         "keywords": ["konfliktmarker|markierung|marker", "deine|eigene|head|aktuell", "andere|feature|fremde", "bearbeiten|entfernen|löschen", "git add", "commit"],
@@ -1355,7 +1355,7 @@ let QUESTIONS = [
     },
     {
         "id": 244,
-        "category": "Git Grundlagen::6. Merge-Konflikte",
+        "category": "Git::Grundlagen::6. Merge-Konflikte",
         "question": "Euer Team verliert regelmäßig Zeit mit Merge-Konflikten. Nenne mindestens vier Maßnahmen, mit denen ihr Konflikte von vornherein klein haltet, und begründe jede kurz.",
         "answer": "- **Kurze Branches:** Sie fließen schnell zurück nach `main`, es kann also wenig auseinanderlaufen.\n- **Regelmäßig `main` einbinden** (`git merge main` oder `git rebase main`): Konflikte tauchen früh und klein auf statt spät und groß.\n- **Kleine, thematische Commits:** Ein Konflikt lässt sich leichter verstehen und gezielt lösen.\n- **Einheitliche Formatierung** durch einen Formatter und gleiche Zeilenenden: Sonst erzeugen reine Umformatierungen Konflikte in Zeilen, an denen sich inhaltlich nichts geändert hat.\n- **Arbeit absprechen:** nicht zu mehreren gleichzeitig an denselben Dateien arbeiten, große Umbauten vorher ankündigen.\n- **Nach dem Lösen testen**, bevor man pusht: Ein sauber aufgelöster Konflikt kann trotzdem fachlich falsch sein.",
         "keywords": ["kurz|klein", "regelmäßig|häufig|oft|früh", "main einbinden|merge main|rebase|aktualisieren", "format|zeilenende|einheitlich", "absprechen|absprache|kommunikation|aufteilen|verteilen", "test"],
@@ -1366,7 +1366,7 @@ let QUESTIONS = [
     },
     {
         "id": 145,
-        "category": "Git Grundlagen::7. Rückgängig machen und ignorieren",
+        "category": "Git::Grundlagen::7. Rückgängig machen und ignorieren",
         "question": "Du hast in 'config.txt' herumprobiert und willst alles verwerfen, was du seit dem letzten Commit an der Datei geändert hast. Die Änderung ist noch nicht vorgemerkt. Wie lautet der Befehl?",
         "answer": "`git restore config.txt`\n\nGit ersetzt die Datei durch den Stand aus dem letzten Commit. **Achtung:** Die verworfene Änderung ist danach endgültig weg, weil sie nie in einem Commit stand.\n\nÄltere Schreibweise: `git checkout -- config.txt`. Hast du die Datei schon mit `git add` vorgemerkt, nimmst du sie zuerst mit `git restore --staged config.txt` aus dem Staging-Bereich heraus.",
         "validationType": "command",
@@ -1377,7 +1377,7 @@ let QUESTIONS = [
     },
     {
         "id": 45,
-        "category": "Git Grundlagen::7. Rückgängig machen und ignorieren",
+        "category": "Git::Grundlagen::7. Rückgängig machen und ignorieren",
         "question": "In deinem Projekt entstehen Logdateien, ein Ordner 'node_modules/' und eine Datei '.env' mit Zugangsdaten. Wie verhinderst du, dass diese Dateien versehentlich committet werden, und was gilt für Dateien, die schon versioniert sind?",
         "answer": "Du trägst passende Muster in die Datei **`.gitignore`** im Projektordner ein:\n```gitignore\n*.log\nnode_modules/\n.env\n```\nPassende Dateien zeigt `git status` nicht mehr als untracked, und `git add .` nimmt sie nicht auf. Die `.gitignore` selbst wird committet, damit sie für alle im Team gilt.\n\nTypisch gehören hinein: Logs, temporäre Dateien, Build-Ergebnisse, Abhängigkeiten, lokale Einstellungen und vor allem **Geheimnisse** wie Passwörter und Schlüssel.\n\n**Wichtig:** `.gitignore` wirkt nur auf Dateien, die **noch nicht versioniert** sind. Eine schon committete Datei nimmst du mit `git rm --cached .env` aus der Versionierung, auf der Platte bleibt sie erhalten. War ein Geheimnis schon gepusht, steht es in der Historie: Zugangsdaten sofort austauschen.",
         "keywords": ["gitignore", "muster|eintrag|eintragen", "noch nicht versioniert|nicht versioniert|ignoriert", "rm --cached|cached|entfernen", "geheim|passwort|passwörter|zugangsdaten|schlüssel|env"],
@@ -1388,7 +1388,7 @@ let QUESTIONS = [
     },
     {
         "id": 245,
-        "category": "Git Grundlagen::7. Rückgängig machen und ignorieren",
+        "category": "Git::Grundlagen::7. Rückgängig machen und ignorieren",
         "question": "Ein fehlerhafter Commit ist schon auf 'main' gepusht und wurde von Kollegen geholt. Erkläre den Unterschied zwischen 'git revert' und 'git reset --hard' und begründe, welchen Befehl du hier nimmst.",
         "answer": "**`git revert <commit>`** legt einen **neuen Commit** an, der die Änderungen des fehlerhaften Commits genau umkehrt. Der alte Commit bleibt in der Historie, alles bleibt nachvollziehbar. Für alle anderen ist das ein ganz normaler neuer Commit.\n\n**`git reset --hard <commit>`** setzt den Branch auf einen älteren Commit zurück und **verwirft alle späteren Commits** samt nicht gesicherter Änderungen im Arbeitsverzeichnis. Die Historie wird **umgeschrieben**. Um das zu pushen, bräuchte man `git push --force`, und bei den Kollegen passt die Historie danach nicht mehr.\n\nHier also: **`git revert`**. `reset --hard` kommt nur für lokale Commits infrage, die noch niemand hat.",
         "keywords": ["revert", "neuer commit|umkehrt|rückgängig|gegencommit", "reset", "verwirft|löscht|verloren|weg", "umschreiben|umgeschrieben|historie", "force|gepusht|kollegen|andere|geteilt"],
