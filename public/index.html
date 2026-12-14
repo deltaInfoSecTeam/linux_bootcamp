@@ -84,31 +84,25 @@
                 
 
                 <div class="sidebar-section">
-                    <details class="collapsible-section">
-                        <summary><h2>Lernmodus</h2></summary>
-                        <div class="mode-toggle-group" style="margin-top: 10px;">
-                            <button id="mode-quiz" aria-label="Quiz" class="mode-btn active">
-                                ./quiz
-                            </button>
-                            <button id="mode-flashcard" aria-label="Lernkarten" class="mode-btn">
-                                ./lernkarten
-                            </button>
-                            <button id="mode-exam" aria-label="Examen" class="mode-btn" style="margin-top: 5px; width: 100%;">
-                                ./examen
-                            </button>
-                            <button id="mode-rooms" aria-label="Räume" class="mode-btn" style="margin-top: 5px; width: 100%;">
-                                ./raeume
-                            </button>
+                    <details class="collapsible-section" open>
+                        <summary><h2>$ path</h2></summary>
+                        <!-- Moduswechsel intern, gesteuert über js/nav.js -->
+                        <div class="mode-toggle-group" hidden>
+                            <button id="mode-quiz" aria-label="Quiz" class="mode-btn active">./quiz</button>
+                            <button id="mode-flashcard" aria-label="Lernkarten" class="mode-btn">./lernkarten</button>
+                            <button id="mode-exam" aria-label="Examen" class="mode-btn">./examen</button>
+                            <button id="mode-rooms" aria-label="Räume" class="mode-btn">./raeume</button>
                         </div>
+                        <nav id="train-nav" class="train-nav" aria-label="Training"></nav>
                     </details>
                 </div>
 
                 <div class="sidebar-section">
                     <details class="collapsible-section">
-                        <summary><h2>Quiz Setup</h2></summary>
+                        <summary><h2>$ config</h2></summary>
                         <div style="margin-top: 10px;">
-                            <div style="font-size: 0.8rem; color: var(--dis-text-3); margin-bottom: 5px; font-family: var(--dis-font-mono);">> set_difficulty()</div>
-                            <div class="mode-toggle-group" style="display: flex; flex-direction: column; gap: 5px; margin-bottom: 20px;">
+                            <div style="font-size: 0.8rem; color: var(--dis-text-3); margin-bottom: 5px; font-family: var(--dis-font-mono);">&gt; set_difficulty()</div>
+                            <div class="mode-toggle-group" style="display: flex; flex-direction: column; gap: 5px;">
                                 <button id="diff-auto" class="mode-btn active" style="flex: 1;">Auto-Adaptiv</button>
                                 <div style="display: flex; gap: 5px; width: 100%;">
                                     <button id="diff-leicht" class="mode-btn" style="flex: 1; padding: 5px; font-size: 0.9em;">Leicht</button>
@@ -116,17 +110,10 @@
                                     <button id="diff-schwer" class="mode-btn" style="flex: 1; padding: 5px; font-size: 0.9em;">Schwer</button>
                                 </div>
                             </div>
-
-                            <div style="font-size: 0.8rem; color: var(--dis-text-3); margin-bottom: 5px; font-family: var(--dis-font-mono);">> load_modules()</div>
-                            <div style="font-size: 0.8rem; color: var(--dis-text-3); margin-bottom: 5px;">
-                                <label class="category-item" style="padding: 2px 6px;">
-                                    <input type="checkbox" id="cat-all" checked>
-                                    <span class="checkmark"></span>
-                                    <span class="cat-name">Alle mischen</span>
-                                </label>
-                            </div>
-                            <div id="dynamic-modules-container" style="display: flex; flex-direction: column; gap: 6px;">
-                                <!-- Dynamically populated via JS -->
+                            <!-- Alte Modulauswahl, intern weiter genutzt, Auswahl jetzt unter $ path -->
+                            <div hidden>
+                                <input type="checkbox" id="cat-all" checked>
+                                <div id="dynamic-modules-container"></div>
                             </div>
                         </div>
                     </details>
@@ -134,7 +121,7 @@
 
                 <div class="sidebar-section">
                     <details class="collapsible-section">
-                        <summary><h2>KI-Bewertung (API)</h2></summary>
+                        <summary><h2>$ ai --key</h2></summary>
                         <div style="margin-top: 10px;">
                             <div class="api-key-container" style="flex-direction: column;">
                                 <select id="llm-provider" style="margin-bottom: 6px; width: 100%; box-sizing: border-box;">
@@ -167,7 +154,7 @@
 
                 <div class="sidebar-section stats-section">
                     <details class="collapsible-section">
-                        <summary><h2>Deine Statistik</h2></summary>
+                        <summary><h2>$ whoami</h2></summary>
                         <div style="margin-top: 10px;">
                             
                             
@@ -211,7 +198,7 @@
                 
                 <div class="sidebar-section stats-section admin-only">
                     <details class="collapsible-section">
-                        <summary><h2>Management</h2></summary>
+                        <summary><h2>$ sudo admin</h2></summary>
                         <div style="margin-top: 10px;">
                             <button id="btn-admin-rights" class="mode-btn" style="width: 100%;">Users</button>
                             <button id="btn-admin-content" class="mode-btn" style="width: 100%; margin-top: 5px;">Content</button>
@@ -233,7 +220,7 @@
                     <h2 style="color: var(--dis-warn); font-size: 2rem; margin-bottom: 10px;">Examen beendet!</h2>
                     <span class="dis-crest dis-crest--lg" style="margin: 16px 0;" role="img" aria-label="Wappen"></span>
                     <div style="font-size: 1.5rem; margin-bottom: 20px;">
-                        Dein Ergebnis: <strong id="exam-result-percent" style="color: var(--dis-matrix);">0%</strong> (<span id="exam-result-points">0</span> / 24 Punkte)
+                        Dein Ergebnis: <strong id="exam-result-percent" style="color: var(--dis-matrix);">0%</strong> (<span id="exam-result-points">0</span> / <span id="exam-result-max">24</span> Punkte)
                     </div>
                     <div style="background: var(--dis-bg-elev); padding: 20px; border-radius: 12px; width: 100%; max-width: 400px; border: 1px solid var(--dis-border-strong);">
                         <div style="font-size: 1.2rem; color: var(--dis-gold); margin-bottom: 10px;">Note:</div>
@@ -734,6 +721,7 @@
     <script src="js/generator.js"></script>
     <script src="js/content.js"></script>
     <script src="js/rooms.js"></script>
+    <script src="js/nav.js"></script>
     <script src="js/portal.js" defer></script>
 </body>
 </html>

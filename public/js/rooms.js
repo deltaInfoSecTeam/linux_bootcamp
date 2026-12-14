@@ -47,6 +47,7 @@
     async function openList() {
         if (!currentToken) { showToast('Räume brauchen eine Anmeldung.', 'error'); document.getElementById('login-modal').style.display = 'flex'; return; }
         show();
+        safeSet('bootcamp_last', JSON.stringify({ mode: 'rooms' }));
         stopTimer();
         box.innerHTML = '<p class="room-muted">Lade Räume ...</p>';
         try {
@@ -81,6 +82,8 @@
     // --- Raum ---
     async function openRoom(id) {
         try { room = await api('/' + encodeURIComponent(id)); } catch (e) { showToast(e.message, 'error'); return; }
+        show();
+        safeSet('bootcamp_last', JSON.stringify({ mode: 'rooms', room: id }));
         if (room.level && !safeGet(timerKey(id)) && room.solved < room.total) safeSet(timerKey(id), String(Date.now()));
         render();
         if (room.level) startTimer(); else stopTimer();
@@ -384,6 +387,8 @@
     function stopTimer() { if (timer) clearInterval(timer); timer = null; }
 
     btnOpen.addEventListener('click', openList);
+    // Für die Seitenleiste ($ path > rooms) und das Wiederherstellen der letzten Position
+    window.bootcampRooms = { openList, openRoom, list: () => api('') };
     // Andere Ansichten schließen den Raum
     ['mode-quiz', 'mode-flashcard', 'mode-exam', 'btn-open-leaderboard', 'btn-admin-rights', 'btn-admin-content', 'btn-admin-system'].forEach(id => {
         const b = document.getElementById(id);
