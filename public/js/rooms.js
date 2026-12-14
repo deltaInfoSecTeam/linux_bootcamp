@@ -7,6 +7,7 @@
     if (!main || !box || !btnOpen) return;
 
     const OTHER_VIEWS = ['quiz-main', 'admin-main', 'admin-content-main', 'leaderboard-main'];
+    const TIER_LABEL = { gold: 'GOLD', silber: 'SILBER', bronze: 'BRONZE' };
     const LEVELS = {
         leicht: { label: 'Leicht', text: 'Kommandos tippst du selbst. Bei den Befunden wählst du aus vier Antworten.' },
         mittel: { label: 'Mittel', text: 'Alles wird getippt, auch die Befunde in eigenen Worten. Tipps kosten die halben XP.' },
@@ -54,10 +55,10 @@
                 <p class="room-lead">Ein Raum ist ein Einsatz an einem Beispielsystem. Du tippst die Kommandos, die du auch an einem echten Host eingeben würdest, und bewertest, was du siehst. Ein eigener Rechner ist nicht nötig.</p>
                 ${rooms.map(r => `<div class="room-tile" data-room="${esc(r.id)}">
                     ${banner(r)}
-                    <div class="room-tile-head"><strong>${esc(r.title)}</strong><span class="room-tag">${esc(r.difficulty)}</span><span class="room-tag">${r.timeLimitMin} Min</span>${r.badge ? `<span class="room-tag room-tag--badge">BADGE ${esc(r.badge)}</span>` : ''}${r.level ? `<span class="room-tag room-tag--${esc(r.level)}">${esc(LEVELS[r.level].label)}</span>` : ''}</div>
+                    <div class="room-tile-head"><strong>${esc(r.title)}</strong><span class="room-tag">${esc(r.difficulty)}</span><span class="room-tag">${r.timeLimitMin} Min</span>${r.badge ? `<span class="room-tag room-tag--badge tier-${esc(r.tier || 'gold')}">${esc(TIER_LABEL[r.tier] || 'BADGE')} ${esc(r.badge)}</span>` : ''}${r.level ? `<span class="room-tag room-tag--${esc(r.level)}">${esc(LEVELS[r.level].label)}</span>` : ''}${r.replay && r.solved < r.total ? '<span class="room-tag">WIEDERHOLUNG</span>' : ''}</div>
                     ${r.level ? `<p>${esc(r.summary)}</p>${bar(r.solved, r.total)}
                         <button class="mode-btn active room-start">${r.solved === r.total ? 'Bericht ansehen' : 'Weitermachen'}</button>`
-                    : `${briefing(r)}${levelPick()}`}
+                    : `${briefing(r)}${r.replay ? '<p class="room-muted">Wiederholung: Du hast diesen Raum schon abgeschlossen. Bessere Wertung hebt dein Badge an und bringt die XP-Differenz zum Bestergebnis, ein schwächerer Durchlauf ändert nichts.</p>' : ''}${levelPick()}`}
                 </div>`).join('')}`;
             box.querySelector('.room-close').onclick = close;
             box.querySelectorAll('.room-tile').forEach(t => {
@@ -88,7 +89,7 @@
     function header() {
         const lvl = room.level ? `<span class="room-tag room-tag--${esc(room.level)}">${esc(LEVELS[room.level].label)}</span>` : '';
         return `<div class="room-head"><button class="btn-secondary room-back" title="Zur Raumliste">Räume</button><h2>${esc(room.title)}</h2>
-            ${lvl}<span id="room-timer" class="room-timer"></span><button class="btn-secondary room-close" title="Schließen">X</button></div>`;
+            ${lvl}${room.replay && room.solved < room.total ? '<span class="room-tag">WIEDERHOLUNG</span>' : ''}<span id="room-timer" class="room-timer"></span><button class="btn-secondary room-close" title="Schließen">X</button></div>`;
     }
 
     const banner = (r) => r.banner ? `<pre class="room-banner" aria-hidden="true">${esc(r.banner.replace(/^\n/, ''))}</pre>` : '';
@@ -124,13 +125,15 @@
 
     function wireHead() {
         box.querySelector('.room-close').onclick = close;
+        const reset = box.querySelector('.room-reset');
+        if (reset) reset.onclick = resetRoom;
         box.querySelector('.room-back').onclick = openList;
     }
 
     function levelPick() {
         return `<div class="room-levels">
                 <h3>Wie willst du prüfen?</h3>
-                <p class="room-muted">Die Stufe gilt für den ganzen Raum und lässt sich danach nicht mehr ändern. Mit der Wahl betrittst du den Raum und die Zeit läuft.</p>
+                <p class="room-muted">Die Stufe gilt für den ganzen Raum und lässt sich bis zum Abschluss nicht mehr ändern. Mit der Wahl betrittst du den Raum und die Zeit läuft.</p>
                 <div class="room-level-grid">${Object.entries(LEVELS).map(([k, v]) => `<button class="room-level-btn room-level-btn--${k}" data-level="${k}"><strong>${v.label}</strong><span>${v.text}</span></button>`).join('')}</div>
             </div>`;
     }
@@ -272,12 +275,12 @@
             form.querySelector('.room-actions').remove();
             const h = form.querySelector('.room-hinttext'); if (h) h.remove();
             const head = r.revealed ? `${revealedMark} <strong>So lautet das Kommando.</strong>` : `<span class="dis-mark dis-mark--ok">OK</span> <strong>Richtiges Kommando.</strong>`;
-            feedback(form, `<div class="room-correct"><div>${head} <span class="room-xp">+${r.xp} XP</span></div>${bonusLine(r)}<p>${esc(r.note)}</p>${deepDive(r.deepDive, true)}${next}</div>`);
+            feedback(form, `<div class="room-correct"><div>${head} ${xpGain(r)}</div>${bonusLine(r)}<p>${esc(r.note)}</p>${deepDive(r.deepDive, true)}${next}</div>`);
         } else {
             form.querySelectorAll('.room-choice, .room-text, .room-actions, .room-hinttext').forEach(el => el.remove());
             const sol = room.level === 'leicht' && !r.revealed ? '' : `<p class="room-muted"><strong>Musterantwort:</strong> ${esc(r.solution)}</p>`;
             const head = r.revealed ? `${revealedMark} <strong>Das ist der Befund.</strong>` : `<span class="dis-mark dis-mark--ok">OK</span> <strong>Richtig erkannt.</strong>`;
-            feedback(form, `<div class="room-correct"><div>${head} <span class="room-xp">+${r.xp} XP</span></div>${bonusLine(r)}${sol}${finding(r.finding)}${deepDive(r.deepDive, true)}${next}</div>`);
+            feedback(form, `<div class="room-correct"><div>${head} ${xpGain(r)}</div>${bonusLine(r)}${sol}${finding(r.finding)}${deepDive(r.deepDive, true)}${next}</div>`);
         }
         form.classList.remove('room-current');
         const btn = form.querySelector('.room-next');
@@ -285,24 +288,50 @@
         btn.focus({ preventScroll: true });
     }
 
-    const bonusLine = (r) => r.bonus ? `<div><span class="dis-mark dis-mark--ok">ABGESCHLOSSEN</span> <strong>Raum geschafft.</strong> <span class="room-xp">+${r.bonus} Bonus-XP</span></div>` : '';
+    const xpGain = (r) => r.replay ? '<span class="room-muted">zählt für die Wertung</span>' : `<span class="room-xp">+${r.xp} XP</span>`;
+    function bonusLine(r) {
+        if (!r.finished) return '';
+        if (!r.replay) return `<div><span class="dis-mark dis-mark--ok">ABGESCHLOSSEN</span> <strong>Raum geschafft.</strong> <span class="room-xp">+${r.bonus} Bonus-XP</span></div>`;
+        const f = r.finished;
+        const badge = f.points >= f.bestPoints ? ` Badge ${TIER_LABEL[f.bestTier]}.` : ` Bestergebnis bleibt ${f.bestPoints} Punkte (${TIER_LABEL[f.bestTier]}).`;
+        const better = badge + (r.bonus ? ` <span class="room-xp">+${r.bonus} XP Verbesserung</span>` : '');
+        return `<div><span class="dis-mark dis-mark--ok">WIEDERHOLT</span> <strong>${f.points} von 100 Punkten (${TIER_LABEL[f.tier]}).</strong>${better}</div>`;
+    }
 
-    // Abschluss: Schluss-Banner wie am Anfang, dazu das Badge mit Bonus
+    // Hinweis, was zur nächsten Badge-Stufe fehlt
+    function nextTier(c) {
+        if (c.tier === 'gold') return 'Höchste Stufe erreicht.';
+        if (c.tier === 'silber') return 'Gold ab 90 Punkten, nur auf Stufe schwer erreichbar.';
+        return 'Silber ab 65 Punkten. Weniger Tipps oder eine höhere Stufe bringen mehr.';
+    }
+
+    // Abschluss: Schluss-Banner wie am Anfang, dazu das Badge mit Stufe (Bestergebnis)
     function renderFinale() {
         const c = room.completion;
         if (!c) return '';
         const date = new Date(c.completedAt.replace(' ', 'T') + 'Z').toLocaleDateString('de-DE');
         return `<section class="room-finale">
             ${banner(room.finale)}
-            <div class="room-badge">
-                <div class="room-badge-seal" aria-hidden="true">[ BADGE ]</div>
+            <div class="room-badge tier-${esc(c.tier)}">
+                <div class="room-badge-seal" aria-hidden="true">[ ${TIER_LABEL[c.tier]} ]</div>
                 <div class="room-badge-body">
                     <div class="room-badge-name">${esc(c.badge)}</div>
                     <div class="room-muted">${esc(room.title)} auf Stufe <span class="room-tag room-tag--${esc(c.level)}">${esc(LEVELS[c.level].label)}</span> abgeschlossen am ${esc(date)}</div>
+                    <div class="room-score">${c.points} von 100 Punkten
+                        <div class="room-score-bar"><span style="width:${c.points}%"></span><i style="left:65%"></i><i style="left:90%"></i></div>
+                        <span class="room-muted">${nextTier(c)}</span></div>
                 </div>
-                <div class="room-badge-xp">+${c.bonusXp} XP<span>Bonus</span></div>
+                <div class="room-badge-xp">${c.bestXp} XP<span>Bestwert</span></div>
             </div>
+            <div class="room-replay"><button type="button" class="btn-secondary room-reset" title="Fortschritt löschen, Stufe neu wählen, mit weniger Tipps das Badge verbessern">Raum zurücksetzen und neu spielen</button></div>
         </section>`;
+    }
+
+    // Abgeschlossenen Raum neu spielen: Fortschritt weg, Bestergebnis bleibt
+    async function resetRoom() {
+        if (!confirm('Raum zurücksetzen? Dein Fortschritt in diesem Raum wird gelöscht und du wählst die Stufe neu. Badge und XP bleiben. Ein besseres Ergebnis hebt das Badge an und bringt die XP-Differenz.')) return;
+        try { await api(`/${encodeURIComponent(room.id)}/reset`, {}); safeRemove(timerKey(room.id)); await openList(); }
+        catch (e) { showToast(e.message, 'error'); }
     }
 
     function renderReport() {
@@ -337,6 +366,7 @@
 
     // --- 10-Minuten-Zugang: nur Erzählung, XP bleiben unberührt ---
     function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function safeRemove(k) { try { localStorage.removeItem(k); } catch (e) { /* egal */ } }
     function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* egal */ } }
 
     function updateTimer() {

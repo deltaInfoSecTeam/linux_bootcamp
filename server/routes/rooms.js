@@ -50,12 +50,28 @@ function roomState(room, userId) {
 // Bonus für einen vollständig gelösten Raum, nach gewählter Stufe
 const BONUS_XP = { leicht: 100, mittel: 200, schwer: 300 };
 
-// Vergibt den Bonus, sobald alle Schritte gelöst sind (auch für Räume, die vor dem Bonus fertig waren)
+// Wertung 0-100: Anteil der Schritt-XP (Tipps und Musterlösungen kosten) mal Faktor der Stufe.
+// Gold gibt es damit nur auf Stufe schwer.
+const LEVEL_FACTOR = { leicht: 0.7, mittel: 0.85, schwer: 1 };
+const TIERS = [['gold', 90], ['silber', 65], ['bronze', 0]];
+const tierOf = (points) => TIERS.find(([, min]) => points >= min)[0];
+function score(room, level, earned) {
+    const max = allSteps(room).reduce((sum, st) => sum + st.xp, 0);
+    const points = Math.round(100 * (max ? earned / max : 0) * LEVEL_FACTOR[level]);
+    return { points, tier: tierOf(points), totalXp: earned + BONUS_XP[level] };
+}
+
+// Wertet einen vollständig gelösten Raum: erster Abschluss mit Bonus, Wiederholung mit Verbesserung
 function completion(room, userId, level, s) {
     if (!level || s.solvedCount < s.steps.length) return { done: null, bonus: 0 };
-    const bonus = db.completeRoom(userId, room.id, level, BONUS_XP[level]);
+    const run = score(room, level, db.getRoomEarned(userId, room.id));
+    const bonus = db.completeRoom(userId, room.id, level, BONUS_XP[level], run.points, run.tier, run.totalXp);
     const c = db.getRoomCompletion(userId, room.id);
-    return { done: { badge: room.finale.badge, level: c.level, bonusXp: c.bonus_xp, completedAt: c.completed_at }, bonus };
+    return {
+        done: { badge: room.finale.badge, tier: c.tier, points: c.points, level: c.level, bonusXp: c.bonus_xp, bestXp: c.best_xp, completedAt: c.completed_at,
+            run: { points: run.points, tier: run.tier, level } },
+        bonus,
+    };
 }
 
 function publicStep(step, p, unlocked, level) {
@@ -75,11 +91,20 @@ function publicStep(step, p, unlocked, level) {
     return out;
 }
 
+// Abschlüsse von vor den Badge-Stufen einmalig aus dem gespeicherten Fortschritt nachberechnen
+for (const c of db.listUnscoredCompletions()) {
+    const room = byId.get(c.room_id);
+    if (!room || !LEVEL_FACTOR[c.level]) continue;
+    const earned = db.getRoomEarned(c.user_id, c.room_id);
+    const { points, tier } = score(room, c.level, earned);
+    db.setCompletionScore(c.user_id, c.room_id, points, tier, earned + c.bonus_xp);
+}
+
 router.get('/', (req, res) => {
     res.json(ROOMS.map(r => {
         const s = roomState(r, req.user.id);
         const done = db.getRoomCompletion(req.user.id, r.id);
-        return { badge: done ? r.finale.badge : null, id: r.id, title: r.title, summary: r.summary, banner: r.banner, briefing: r.briefing, host: r.host, user: r.user, difficulty: r.difficulty, timeLimitMin: r.timeLimitMin, total: s.steps.length, solved: s.solvedCount, level: db.getRoomLevel(req.user.id, r.id) };
+        return { badge: done ? r.finale.badge : null, tier: done?.tier || null, replay: !!done, id: r.id, title: r.title, summary: r.summary, banner: r.banner, briefing: r.briefing, host: r.host, user: r.user, difficulty: r.difficulty, timeLimitMin: r.timeLimitMin, total: s.steps.length, solved: s.solvedCount, level: db.getRoomLevel(req.user.id, r.id) };
     }));
 });
 
@@ -100,7 +125,8 @@ router.get('/:id', (req, res) => {
         return taskUnlocked ? { id: t.id, title: t.title, intro: t.intro, unlocked: true, steps } : { id: t.id, title: t.title, unlocked: false };
     });
     const { done } = completion(room, req.user.id, level, s);
-    res.json({ completion: done, finale: done ? room.finale : null, id: room.id, title: room.title, summary: room.summary, banner: room.banner, briefing: room.briefing, host: room.host, user: room.user, timeLimitMin: room.timeLimitMin, level, total: s.steps.length, solved: s.solvedCount, tasks });
+    const replay = !!db.getRoomCompletion(req.user.id, room.id);
+    res.json({ completion: done, replay, finale: done ? room.finale : null, id: room.id, title: room.title, summary: room.summary, banner: room.banner, briefing: room.briefing, host: room.host, user: room.user, timeLimitMin: room.timeLimitMin, level, total: s.steps.length, solved: s.solvedCount, tasks });
 });
 
 router.post('/:id/level', (req, res) => {
@@ -110,6 +136,15 @@ router.post('/:id/level', (req, res) => {
     if (!LEVELS.includes(level)) return res.status(400).json({ error: 'Unbekannte Stufe' });
     if (!db.setRoomLevel(req.user.id, room.id, level)) return res.status(409).json({ error: 'Stufe ist bereits gewählt' });
     res.json({ level });
+});
+
+// Abgeschlossenen Raum zurücksetzen und neu spielen (Stufe neu wählbar, XP nur bei Verbesserung)
+router.post('/:id/reset', (req, res) => {
+    const room = byId.get(req.params.id);
+    if (!room) return res.status(404).json({ error: 'Raum nicht gefunden' });
+    if (!db.getRoomCompletion(req.user.id, room.id)) return res.status(409).json({ error: 'Erst den Raum abschließen' });
+    db.resetRoom(req.user.id, room.id);
+    res.json({ reset: true });
 });
 
 function findOpenStep(req, res) {
@@ -126,12 +161,14 @@ function findOpenStep(req, res) {
 }
 
 function solve(req, room, step) {
-    const xp = db.solveRoomQuestion(req.user.id, room.id, step.id, step.xp);
-    const { bonus } = completion(room, req.user.id, db.getRoomLevel(req.user.id, room.id), roomState(room, req.user.id));
+    // Wiederholung eines abgeschlossenen Raums: Schritt-XP nur für die Wertung, Statistik bleibt
+    const replay = !!db.getRoomCompletion(req.user.id, room.id);
+    const xp = db.solveRoomQuestion(req.user.id, room.id, step.id, step.xp, !replay);
+    const { done, bonus } = completion(room, req.user.id, db.getRoomLevel(req.user.id, room.id), roomState(room, req.user.id));
     const user = db.getUserById(req.user.id);
     user.rank = db.getUserRank(user.id);
     delete user.token_version;
-    return { correct: true, xp, bonus, user };
+    return { correct: true, xp, bonus, replay, finished: done ? { ...done.run, bestTier: done.tier, bestPoints: done.points } : null, user };
 }
 
 router.post('/:id/answer', (req, res) => {
