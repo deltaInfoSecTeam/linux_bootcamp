@@ -40,10 +40,13 @@ window.addEventListener("unhandledrejection", function(event) {
         const p = origFetch(input, init);
         if (!isApi(input)) return p;
         return p.then(res => {
-            if (res.type === 'opaqueredirect' || (res.redirected && new URL(res.url).origin !== location.origin)) checkSession();
+            if (res.type === 'opaqueredirect' || res.status === 401 || (res.redirected && new URL(res.url).origin !== location.origin)) checkSession();
             return res;
         }, err => { checkSession(); throw err; });
     };
+    // Auch beim Laden prüfen: Liefert der Cache die App, obwohl die Anmeldung abgelaufen ist,
+    // führt das Neuladen zur Anmeldeseite statt zu einer halb geladenen App.
+    checkSession();
 })();
 
 // Service Worker Registrierung für PWA / Offline
