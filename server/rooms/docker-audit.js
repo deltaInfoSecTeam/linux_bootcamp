@@ -296,7 +296,7 @@ Für eine Prüfung ist das ein Befund für sich. Ein Prüfkonto braucht nur Lese
                     hint: 'Docker hat einen Unterbefehl, der genauso heißt wie das, was du suchst. Ohne Bindestriche.',
                     hint2: 'Der Befehl ist sudo docker und dahinter das englische Wort für Version, klein geschrieben.',
                     deepDive: `### 1. tl;dr
-\`docker version\` zeigt zwei Versionen: die des Clients (des Befehls \`docker\`) und die des Servers (des Daemons \`dockerd\`). Für die Sicherheit zählt die Version des Servers.
+\`docker version\` zeigt zwei Versionen: die des Clients (des Befehls \`docker\`) und die des Servers (des Daemons \`dockerd\`). Für die Sicherheit zählen beide, schwerer wiegt der Server.
 ---
 > **Tux-Ansage:** Zwei Zahlen, zwei Programme: Wer nur eine liest, prüft das falsche.
 ---
@@ -364,22 +364,22 @@ Auf diese Spalten achtest du:
             steps: [
                 {
                     id: 's4', type: 'finding', xp: 50, ref: 's2',
-                    prompt: 'Prüfe in eolstat, ob die Server-Version aus docker version noch Support hat. Was ist hier das Problem?',
+                    prompt: 'Prüfe in eolstat, ob Client- und Server-Version aus docker version noch Support haben. Was ist hier das Problem?',
                     eolstat: { path: '#ctr/docker-engine', label: 'Docker Engine', excerpt: OUT.eol },
                     choices: [
                         'Client und Server sprechen unterschiedliche API-Versionen, deshalb schlagen Befehle fehl.',
-                        'Der Daemon läuft mit 20.10.24, einer alten Hauptversion ohne Sicherheitsupdates.',
+                        'Server 20.10.24 und Client 24.0.7 stammen aus Zweigen ohne Support, Sicherheitsupdates kommen keine mehr.',
                         'Die Community-Edition darf auf Servern nicht eingesetzt werden.',
-                        'Kein Problem, der Client ist aktuell und das reicht.'
+                        'Kein Problem, der Client ist neuer als der Server und gleicht das aus.'
                     ],
                     correct: 1,
                     keywords: [['veralt', 'zu alt', 'alte version', 'alte haupt', 'eol', 'end of life', 'support', 'sicherheitsupdate', 'update', 'patch']],
-                    hint: 'Such in eolstat den Zweig 20.10 und lies seinen Status. Was bedeutet „Kein Support“ für neue Sicherheitslücken?',
-                    hint2: 'Der Zweig 20.10 bekommt seit Dezember 2023 keine Updates mehr. Offene Lücken bleiben offen.',
+                    hint: 'Such in eolstat die Zweige beider Versionen, 20.10 und 24.0, und lies ihren Status. Was bedeutet „Kein Support“ für neue Sicherheitslücken?',
+                    hint2: 'Der Zweig 20.10 hat seit Dezember 2023 keinen Support mehr, der Zweig 24.0 seit Juni 2024. Offene Lücken bleiben in beiden offen.',
                     deepDive: `### 1. tl;dr
-Der Daemon läuft mit Docker 20.10. Diese Version bekommt keine Sicherheitsupdates mehr. Maßgeblich ist der Server, denn er führt die Container aus. Ein aktueller Client ändert daran nichts.
+Beide Teile laufen mit Versionen ohne Support: der Daemon mit 20.10, der Client mit 24.0. Schwerer wiegt der Server, denn er führt die Container aus. Ein neuerer Client macht einen alten Daemon nicht sicher, und hier ist auch der Client schon veraltet.
 ---
-> **Tux-Ansage:** Ein frischer Lack am Client macht den rostigen Motor nicht neu.
+> **Tux-Ansage:** Neuer Lack macht keinen rostigen Motor neu. Und hier ist auch der Lack schon abgelaufen.
 ---
 ### 2. Deep Dive
 Lücken im Daemon und in der Runtime wirken sich direkt auf die Isolation aus, etwa bei Ausbrüchen über runc. Solche Fehler werden nur in gepflegten Versionen behoben.
@@ -387,8 +387,9 @@ Lücken im Daemon und in der Runtime wirken sich direkt auf die Isolation aus, e
 Prüfen:
 
 \`\`\`
+docker --version                                       # Client, braucht kein root
 sudo docker version --format '{{.Server.Version}}'
-apt-cache policy docker-ce docker.io     # woher stammt das Paket?
+apt-cache policy docker-ce docker-ce-cli docker.io     # woher stammen die Pakete?
 \`\`\`
 
 Es gibt zwei Quellen für das Paket:
@@ -396,8 +397,8 @@ Es gibt zwei Quellen für das Paket:
 - **docker-ce:** kommt aus Dockers eigenem Repository und folgt dessen Support-Zeitraum.
 - **docker.io:** kommt aus der Distribution. Manche Distributionen spielen Sicherheitsfixes in ältere Versionen zurück (Backport). Ob das der Fall ist, steht in den Sicherheitshinweisen der Distribution.
 
-Empfehlung für den Bericht: den Daemon auf eine gepflegte Version heben. Vorher in einer Testumgebung prüfen, ob die Container damit laufen.`,
-                    finding: { level: 'BEFUND', text: 'Der Daemon läuft mit **20.10.24**. Laut eolstat hat der Zweig 20.10 seit dem 10.12.2023 keinen Support mehr: bekannte Lücken bleiben offen, neue werden nicht mehr behoben. Maßgeblich ist immer der Server, denn er läuft als root und führt die Container aus.' }
+Empfehlung für den Bericht: Daemon und Client auf einen gepflegten Zweig heben, am besten gemeinsam aus derselben Quelle (bei docker-ce die Pakete docker-ce und docker-ce-cli). Vorher in einer Testumgebung prüfen, ob die Container damit laufen.`,
+                    finding: { level: 'BEFUND', text: 'Der Daemon läuft mit **20.10.24**, der Client mit **24.0.7**. Laut eolstat haben beide Zweige keinen Support mehr (20.10 seit dem 10.12.2023, 24.0 seit dem 08.06.2024): bekannte Lücken bleiben offen, neue werden nicht mehr behoben. Schwerer wiegt der Server, denn er läuft als root und führt die Container aus.' }
                 },
                 {
                     id: 's5', type: 'finding', xp: 50, ref: 's3',
