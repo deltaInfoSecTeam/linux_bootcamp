@@ -45,6 +45,17 @@ Server: Docker Engine - Community
   Version:          0.19.0
   GitCommit:        de40ad0`,
 
+    eol: String.raw`eolstat · Docker Engine
+
+ZWEIG   STATUS                 SUPPORT BIS   LETZTE VERSION
+29      Voller Support         -             29.10.0
+28      Kein Support           13.05.2026    28.5.2
+25.0    Kein Support           04.12.2026    25.0.18
+24.0    Kein Support           08.06.2024    24.0.9
+20.10   Kein Support           10.12.2023    20.10.27
+
+Kein Support: keine Updates mehr.
+Gefährdung hoch, keine Patches.`,
     ps: String.raw`CONTAINER ID   IMAGE                 COMMAND                  CREATED       STATUS       PORTS                                       NAMES
 3f9c2a7d1b4e   nginx:1.25-alpine     "/docker-entrypoint.…"   12 days ago   Up 12 days   80/tcp, 0.0.0.0:443->8443/tcp               web
 a81e55c09d23   shop:latest           "node server.js"         12 days ago   Up 12 days   3000/tcp                                    app
@@ -353,7 +364,8 @@ Auf diese Spalten achtest du:
             steps: [
                 {
                     id: 's4', type: 'finding', xp: 50, ref: 's2',
-                    prompt: 'Schau auf die Ausgabe von docker version. Was ist hier das Problem?',
+                    prompt: 'Prüfe in eolstat, ob die Server-Version aus docker version noch Support hat. Was ist hier das Problem?',
+                    eolstat: { path: '#ctr/docker-engine', label: 'Docker Engine', excerpt: OUT.eol },
                     choices: [
                         'Client und Server sprechen unterschiedliche API-Versionen, deshalb schlagen Befehle fehl.',
                         'Der Daemon läuft mit 20.10.24, einer alten Hauptversion ohne Sicherheitsupdates.',
@@ -362,8 +374,8 @@ Auf diese Spalten achtest du:
                     ],
                     correct: 1,
                     keywords: [['veralt', 'zu alt', 'alte version', 'alte haupt', 'eol', 'end of life', 'support', 'sicherheitsupdate', 'update', 'patch']],
-                    hint: 'Vergleiche die Version unter „Server“ mit der unter „Client“. Welche davon führt die Container aus?',
-                    hint2: 'Unter „Server“ steht 20.10.x. Diese Linie ist seit Ende 2023 aus dem Support. Was heißt das für Sicherheitslücken?',
+                    hint: 'Such in eolstat den Zweig 20.10 und lies seinen Status. Was bedeutet „Kein Support“ für neue Sicherheitslücken?',
+                    hint2: 'Der Zweig 20.10 bekommt seit Dezember 2023 keine Updates mehr. Offene Lücken bleiben offen.',
                     deepDive: `### 1. tl;dr
 Der Daemon läuft mit Docker 20.10. Diese Version bekommt keine Sicherheitsupdates mehr. Maßgeblich ist der Server, denn er führt die Container aus. Ein aktueller Client ändert daran nichts.
 ---
@@ -385,7 +397,7 @@ Es gibt zwei Quellen für das Paket:
 - **docker.io:** kommt aus der Distribution. Manche Distributionen spielen Sicherheitsfixes in ältere Versionen zurück (Backport). Ob das der Fall ist, steht in den Sicherheitshinweisen der Distribution.
 
 Empfehlung für den Bericht: den Daemon auf eine gepflegte Version heben. Vorher in einer Testumgebung prüfen, ob die Container damit laufen.`,
-                    finding: { level: 'BEFUND', text: 'Der Daemon läuft mit **20.10.24** und liegt damit mehrere Hauptversionen hinter dem Client. Diese Linie bekommt keine Sicherheitsupdates mehr. Maßgeblich ist immer der Server, denn er läuft als root und führt die Container aus.' }
+                    finding: { level: 'BEFUND', text: 'Der Daemon läuft mit **20.10.24**. Laut eolstat hat der Zweig 20.10 seit dem 10.12.2023 keinen Support mehr: bekannte Lücken bleiben offen, neue werden nicht mehr behoben. Maßgeblich ist immer der Server, denn er läuft als root und führt die Container aus.' }
                 },
                 {
                     id: 's5', type: 'finding', xp: 50, ref: 's3',

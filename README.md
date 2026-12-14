@@ -205,6 +205,7 @@ Eigene Fragen liegen in der Datenbank (`data/bootcamp.db`) und gelten für alle 
 - **Entfernen** gilt für alle: Eigene Fragen eines Moduls oder Kapitels werden gelöscht, eingebaute ausgeblendet. „Alle wieder einblenden“ unter Import / Export macht das Ausblenden rückgängig.
 - **Offline:** Die App speichert die zentralen Fragen bei jeder Verbindung im Gerät. Ohne Verbindung spielt sie mit diesem Stand weiter; beim nächsten Online-Start wird er aktualisiert.
 - Fragen, die früher nur im Browser eines Admins lagen, übernimmt „Für alle übernehmen“ unter Import / Export einmalig in die Datenbank.
+- **Versionsprüfung in Räumen:** Mit `EOLSTAT_URL` in `.env` (z. B. `https://eolstat.example.org`) verlinken Befund-Schritte zum passenden Produkt in eolstat. Ohne den Wert zeigen sie einen festen Auszug, die App bleibt eigenständig.
 
 ### Daten & Secrets
 

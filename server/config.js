@@ -75,6 +75,9 @@ const config = {
     LAUNCHER_MANAGED: process.env.LAUNCHER_MANAGED === '1',
     LAUNCHER_URL: /^https:\/\/[a-z0-9.-]+\/?$/i.test(process.env.LAUNCHER_URL || '') ? process.env.LAUNCHER_URL : '',
 
+    // Optional: Adresse von eolstat. Räume verlinken dann dorthin, sonst zeigen sie einen festen Auszug
+    EOLSTAT_URL: /^https:\/\/[a-z0-9.-]+(:\d+)?\/?$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/i.test(process.env.EOLSTAT_URL || '') ? process.env.EOLSTAT_URL.replace(/\/+$/, '') : '',
+
     // Kommagetrennte Liste fremder Origins, die die API nutzen dürfen (Standard: keine)
     ALLOWED_ORIGINS: (process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean),
 
