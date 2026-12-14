@@ -64,8 +64,9 @@ function bindEvents() {
         // Hide difficulty selection in exam mode
         document.getElementById('diff-auto').parentElement.parentElement.style.display = 'none';
         
-        // Pick exactly 24 random questions
-        const shuffled = [...QUESTIONS].sort(() => 0.5 - Math.random());
+        // Bis zu 24 zufällige Fragen: alle Lektionen oder nur die gewählte (Modul oder Kapitel)
+        const pool = state.selectedCategories.has('all') ? QUESTIONS : QUESTIONS.filter(q => state.selectedCategories.has(q.category));
+        const shuffled = [...pool].sort(() => 0.5 - Math.random());
         state.filteredQuestions = shuffled.slice(0, Math.min(24, shuffled.length));
         state.currentIndex = 0;
         
@@ -642,6 +643,7 @@ async function init() {
     
     bindEvents();
     initSpeechRecognition();
+    if (typeof initNav === 'function') initNav();
     
     // Start Session Timer
     state.sessionStartTime = Date.now();
@@ -935,6 +937,7 @@ function finishExam() {
     
     document.getElementById('exam-result-percent').textContent = percent + '%';
     document.getElementById('exam-result-points').textContent = pts;
+    document.getElementById('exam-result-max').textContent = maxPts;
     
     let grade = '6';
     let gradeText = 'Ungenügend';
@@ -1021,7 +1024,7 @@ document.addEventListener('DOMContentLoaded', () => {
             
             let text = "--- Auswertung Examen ---\n\n";
             text += "Note: " + document.getElementById('exam-result-grade').textContent + " (" + document.getElementById('exam-result-grade-text').textContent + ")\n";
-            text += "Punkte: " + document.getElementById('exam-result-points').textContent + " / 24\n\n";
+            text += "Punkte: " + document.getElementById('exam-result-points').textContent + " / " + state.filteredQuestions.length + "\n\n";
             text += "--- Alle Antworten des Examens ---\n\n";
             
             state.examMistakes.forEach(m => {

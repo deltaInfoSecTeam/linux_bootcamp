@@ -2078,3 +2078,36 @@ body.is-admin .admin-only { display: block !important; }
 @media (max-width: 600px) {
     .room-mission, .room-task, .room-tile, .room-report { padding: 18px 16px; }
 }
+
+/* Seitenleiste im Terminal-Stil: $ path, $ config, $ ai --key, $ whoami, Admin */
+.app-layout.dis-layout { grid-template-columns: clamp(300px, 24vw, 420px) minmax(0, 1fr); }
+.app-sidebar .sidebar-section h2 { text-transform: none; letter-spacing: 0.04em; }
+.train-nav { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-family: var(--dis-font-mono); font-size: 0.85rem; }
+.train-mode > summary, .train-group > summary { cursor: pointer; list-style: none; color: var(--dis-text-2); }
+.train-mode > summary::-webkit-details-marker, .train-group > summary::-webkit-details-marker { display: none; }
+.train-mode > summary { padding: 6px 8px; border-radius: var(--radius-md); }
+.train-mode > summary:hover, .train-mode[open] > summary { color: var(--dis-matrix); background: var(--dis-surface-hover); }
+/* offenes Verzeichnis bekommt den Schrägstrich wie bei ls -F */
+.train-mode[open] > summary::after, .train-group[open] > summary::after { content: '/'; color: var(--dis-text-3); }
+.train-list { display: flex; flex-direction: column; padding: 4px 0 6px; margin-left: 14px; }
+.train-group > summary { padding: 4px 6px 4px 20px; }
+.train-group > summary:hover, .train-group[open] > summary { color: var(--dis-matrix); }
+/* tree-Äste: senkrechter Strich je Eintrag, waagrechter Ast als Hintergrund */
+.train-list > .train-item, .train-list > .train-group, .train-group > .train-item {
+    position: relative;
+    background-image: linear-gradient(var(--dis-border), var(--dis-border));
+    background-repeat: no-repeat;
+    background-size: 14px 1px;
+    background-position: 0 calc(4px + 0.65em);
+}
+.train-list > .train-item::before, .train-list > .train-group::before, .train-group > .train-item::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid var(--dis-border);
+}
+.train-list > :last-child::before, .train-group > .train-item:last-child::before { bottom: auto; height: calc(4px + 0.65em); }
+.train-group > .train-item { margin-left: 20px; width: calc(100% - 20px); }
+.train-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; text-align: left; background-color: transparent; border: 1px solid transparent; border-radius: var(--radius-md); color: var(--dis-text-2); font: inherit; padding: 4px 6px 4px 20px; cursor: pointer; }
+.train-item:hover { color: var(--dis-text); background-color: var(--dis-surface-hover); }
+.train-item.active { color: var(--dis-matrix); border-color: var(--dis-matrix-dim); background-color: color-mix(in srgb, var(--dis-matrix) 10%, transparent); }
+.train-item.active::after { content: '<'; margin-left: auto; }
+.train-tag { font-size: 0.7rem; color: var(--dis-gold); white-space: nowrap; }
+.train-hint { padding: 4px 6px 4px 20px; color: var(--dis-text-3); font-size: 0.8rem; }
