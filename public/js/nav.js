@@ -5,7 +5,7 @@
     const LAST_KEY = 'bootcamp_last';
     const MODES = [
         { mode: 'quiz', label: '> quiz --lesson', btn: 'mode-quiz' },
-        { mode: 'flashcard', label: '> man', btn: 'mode-flashcard' },
+        { mode: 'flashcard', label: '> learn --cards', btn: 'mode-flashcard' },
         { mode: 'exam', label: '> exam --final', btn: 'mode-exam' }
     ];
     let current = { mode: 'quiz', lesson: 'all' };
