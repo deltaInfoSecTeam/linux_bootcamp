@@ -2110,4 +2110,9 @@ body.is-admin .admin-only { display: block !important; }
 .train-item.active { color: var(--dis-matrix); border-color: var(--dis-matrix-dim); background-color: color-mix(in srgb, var(--dis-matrix) 10%, transparent); }
 .train-item.active::after { content: '<'; margin-left: auto; }
 .train-tag { font-size: 0.7rem; color: var(--dis-gold); white-space: nowrap; }
+.train-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.train-mission { color: var(--dis-text-3); }
+.team-mark { flex: none; width: 13px; height: 13px; margin-right: -4px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.team-mark.team-red { color: var(--dis-danger); }
+.team-mark.team-blue { color: var(--dis-info); }
 .train-hint { padding: 4px 6px 4px 20px; color: var(--dis-text-3); font-size: 0.8rem; }

@@ -78,7 +78,7 @@
         d.setAttribute('name', 'train');
         d.dataset.mode = 'rooms';
         const s = document.createElement('summary');
-        s.textContent = '> rooms';
+        s.textContent = '> audit-rooms';
         d.appendChild(s);
         const list = document.createElement('div');
         list.className = 'train-list';
@@ -86,6 +86,29 @@
         d.appendChild(list);
         d.addEventListener('toggle', () => { if (d.open) loadRooms(); });
         return d;
+    }
+
+    // Team-Kennzeichen: Fadenkreuz = Red Team (Angriff), Schild = Blue Team (Verteidigung).
+    // Pfade aus Tabler Icons (MIT), eingebettet, weil JetBrains Mono diese Zeichen nicht hat.
+    const TEAM_ICON = {
+        red: { label: 'Red Team', path: 'M4 8v-2a2 2 0 0 1 2 -2h2M4 16v2a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v2M16 20h2a2 2 0 0 0 2 -2v-2M9 12h6M12 9v6' },
+        blue: { label: 'Blue Team', path: 'M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3' }
+    };
+
+    // Raumeintrag ohne Wiederholung: "debian facettenauge" statt "Debian-Audit: Mission Facettenauge"
+    function roomItem(r) {
+        const b = item('', { room: r.id }, 'train-sub');
+        const team = TEAM_ICON[r.team];
+        b.title = r.title + (team ? ' (' + team.label + ')' : '');
+        if (team) {
+            b.insertAdjacentHTML('beforeend', `<svg class="team-mark team-${r.team}" viewBox="0 0 24 24" aria-hidden="true"><path d="${team.path}"/></svg>`);
+        }
+        const name = document.createElement('span');
+        name.className = 'train-name';
+        name.textContent = r.nav + ' ';
+        if (r.mission) { const m = document.createElement('span'); m.className = 'train-mission'; m.textContent = r.mission; name.appendChild(m); }
+        b.appendChild(name);
+        return b;
     }
 
     async function loadRooms() {
@@ -122,7 +145,7 @@
                     let tag = '';
                     if (r.badge) tag = (r.tier || 'gold').toUpperCase();
                     if (r.level && r.solved < r.total) tag = r.solved + '/' + r.total;
-                    const b = item(r.title, { room: r.id }, 'train-sub');
+                    const b = r.nav ? roomItem(r) : item(r.title, { room: r.id }, 'train-sub');
                     if (tag) { const t = document.createElement('span'); t.className = 'train-tag'; t.textContent = tag; b.appendChild(t); }
                     g.appendChild(b);
                 });
