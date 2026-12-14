@@ -47,8 +47,10 @@ function roomState(room, userId) {
 }
 
 function publicStep(step, p, unlocked, level) {
-    const out = { id: step.id, type: step.type, prompt: step.prompt, xp: step.xp, ref: step.ref || null, unlocked, solved: !!p?.solved_at, hintUsed: !!p?.hint_used };
-    if (p?.hint_used) out.hint = step.hint;
+    const stage = p?.hint_used || 0;
+    const out = { id: step.id, type: step.type, prompt: step.prompt, xp: step.xp, ref: step.ref || null, unlocked, solved: !!p?.solved_at, stage };
+    if (!p?.solved_at) out.hints = [step.hint, step.hint2].slice(0, Math.min(stage, 2));
+    if (p?.solved_at && stage >= 3) out.deepDive = step.deepDive;
     if (step.type === 'finding' && unlocked && level === 'leicht') out.choices = step.choices;
     if (p?.solved_at) {
         if (step.type === 'cmd') Object.assign(out, { command: step.display, output: step.output, note: step.note });
@@ -102,7 +104,7 @@ function findOpenStep(req, res) {
     if (!step) { res.status(400).json({ error: 'Unbekannter Schritt' }); return null; }
     if (s.prog.get(step.id)?.solved_at) { res.status(409).json({ error: 'Schritt bereits gelöst' }); return null; }
     if (step.id !== s.nextId) { res.status(403).json({ error: 'Erst den vorherigen Schritt lösen' }); return null; }
-    return { room, step, level };
+    return { room, step, level, stage: s.prog.get(step.id)?.hint_used || 0 };
 }
 
 function solve(req, room, step) {
@@ -143,12 +145,29 @@ router.post('/:id/answer', (req, res) => {
     res.json({ ...solve(req, room, step), finding: step.finding, solution: step.choices[step.correct] });
 });
 
+// Tipp 1, dann Tipp 2; auf Stufe schwer gibt es keine Tipps
 router.post('/:id/hint', (req, res) => {
     const found = findOpenStep(req, res);
     if (!found) return;
-    if (found.level === 'schwer') return res.status(403).json({ error: 'Auf Stufe schwer gibt es keine Tipps' });
-    db.markRoomHint(req.user.id, found.room.id, found.step.id);
-    res.json({ hint: found.step.hint });
+    const { room, step, level, stage } = found;
+    if (level === 'schwer') return res.status(403).json({ error: 'Auf Stufe schwer gibt es keine Tipps' });
+    if (stage >= 2) return res.status(409).json({ error: 'Alle Tipps sind schon aufgedeckt' });
+    db.markRoomHint(req.user.id, room.id, step.id, stage + 1);
+    res.json({ hint: stage === 0 ? step.hint : step.hint2 });
+});
+
+// Musterlösung: löst den Schritt für 0 XP und zeigt den Deep Dive.
+// Auf leicht und mittel erst nach beiden Tipps, auf schwer jederzeit.
+router.post('/:id/solution', (req, res) => {
+    const found = findOpenStep(req, res);
+    if (!found) return;
+    const { room, step, level, stage } = found;
+    if (level !== 'schwer' && stage < 2) return res.status(403).json({ error: 'Erst beide Tipps ansehen' });
+    db.markRoomHint(req.user.id, room.id, step.id, 3);
+    const extra = step.type === 'cmd'
+        ? { command: step.display, output: step.output, note: step.note }
+        : { finding: step.finding, solution: step.choices[step.correct] };
+    res.json({ ...solve(req, room, step), ...extra, revealed: true, deepDive: step.deepDive });
 });
 
 module.exports = router;

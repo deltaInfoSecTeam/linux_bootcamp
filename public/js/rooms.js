@@ -149,14 +149,24 @@
     const promptLine = () => `<div class="dis-term-line">┌──(<span class="dis-term-user">${esc(room.user)}㉿${esc(room.host)}</span>)-[<span class="dis-term-path">~</span>]</div>`;
     const cmdLine = (cmd) => `<div class="dis-term-line"><span class="dis-term-hash">└─$</span> <span class="dis-term-cmd">${esc(cmd)}</span></div>`;
     const term = (inner, cls = '') => `<div class="dis-term room-term ${cls}"><div class="dis-term-head"><span class="dis-term-title">${esc(room.user)}@${esc(room.host)}: ~</span></div><div class="dis-term-body">${inner}</div></div>`;
-    const xpLabel = (s) => `<span class="room-xp">${s.hintUsed ? Math.floor(s.xp / 2) : s.xp} XP</span>`;
-    const hintBtn = (s) => room.level === 'schwer' ? '' : `<button type="button" class="btn-secondary room-hint" ${s.hintUsed ? 'disabled' : ''} title="Ein Tipp halbiert die XP dieses Schritts">Tipp</button>`;
-    const hintText = (s) => s.hint ? `<div class="dis-alert dis-alert--info room-hinttext"><span><span class="dis-mark dis-mark--info">TIPP</span> ${esc(s.hint)}</span></div>` : '';
+    // XP-Anteil je Hilfe-Stufe: ohne Hilfe, Tipp 1, Tipp 2, Musterlösung
+    const XP_FACTOR = [1, 0.5, 0.25, 0];
+    const xpLabel = (s) => `<span class="room-xp">${Math.floor(s.xp * XP_FACTOR[Math.min(s.stage || 0, 3)])} XP</span>`;
+    // Ein Hilfe-Knopf, der weiterzählt: Tipp 1, Tipp 2, Musterlösung. Auf schwer nur die Musterlösung.
+    function hintBtn(s) {
+        const stage = room.level === 'schwer' ? 2 : (s.stage || 0);
+        if (stage >= 2) return `<button type="button" class="btn-secondary room-hint" data-act="solution" title="Löst den Schritt für 0 XP und erklärt ihn ausführlich">Musterlösung (0 XP)</button>`;
+        const title = stage === 0 ? 'Tipp 1 halbiert die XP dieses Schritts' : 'Tipp 2 lässt ein Viertel der XP übrig';
+        return `<button type="button" class="btn-secondary room-hint" data-act="hint" title="${title}">Tipp ${stage + 1}</button>`;
+    }
+    const hintText = (s) => (s.hints || []).map((h, i) => `<div class="dis-alert dis-alert--info room-hinttext"><span><span class="dis-mark dis-mark--info">TIPP ${i + 1}</span> ${esc(h)}</span></div>`).join('');
+    const revealedMark = `<span class="dis-mark dis-mark--warn">MUSTERLÖSUNG</span>`;
+    const deepDive = (md, open) => md ? `<details class="room-deepdive"${open ? ' open' : ''}><summary>Vertiefung</summary><div class="dis-prose dis-prose--read">${parseMarkdown(md)}</div></details>` : '';
 
     function renderStep(s) {
         if (s.type === 'cmd') {
-            if (s.solved) return `<div class="room-step room-step--done"><div class="room-ask room-ask--done">${esc(s.prompt)}</div>
-                ${term(promptLine() + cmdLine(s.command) + `<pre class="dis-term-out room-out">${esc(s.output)}</pre>`, 'room-term--ok')}</div>`;
+            if (s.solved) return `<div class="room-step room-step--done"><div class="room-ask room-ask--done">${s.deepDive ? revealedMark + ' ' : ''}${esc(s.prompt)}</div>
+                ${term(promptLine() + cmdLine(s.command) + `<pre class="dis-term-out room-out">${esc(s.output)}</pre>`, 'room-term--ok')}${deepDive(s.deepDive)}</div>`;
             return `<form class="room-step room-current" data-step="${esc(s.id)}" data-type="cmd">
                 <div class="room-ask">${esc(s.prompt)} ${xpLabel(s)}</div>
                 ${term(`<div class="room-near"></div>${promptLine()}<div class="dis-term-input"><span class="dis-term-hash">└─$</span><textarea class="room-cmd" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" aria-label="Kommando eingeben" placeholder="Kommando eingeben, Enter führt aus"></textarea></div>`, 'room-term--input')}
@@ -164,7 +174,7 @@
                 ${hintText(s)}<div class="room-feedback"></div>
             </form>`;
         }
-        if (s.solved) return `<div class="room-step room-step--done"><div class="room-ask room-ask--done">${esc(s.prompt)}</div>${finding(s.finding)}</div>`;
+        if (s.solved) return `<div class="room-step room-step--done"><div class="room-ask room-ask--done">${s.deepDive ? revealedMark + ' ' : ''}${esc(s.prompt)}</div>${finding(s.finding)}${deepDive(s.deepDive)}</div>`;
         const input = room.level === 'leicht'
             ? `<div class="room-choices">${s.choices.map((c, i) => `<button type="button" class="room-choice" data-i="${i}"><span class="room-choice-key">${'ABCD'[i]}</span><span>${esc(c)}</span></button>`).join('')}</div>`
             : `<textarea class="room-text" rows="4" maxlength="300" spellcheck="false" aria-label="Befund beschreiben" placeholder="Beschreibe das Problem in einem Satz. Strg+Enter prüft."></textarea>
@@ -186,7 +196,7 @@
         const form = box.querySelector('form.room-current');
         if (!form) return;
         const hb = form.querySelector('.room-hint');
-        if (hb) hb.onclick = () => hint(form.dataset.step);
+        if (hb) hb.onclick = () => hb.dataset.act === 'solution' ? solution(form) : hint(form.dataset.step);
         form.onsubmit = (ev) => { ev.preventDefault(); const f = form.querySelector('input, textarea'); if (f) submit(form, f.value.trim()); };
         const ta = form.querySelector('textarea');
         // Kommando: Enter führt aus. Befund: Strg+Enter prüft, Enter macht eine neue Zeile.
@@ -221,7 +231,7 @@
                 form.querySelector('.room-near').innerHTML = promptLine() + cmdLine(answer) + `<pre class="dis-term-out room-out">${esc(r.output)}</pre>`;
                 feedback(form, `<div class="dis-alert dis-alert--warn"><span><span class="dis-mark dis-mark--warn">FAST</span> Das Kommando läuft, zeigt aber nicht alles, was gesucht ist.</span><span class="room-muted">${esc(r.note)}</span></div>`);
             } else {
-                feedback(form, `<div class="dis-alert dis-alert--fail"><span><span class="dis-mark dis-mark--fail">FALSCH</span> Falsches Kommando: <code>${esc(answer)}</code></span><span class="room-muted">Lies die Frage noch einmal. Mit „Tipp“ bekommst du einen Hinweis.</span></div>`);
+                feedback(form, `<div class="dis-alert dis-alert--fail"><span><span class="dis-mark dis-mark--fail">FALSCH</span> Falsches Kommando: <code>${esc(answer)}</code></span><span class="room-muted">Lies die Frage noch einmal.${room.level === 'schwer' ? '' : ' Mit „Tipp“ bekommst du einen Hinweis.'}</span></div>`);
             }
             inp.value = '';
             shake(form.querySelector('.room-term'));
@@ -241,11 +251,13 @@
             const t = form.querySelector('.room-term'); t.classList.remove('room-term--input'); t.classList.add('room-term--ok');
             form.querySelector('.room-actions').remove();
             const h = form.querySelector('.room-hinttext'); if (h) h.remove();
-            feedback(form, `<div class="room-correct"><div><span class="dis-mark dis-mark--ok">OK</span> <strong>Richtiges Kommando.</strong> <span class="room-xp">+${r.xp} XP</span></div><p>${esc(r.note)}</p>${next}</div>`);
+            const head = r.revealed ? `${revealedMark} <strong>So lautet das Kommando.</strong>` : `<span class="dis-mark dis-mark--ok">OK</span> <strong>Richtiges Kommando.</strong>`;
+            feedback(form, `<div class="room-correct"><div>${head} <span class="room-xp">+${r.xp} XP</span></div><p>${esc(r.note)}</p>${deepDive(r.deepDive, true)}${next}</div>`);
         } else {
             form.querySelectorAll('.room-choice, .room-text, .room-actions, .room-hinttext').forEach(el => el.remove());
-            const sol = room.level === 'leicht' ? '' : `<p class="room-muted"><strong>Musterantwort:</strong> ${esc(r.solution)}</p>`;
-            feedback(form, `<div class="room-correct"><div><span class="dis-mark dis-mark--ok">OK</span> <strong>Richtig erkannt.</strong> <span class="room-xp">+${r.xp} XP</span></div>${sol}${finding(r.finding)}${next}</div>`);
+            const sol = room.level === 'leicht' && !r.revealed ? '' : `<p class="room-muted"><strong>Musterantwort:</strong> ${esc(r.solution)}</p>`;
+            const head = r.revealed ? `${revealedMark} <strong>Das ist der Befund.</strong>` : `<span class="dis-mark dis-mark--ok">OK</span> <strong>Richtig erkannt.</strong>`;
+            feedback(form, `<div class="room-correct"><div>${head} <span class="room-xp">+${r.xp} XP</span></div>${sol}${finding(r.finding)}${deepDive(r.deepDive, true)}${next}</div>`);
         }
         form.classList.remove('room-current');
         const btn = form.querySelector('.room-next');
@@ -261,6 +273,21 @@
         return `<section class="room-report"><h3>Prüfbericht ${esc(room.host)}</h3>
             <p class="room-muted">${count('BEFUND')} ${count('BEFUND') === 1 ? 'Befund' : 'Befunde'}, ${count('PRÜFEN')} zu prüfen, ${count('OK')} in Ordnung. Sortiert nach Dringlichkeit.</p>
             ${list.map(finding).join('')}</section>`;
+    }
+
+    // Musterlösung: Schritt gilt als gelöst, gibt aber keine XP
+    async function solution(form) {
+        if (form.dataset.busy) return;
+        if (!confirm('Musterlösung aufdecken? Der Schritt zählt dann als gelöst, bringt aber 0 XP.')) return;
+        form.dataset.busy = '1';
+        try {
+            const r = await api(`/${room.id}/solution`, { stepId: form.dataset.step });
+            currentUser = r.user;
+            try { localStorage.setItem('bootcamp_offline_user', JSON.stringify(r.user)); } catch (e) { /* ohne Speicher weiter */ }
+            updateUserUI(r.user, r.user.xp);
+            right(form, r);
+        } catch (e) { showToast(e.message, 'error'); }
+        finally { delete form.dataset.busy; }
     }
 
     async function hint(stepId) {

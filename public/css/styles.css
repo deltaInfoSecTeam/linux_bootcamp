@@ -2027,6 +2027,10 @@ body.is-admin .admin-only { display: block !important; }
 .room-feedback .dis-alert { display: flex; flex-direction: column; gap: 6px; line-height: 1.6; }
 .room-hinttext { margin-top: 14px; line-height: 1.6; }
 .room-correct { padding: 18px 22px !important; line-height: 1.7; }
+.room-hinttext + .room-hinttext { margin-top: 8px; }
+.room-deepdive { margin: 14px 0; border-top: 1px solid var(--dis-border, #2a3340); padding-top: 10px; }
+.room-deepdive > summary { cursor: pointer; color: var(--dis-gold, #c9a227); font-weight: 600; padding: 4px 0; }
+.room-deepdive .dis-prose { margin-top: 10px; }
 .room-correct p { margin: 10px 0 !important; }
 .room-correct .room-next { width: auto; margin: 14px 0 0; }
 
