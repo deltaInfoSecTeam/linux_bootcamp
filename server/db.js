@@ -105,6 +105,11 @@ db.exec(`
 `);
 
 // Spalten für ältere Datenbanken nachrüsten
+// Bestergebnis je Raum: Punkte 0-100, Badge-Stufe, beste Gesamt-XP (Schritte + Bonus)
+const completionColumns = db.prepare('PRAGMA table_info(room_completion)').all().map(c => c.name);
+for (const [col, def] of [['points', 'INTEGER'], ['tier', 'TEXT'], ['best_xp', 'INTEGER']]) {
+    if (!completionColumns.includes(col)) db.exec(`ALTER TABLE room_completion ADD COLUMN ${col} ${def}`);
+}
 const userColumns = db.prepare('PRAGMA table_info(users)').all().map(c => c.name);
 for (const [col, def] of [['is_admin', 'INTEGER DEFAULT 0'], ['token_version', 'INTEGER DEFAULT 0'], ['oidc_sub', 'TEXT']]) {
     if (!userColumns.includes(col)) db.exec(`ALTER TABLE users ADD COLUMN ${col} ${def}`);
@@ -245,7 +250,8 @@ module.exports = {
                     ON CONFLICT (user_id, room_id, question_id) DO UPDATE SET hint_used = MAX(hint_used, excluded.hint_used)`).run(userId, roomId, questionId, stage),
 
     // Löst eine Aufgabe genau einmal und schreibt die XP gut (eine Transaktion, kein doppeltes Gutschreiben)
-    solveRoomQuestion: db.transaction((userId, roomId, questionId, fullXp) => {
+    // count = false bei einer Wiederholung: XP zählen nur für die Wertung, Konto und Statistik bleiben
+    solveRoomQuestion: db.transaction((userId, roomId, questionId, fullXp, count = true) => {
         const row = db.prepare('SELECT hint_used, solved_at FROM room_progress WHERE user_id = ? AND room_id = ? AND question_id = ?')
             .get(userId, roomId, questionId);
         if (row?.solved_at) return 0;
@@ -255,20 +261,51 @@ module.exports = {
                     ON CONFLICT (user_id, room_id, question_id) DO UPDATE SET solved_at = excluded.solved_at, xp_awarded = excluded.xp_awarded`)
             .run(userId, roomId, questionId, xp);
         // aufgedeckte Musterlösung zählt als beantwortet, nicht als richtig
-        db.prepare('UPDATE users SET xp = xp + ?, answered_total = answered_total + 1, correct_total = correct_total + ? WHERE id = ?').run(xp, stage >= 3 ? 0 : 1, userId);
-        return xp;
+        if (count) db.prepare('UPDATE users SET xp = xp + ?, answered_total = answered_total + 1, correct_total = correct_total + ? WHERE id = ?').run(xp, stage >= 3 ? 0 : 1, userId);
+        return count ? xp : 0;
     }),
 
-    // Raum abgeschlossen: Bonus-XP genau einmal je Nutzer und Raum
-    completeRoom: db.transaction((userId, roomId, level, bonusXp) => {
-        const added = db.prepare('INSERT OR IGNORE INTO room_completion (user_id, room_id, level, bonus_xp) VALUES (?, ?, ?, ?)')
-            .run(userId, roomId, level, bonusXp).changes === 1;
-        if (added) db.prepare('UPDATE users SET xp = xp + ? WHERE id = ?').run(bonusXp, userId);
-        return added ? bonusXp : 0;
+    // Raum abgeschlossen. Erster Abschluss: Bonus-XP. Wiederholung: nur die Differenz zum
+    // bisherigen Bestwert, Badge-Stufe und Punkte werden nur besser. Mehrfacher Aufruf ändert nichts.
+    completeRoom: db.transaction((userId, roomId, level, bonusXp, points, tier, totalXp) => {
+        const row = db.prepare('SELECT points, best_xp FROM room_completion WHERE user_id = ? AND room_id = ?').get(userId, roomId);
+        if (!row) {
+            db.prepare('INSERT INTO room_completion (user_id, room_id, level, bonus_xp, points, tier, best_xp) VALUES (?, ?, ?, ?, ?, ?, ?)')
+                .run(userId, roomId, level, bonusXp, points, tier, totalXp);
+            db.prepare('UPDATE users SET xp = xp + ? WHERE id = ?').run(bonusXp, userId);
+            return bonusXp;
+        }
+        if (points > (row.points ?? -1)) {
+            db.prepare('UPDATE room_completion SET level = ?, bonus_xp = ?, points = ?, tier = ? WHERE user_id = ? AND room_id = ?')
+                .run(level, bonusXp, points, tier, userId, roomId);
+        }
+        const gain = Math.max(0, totalXp - (row.best_xp ?? totalXp));
+        if (gain) {
+            db.prepare('UPDATE room_completion SET best_xp = ? WHERE user_id = ? AND room_id = ?').run(totalXp, userId, roomId);
+            db.prepare('UPDATE users SET xp = xp + ? WHERE id = ?').run(gain, userId);
+        }
+        return gain;
+    }),
+
+    // Schritt-XP des laufenden Durchgangs (bei einer Wiederholung nur für die Wertung)
+    getRoomEarned: (userId, roomId) =>
+        db.prepare('SELECT COALESCE(SUM(xp_awarded), 0) AS xp FROM room_progress WHERE user_id = ? AND room_id = ? AND solved_at IS NOT NULL').get(userId, roomId).xp,
+
+    // Abschlüsse aus der Zeit vor den Badge-Stufen
+    listUnscoredCompletions: () =>
+        db.prepare('SELECT user_id, room_id, level, bonus_xp FROM room_completion WHERE points IS NULL').all(),
+
+    setCompletionScore: (userId, roomId, points, tier, bestXp) =>
+        db.prepare('UPDATE room_completion SET points = ?, tier = ?, best_xp = ? WHERE user_id = ? AND room_id = ?').run(points, tier, bestXp, userId, roomId),
+
+    // Raum neu spielen: Fortschritt und Stufe weg; Bestergebnis, Badge und verdiente XP bleiben
+    resetRoom: db.transaction((userId, roomId) => {
+        db.prepare('DELETE FROM room_progress WHERE user_id = ? AND room_id = ?').run(userId, roomId);
+        db.prepare('DELETE FROM room_level WHERE user_id = ? AND room_id = ?').run(userId, roomId);
     }),
 
     getRoomCompletion: (userId, roomId) =>
-        db.prepare('SELECT level, bonus_xp, completed_at FROM room_completion WHERE user_id = ? AND room_id = ?').get(userId, roomId) || null,
+        db.prepare('SELECT level, bonus_xp, points, tier, best_xp, completed_at FROM room_completion WHERE user_id = ? AND room_id = ?').get(userId, roomId) || null,
 
     // --- Inhalte (Management / Content) ---
     listContent: () => ({
