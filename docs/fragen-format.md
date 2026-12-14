@@ -5,12 +5,14 @@ Management / Content und für den KI-Generator. Wer Fragen schreibt oder prüft,
 
 ## 1. Lerneinheit und Kapitel
 
-- Eine **Lerneinheit** ist ein Modul, im Quiz-Setup eine eigene Gruppe, z. B. `git()` oder `git.grundlagen()`.
+- Eine **Lerneinheit** ist ein Modul, im Quiz-Setup eine eigene Gruppe, z. B. `git()` oder `linux.basic()`.
 - Ein **Kapitel** hat genau **drei Fragen**: eine `leicht`, eine `mittel`, eine `schwer`. So funktionieren
   „Auto-Adaptiv“ und die Schwierigkeitsknöpfe.
 - Kategorie-Namen:
   - Linux-Grundkurs: `"N. Titel"` (Gruppe `linux.basic()`)
-  - Weitere Module: `"Modul::N. Titel"`, z. B. `"Git Grundlagen::3. Änderungen festhalten"`
+  - Weitere Module: `"Modul::N. Titel"`, z. B. `"Schwachstellenanalyse::1. …"`
+  - Module mit Teilen: `"Modul::Teil::N. Titel"`, z. B. `"Git::Grundlagen::3. Änderungen festhalten"`.
+    Der Teil erscheint in der Seitenleiste als Unterordner (`git()` / `grundlagen/`), Kapitelnummern zählen je Teil ab 1.
 - **IDs** im eingebauten Katalog je Kapitel (`topicId` = N): `mittel` = N, `leicht` = 100 + N, `schwer` = 200 + N.
   Neue Kapitel bekommen die nächste freie `topicId`.
 
