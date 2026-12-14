@@ -2053,6 +2053,15 @@ body.is-admin .admin-only { display: block !important; }
 .room-warn { border-color: var(--dis-warn); background: var(--dis-gold-soft); }
 .room-warn .room-level, .room-timer.room-warn { color: var(--dis-warn); }
 .room-ok.room-finding { border-color: var(--dis-ok); background: var(--dis-ok-soft); }
+.room-finale { margin-top: 32px; }
+.room-finale .room-banner { color: var(--dis-ok); }
+.room-badge { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; border: 1px solid var(--dis-gold); border-radius: var(--dis-radius-md); padding: 18px 22px; background: var(--dis-bg-elev); }
+.room-badge-seal { font-family: var(--dis-font-mono); font-weight: 700; color: var(--dis-on-gold); background: var(--dis-gold); padding: 10px 14px; border-radius: var(--dis-radius-sm); letter-spacing: 0.08em; }
+.room-badge-body { flex: 1; min-width: 200px; }
+.room-badge-name { font-family: var(--dis-font-mono); font-size: 1.3em; font-weight: 700; color: var(--dis-gold); text-transform: uppercase; margin-bottom: 4px; }
+.room-badge-xp { font-family: var(--dis-font-mono); font-size: 1.4em; font-weight: 700; color: var(--dis-ok); text-align: right; }
+.room-badge-xp span { display: block; font-size: 0.55em; font-weight: 400; color: var(--dis-text-3, #98a4b3); }
+.room-tag--badge { color: var(--dis-gold); border-color: var(--dis-gold); }
 .room-report { margin-top: 32px; border: 1px solid var(--dis-gold); border-radius: var(--dis-radius-md); padding: 24px 28px; }
 .room-report h3 { color: var(--dis-gold); margin-top: 0; }
 .room-wrong { animation: room-shake .3s; border-color: var(--dis-danger) !important; }

@@ -54,7 +54,7 @@
                 <p class="room-lead">Ein Raum ist ein Einsatz an einem Beispielsystem. Du tippst die Kommandos, die du auch an einem echten Host eingeben würdest, und bewertest, was du siehst. Ein eigener Rechner ist nicht nötig.</p>
                 ${rooms.map(r => `<div class="room-tile" data-room="${esc(r.id)}">
                     ${banner(r)}
-                    <div class="room-tile-head"><strong>${esc(r.title)}</strong><span class="room-tag">${esc(r.difficulty)}</span><span class="room-tag">${r.timeLimitMin} Min</span>${r.level ? `<span class="room-tag room-tag--${esc(r.level)}">${esc(LEVELS[r.level].label)}</span>` : ''}</div>
+                    <div class="room-tile-head"><strong>${esc(r.title)}</strong><span class="room-tag">${esc(r.difficulty)}</span><span class="room-tag">${r.timeLimitMin} Min</span>${r.badge ? `<span class="room-tag room-tag--badge">BADGE ${esc(r.badge)}</span>` : ''}${r.level ? `<span class="room-tag room-tag--${esc(r.level)}">${esc(LEVELS[r.level].label)}</span>` : ''}</div>
                     ${r.level ? `<p>${esc(r.summary)}</p>${bar(r.solved, r.total)}
                         <button class="mode-btn active room-start">${r.solved === r.total ? 'Bericht ansehen' : 'Weitermachen'}</button>`
                     : `${briefing(r)}${levelPick()}`}
@@ -114,7 +114,7 @@
         box.innerHTML = `${header()}${bar(room.solved, room.total)}
             <details class="room-briefing-fold"><summary>Einsatz noch einmal lesen</summary>${briefing(room)}</details>
             ${room.tasks.map(renderTask).join('')}
-            ${done ? renderReport() : ''}`;
+            ${done ? renderFinale() + renderReport() : ''}`;
         wireHead();
         wireCurrent();
         updateTimer();
@@ -242,7 +242,11 @@
     function wrong(form, answer, r, choiceBtn) {
         if (form.dataset.type === 'cmd') {
             const inp = form.querySelector('textarea');
-            if (r.output) {
+            if (r.denied) {
+                // Kommando stimmt, aber ohne root-Rechte: nur die echte Fehlermeldung, Schlüsse zieht man selbst
+                form.querySelector('.room-near').innerHTML = promptLine() + cmdLine(answer) + `<pre class="dis-term-out room-out">${esc(r.output)}</pre>`;
+                feedback(form, `<div class="dis-alert dis-alert--fail"><span><span class="dis-mark dis-mark--fail">FEHLER</span> Das Kommando ist nicht durchgelaufen.</span></div>`);
+            } else if (r.output) {
                 // plausibles Kommando: echte Ausgabe zeigen, aber nicht werten
                 form.querySelector('.room-near').innerHTML = promptLine() + cmdLine(answer) + `<pre class="dis-term-out room-out">${esc(r.output)}</pre>`;
                 feedback(form, `<div class="dis-alert dis-alert--warn"><span><span class="dis-mark dis-mark--warn">FAST</span> Das Kommando läuft, zeigt aber nicht alles, was gesucht ist.</span><span class="room-muted">${esc(r.note)}</span></div>`);
@@ -268,17 +272,37 @@
             form.querySelector('.room-actions').remove();
             const h = form.querySelector('.room-hinttext'); if (h) h.remove();
             const head = r.revealed ? `${revealedMark} <strong>So lautet das Kommando.</strong>` : `<span class="dis-mark dis-mark--ok">OK</span> <strong>Richtiges Kommando.</strong>`;
-            feedback(form, `<div class="room-correct"><div>${head} <span class="room-xp">+${r.xp} XP</span></div><p>${esc(r.note)}</p>${deepDive(r.deepDive, true)}${next}</div>`);
+            feedback(form, `<div class="room-correct"><div>${head} <span class="room-xp">+${r.xp} XP</span></div>${bonusLine(r)}<p>${esc(r.note)}</p>${deepDive(r.deepDive, true)}${next}</div>`);
         } else {
             form.querySelectorAll('.room-choice, .room-text, .room-actions, .room-hinttext').forEach(el => el.remove());
             const sol = room.level === 'leicht' && !r.revealed ? '' : `<p class="room-muted"><strong>Musterantwort:</strong> ${esc(r.solution)}</p>`;
             const head = r.revealed ? `${revealedMark} <strong>Das ist der Befund.</strong>` : `<span class="dis-mark dis-mark--ok">OK</span> <strong>Richtig erkannt.</strong>`;
-            feedback(form, `<div class="room-correct"><div>${head} <span class="room-xp">+${r.xp} XP</span></div>${sol}${finding(r.finding)}${deepDive(r.deepDive, true)}${next}</div>`);
+            feedback(form, `<div class="room-correct"><div>${head} <span class="room-xp">+${r.xp} XP</span></div>${bonusLine(r)}${sol}${finding(r.finding)}${deepDive(r.deepDive, true)}${next}</div>`);
         }
         form.classList.remove('room-current');
         const btn = form.querySelector('.room-next');
         btn.onclick = () => openRoom(room.id);
         btn.focus({ preventScroll: true });
+    }
+
+    const bonusLine = (r) => r.bonus ? `<div><span class="dis-mark dis-mark--ok">ABGESCHLOSSEN</span> <strong>Raum geschafft.</strong> <span class="room-xp">+${r.bonus} Bonus-XP</span></div>` : '';
+
+    // Abschluss: Schluss-Banner wie am Anfang, dazu das Badge mit Bonus
+    function renderFinale() {
+        const c = room.completion;
+        if (!c) return '';
+        const date = new Date(c.completedAt.replace(' ', 'T') + 'Z').toLocaleDateString('de-DE');
+        return `<section class="room-finale">
+            ${banner(room.finale)}
+            <div class="room-badge">
+                <div class="room-badge-seal" aria-hidden="true">[ BADGE ]</div>
+                <div class="room-badge-body">
+                    <div class="room-badge-name">${esc(c.badge)}</div>
+                    <div class="room-muted">${esc(room.title)} auf Stufe <span class="room-tag room-tag--${esc(c.level)}">${esc(LEVELS[c.level].label)}</span> abgeschlossen am ${esc(date)}</div>
+                </div>
+                <div class="room-badge-xp">+${c.bonusXp} XP<span>Bonus</span></div>
+            </div>
+        </section>`;
     }
 
     function renderReport() {

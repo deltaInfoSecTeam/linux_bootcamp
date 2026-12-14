@@ -47,6 +47,17 @@ function roomState(room, userId) {
     return { prog, steps, solvedCount, nextId };
 }
 
+// Bonus für einen vollständig gelösten Raum, nach gewählter Stufe
+const BONUS_XP = { leicht: 100, mittel: 200, schwer: 300 };
+
+// Vergibt den Bonus, sobald alle Schritte gelöst sind (auch für Räume, die vor dem Bonus fertig waren)
+function completion(room, userId, level, s) {
+    if (!level || s.solvedCount < s.steps.length) return { done: null, bonus: 0 };
+    const bonus = db.completeRoom(userId, room.id, level, BONUS_XP[level]);
+    const c = db.getRoomCompletion(userId, room.id);
+    return { done: { badge: room.finale.badge, level: c.level, bonusXp: c.bonus_xp, completedAt: c.completed_at }, bonus };
+}
+
 function publicStep(step, p, unlocked, level) {
     const stage = p?.hint_used || 0;
     const out = { id: step.id, type: step.type, prompt: step.prompt, xp: step.xp, ref: step.ref || null, unlocked, solved: !!p?.solved_at, stage };
@@ -67,7 +78,8 @@ function publicStep(step, p, unlocked, level) {
 router.get('/', (req, res) => {
     res.json(ROOMS.map(r => {
         const s = roomState(r, req.user.id);
-        return { id: r.id, title: r.title, summary: r.summary, banner: r.banner, briefing: r.briefing, host: r.host, user: r.user, difficulty: r.difficulty, timeLimitMin: r.timeLimitMin, total: s.steps.length, solved: s.solvedCount, level: db.getRoomLevel(req.user.id, r.id) };
+        const done = db.getRoomCompletion(req.user.id, r.id);
+        return { badge: done ? r.finale.badge : null, id: r.id, title: r.title, summary: r.summary, banner: r.banner, briefing: r.briefing, host: r.host, user: r.user, difficulty: r.difficulty, timeLimitMin: r.timeLimitMin, total: s.steps.length, solved: s.solvedCount, level: db.getRoomLevel(req.user.id, r.id) };
     }));
 });
 
@@ -87,7 +99,8 @@ router.get('/:id', (req, res) => {
         // gesperrte Aufgaben zeigen nur ihren Titel
         return taskUnlocked ? { id: t.id, title: t.title, intro: t.intro, unlocked: true, steps } : { id: t.id, title: t.title, unlocked: false };
     });
-    res.json({ id: room.id, title: room.title, summary: room.summary, banner: room.banner, briefing: room.briefing, host: room.host, user: room.user, timeLimitMin: room.timeLimitMin, level, total: s.steps.length, solved: s.solvedCount, tasks });
+    const { done } = completion(room, req.user.id, level, s);
+    res.json({ completion: done, finale: done ? room.finale : null, id: room.id, title: room.title, summary: room.summary, banner: room.banner, briefing: room.briefing, host: room.host, user: room.user, timeLimitMin: room.timeLimitMin, level, total: s.steps.length, solved: s.solvedCount, tasks });
 });
 
 router.post('/:id/level', (req, res) => {
@@ -114,10 +127,11 @@ function findOpenStep(req, res) {
 
 function solve(req, room, step) {
     const xp = db.solveRoomQuestion(req.user.id, room.id, step.id, step.xp);
+    const { bonus } = completion(room, req.user.id, db.getRoomLevel(req.user.id, room.id), roomState(room, req.user.id));
     const user = db.getUserById(req.user.id);
     user.rank = db.getUserRank(user.id);
     delete user.token_version;
-    return { correct: true, xp, user };
+    return { correct: true, xp, bonus, user };
 }
 
 router.post('/:id/answer', (req, res) => {
@@ -134,6 +148,8 @@ router.post('/:id/answer', (req, res) => {
             const near = (step.near || []).find(n => n.match.test(cmd));
             return res.json(near ? { correct: false, output: near.output, note: near.note } : { correct: false });
         }
+        // Kommando stimmt, braucht aber root-Rechte: hat normCmd kein Präfix entfernt, kommt nur die echte Fehlermeldung
+        if (step.root && cmd === answer.trim().replace(/\s+/g, ' ')) return res.json({ correct: false, output: step.root, denied: true });
         return res.json({ ...solve(req, room, step), command: step.display, output: step.output, note: step.note });
     }
 
