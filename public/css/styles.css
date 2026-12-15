@@ -1952,8 +1952,10 @@ body.is-admin .admin-only { display: block !important; }
 .room-tab { width: auto; margin: 0 0 -1px; padding: 8px 14px; font-family: var(--dis-font-mono); font-size: 0.9rem; color: var(--dis-text-2); background: transparent; border: 1px solid transparent; border-radius: var(--dis-radius-sm) var(--dis-radius-sm) 0 0; cursor: pointer; }
 .room-tab:hover { color: var(--dis-gold); }
 .room-tab[aria-selected="true"] { color: var(--dis-gold); background: var(--dis-bg-elev); border-color: var(--dis-border-strong); border-bottom-color: var(--dis-bg-elev); }
-.room-tab-state { font-size: 0.78em; color: var(--dis-info); margin-left: 4px; }
-.room-tab-state[class*="tier-"] { color: var(--tier, var(--dis-gold)); }
+.room-pips { --pip: var(--tier, var(--dis-gold)); display: inline-flex; gap: 2px; margin-left: 6px; vertical-align: -1px; }
+.room-pips--open { --pip: var(--dis-info); }
+.room-pips i { width: 5px; height: 10px; border: 1px solid var(--pip); border-radius: 1px; }
+.room-pips i.on { background: var(--pip); }
 .room-tabs ~ .room-tile { border-top: none; border-top-left-radius: 0; border-top-right-radius: 0; }
 .room-tile { border: 1px solid var(--dis-border-strong); border-radius: var(--dis-radius-md); padding: 22px 24px; margin: 0 0 20px; background: var(--dis-bg-elev); }
 .room-tile-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 1.08em; }

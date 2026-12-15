@@ -88,10 +88,14 @@
     // Reiter: Kurzname aus dem Titel ("BSD-Audit: Mission Funkloch" -> "BSD"), dazu Badge oder Fortschritt
     const TAB_KEY = 'bootcamp_room_tab';
     const tabLabel = (r) => String(r.title).split(/-Audit|:/)[0].trim() || r.title;
+    // Striche: Bronze 1, Silber 2, Gold 3 gefüllt; begonnen = drei leere
+    const PIPS = { bronze: 1, silber: 2, gold: 3 };
     function tabState(r) {
-        if (r.badge) return ` <span class="room-tab-state tier-${esc(r.tier || 'gold')}">${esc(TIER_LABEL[r.tier] || 'BADGE')}</span>`;
-        if (r.level && r.total) return ` <span class="room-tab-state">${Math.round(r.solved / r.total * 100)} %</span>`;
-        return '';
+        let n, cls, tip;
+        if (r.badge) { const t = PIPS[r.tier] ? r.tier : 'gold'; n = PIPS[t]; cls = 'tier-' + t; tip = `${TIER_LABEL[t]}-Badge: ${r.badge}`; }
+        else if (r.level && r.total) { n = 0; cls = 'room-pips--open'; tip = `${Math.round(r.solved / r.total * 100)} % gelöst`; }
+        else return '';
+        return ` <span class="room-pips ${cls}" title="${esc(tip)}" aria-label="${esc(tip)}">${[1, 2, 3].map(i => `<i${i <= n ? ' class="on"' : ''}></i>`).join('')}</span>`;
     }
 
     function bar(solved, total) {
