@@ -56,7 +56,8 @@
             const rooms = await api('');
             box.innerHTML = `<div class="room-head"><h2>Räume</h2><button class="btn-secondary room-close" title="Schließen">X</button></div>
                 <p class="room-lead">Ein Raum ist ein Einsatz an einem Beispielsystem. Du tippst die Kommandos, die du auch an einem echten Host eingeben würdest, und bewertest, was du siehst. Ein eigener Rechner ist nicht nötig.</p>
-                ${rooms.map(r => `<div class="room-tile" data-room="${esc(r.id)}">
+                <div class="room-tabs" role="tablist">${rooms.map(r => `<button class="room-tab" role="tab" data-room="${esc(r.id)}" title="${esc(r.title)}">${esc(tabLabel(r))}${tabState(r)}</button>`).join('')}</div>
+                ${rooms.map(r => `<div class="room-tile" role="tabpanel" data-room="${esc(r.id)}">
                     ${banner(r)}
                     <div class="room-tile-head"><strong>${esc(r.title)}</strong><span class="room-tag">${esc(r.difficulty)}</span><span class="room-tag">${r.timeLimitMin} Min</span>${r.badge ? `<span class="room-tag room-tag--badge tier-${esc(r.tier || 'gold')}">${esc(TIER_LABEL[r.tier] || 'BADGE')} ${esc(r.badge)}</span>` : ''}${r.level ? `<span class="room-tag room-tag--${esc(r.level)}">${esc(LEVELS[r.level].label)}</span>` : ''}${r.replay && r.solved < r.total ? '<span class="room-tag">WIEDERHOLUNG</span>' : ''}</div>
                     ${r.level ? `<p>${esc(r.summary)}</p>${bar(r.solved, r.total)}
@@ -64,6 +65,14 @@
                     : `${briefing(r)}${r.replay ? '<p class="room-muted">Wiederholung: Du hast diesen Raum schon abgeschlossen. Bessere Wertung hebt dein Badge an und bringt die XP-Differenz zum Bestergebnis, ein schwächerer Durchlauf ändert nichts.</p>' : ''}${levelPick()}`}
                 </div>`).join('')}`;
             box.querySelector('.room-close').onclick = close;
+            const pick = (id) => {
+                if (!rooms.some(r => r.id === id)) id = rooms[0] && rooms[0].id;
+                box.querySelectorAll('.room-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.room === id)));
+                box.querySelectorAll('.room-tile').forEach(t => { t.hidden = t.dataset.room !== id; });
+                safeSet(TAB_KEY, id || '');
+            };
+            box.querySelectorAll('.room-tab').forEach(b => b.onclick = () => pick(b.dataset.room));
+            pick(safeGet(TAB_KEY));
             box.querySelectorAll('.room-tile').forEach(t => {
                 const id = t.dataset.room;
                 const start = t.querySelector('.room-start');
@@ -74,6 +83,15 @@
                 });
             });
         } catch (e) { box.innerHTML = `<p class="room-muted">${esc(e.message)}</p>`; }
+    }
+
+    // Reiter: Kurzname aus dem Titel ("BSD-Audit: Mission Funkloch" -> "BSD"), dazu Badge oder Fortschritt
+    const TAB_KEY = 'bootcamp_room_tab';
+    const tabLabel = (r) => String(r.title).split(/-Audit|:/)[0].trim() || r.title;
+    function tabState(r) {
+        if (r.badge) return ` <span class="room-tab-state tier-${esc(r.tier || 'gold')}">${esc(TIER_LABEL[r.tier] || 'BADGE')}</span>`;
+        if (r.level && r.total) return ` <span class="room-tab-state">${Math.round(r.solved / r.total * 100)} %</span>`;
+        return '';
     }
 
     function bar(solved, total) {
