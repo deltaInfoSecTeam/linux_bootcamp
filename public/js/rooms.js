@@ -201,6 +201,19 @@
         return `<details class="room-ref" open><summary>Auszug aus eolstat: ${esc(e.label)}</summary><pre class="dis-term-out room-out">${esc(e.output)}</pre></details>`;
     }
 
+    // Demo-Daten des eolstat-Raums: Flotte als Datei oder Adresse des Demo-Prüfservers
+    function demoOut(s) {
+        if (s.demo === 'flotte') {
+            const href = new URL('demo/eolstat-flotte.txt', document.baseURI).href;
+            return `<p class="room-eol">Demo-Daten: <a href="${esc(href)}" download="eolstat-flotte.txt">eolstat-flotte.txt herunterladen</a> (9 fiktive Hosts)</p>`;
+        }
+        if (s.demo === 'pruefserver') {
+            const url = new URL('demo-pruefserver', document.baseURI).href;
+            return `<p class="room-eol">Adresse des Demo-Prüfservers: <code>${esc(url)}</code></p>`;
+        }
+        return '';
+    }
+
     function refOut(s) {
         if (!s.ref) return '';
         const r = room.tasks.flatMap(t => t.steps || []).find(x => x.id === s.ref);
@@ -213,7 +226,7 @@
             if (s.solved) return `<div class="room-step room-step--done"><div class="room-ask room-ask--done">${s.deepDive ? revealedMark + ' ' : ''}${esc(s.prompt)}</div>
                 ${term(promptLine() + cmdLine(s.command) + `<pre class="dis-term-out room-out">${esc(s.output)}</pre>`, 'room-term--ok')}${deepDive(s.deepDive)}</div>`;
             return `<form class="room-step room-current" data-step="${esc(s.id)}" data-type="cmd">
-                <div class="room-ask">${esc(s.prompt)} ${xpLabel(s)}</div>
+                <div class="room-ask">${esc(s.prompt)} ${xpLabel(s)}</div>${demoOut(s)}${eolOut(s)}
                 ${term(`<div class="room-near"></div>${promptLine()}<div class="dis-term-input"><span class="dis-term-hash">└─$</span><textarea class="room-cmd" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" aria-label="Kommando eingeben" placeholder="Kommando eingeben, Enter führt aus"></textarea></div>`, 'room-term--input')}
                 <div class="room-actions"><button type="submit" class="mode-btn active">Ausführen</button>${hintBtn(s)}</div>
                 ${hintText(s)}<div class="room-feedback"></div>
@@ -226,7 +239,7 @@
                <div class="room-actions"><button type="submit" class="mode-btn active">Prüfen</button>${hintBtn(s)}</div>`;
         return `<form class="room-step room-current room-finding-step" data-step="${esc(s.id)}" data-type="finding">
             <div class="room-ask"><span class="room-ask-label">Befund</span>${esc(s.prompt)} ${xpLabel(s)}</div>
-            ${refOut(s)}${eolOut(s)}
+            ${refOut(s)}${eolOut(s)}${demoOut(s)}
             ${input}
             ${room.level === 'leicht' ? `<div class="room-actions">${hintBtn(s)}</div>` : ''}
             ${hintText(s)}<div class="room-feedback"></div>

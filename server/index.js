@@ -75,6 +75,26 @@ app.get('/ca.crt', (req, res) => {
 // Alte Adresse des Fragen-Generators (jetzt Management → Content → Generator)
 app.get('/generator.html', (req, res) => res.redirect(301, './'));
 
+// --- Demo-Daten für den eolstat-Raum: fiktive Flotte, nur lesend, ohne Login ---
+// CORS offen, weil eolstat auf einer anderen Origin (oder als Datei) läuft und
+// ohne Credentials abruft; die Daten sind Beispiele ohne Bezug zu echten Systemen.
+const demoFleet = require('./demo/eol-flotte');
+const demoCors = (req, res, next) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+};
+app.get('/demo/eolstat-flotte.txt', demoCors, (req, res) => {
+    res.setHeader('Content-Disposition', 'attachment; filename="eolstat-flotte.txt"');
+    res.type('text/plain').send(demoFleet.toScan());
+});
+app.get('/demo-pruefserver/api/targets', demoCors, (req, res) => res.json(demoFleet.targets()));
+app.get('/demo-pruefserver/api/results/:host', demoCors, (req, res) => {
+    const r = demoFleet.toResults(req.params.host);
+    if (!r) return res.status(404).json({ error: 'Unbekanntes Ziel' });
+    res.json(r);
+});
+
 // --- Frontend: ausschließlich der public/-Ordner wird ausgeliefert ---
 app.use(express.static(config.PUBLIC_DIR, {
     dotfiles: 'deny',
