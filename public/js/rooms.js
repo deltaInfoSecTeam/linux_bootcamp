@@ -46,7 +46,8 @@
     }
 
     // --- Raumliste ---
-    async function openList() {
+    // focus: Raum, dessen Reiter offen sein soll (sonst der zuletzt gewählte)
+    async function openList(focus) {
         if (!currentToken) { showToast('Räume brauchen eine Anmeldung.', 'error'); document.getElementById('login-modal').style.display = 'flex'; return; }
         show();
         safeSet('bootcamp_last', JSON.stringify({ mode: 'rooms' }));
@@ -72,7 +73,7 @@
                 safeSet(TAB_KEY, id || '');
             };
             box.querySelectorAll('.room-tab').forEach(b => b.onclick = () => pick(b.dataset.room));
-            pick(safeGet(TAB_KEY));
+            pick(typeof focus === 'string' ? focus : safeGet(TAB_KEY)); // Klick-Handler reichen ein Event durch
             box.querySelectorAll('.room-tile').forEach(t => {
                 const id = t.dataset.room;
                 const start = t.querySelector('.room-start');
@@ -137,7 +138,7 @@
     }
 
     function render() {
-        if (!room.level) return openList(); // Stufe wird in der Raumliste gewählt
+        if (!room.level) return openList(room.id); // Stufe wird in der Raumliste gewählt, Reiter dieses Raums
         const done = room.solved === room.total;
         box.innerHTML = `${header()}${bar(room.solved, room.total)}
             <details class="room-briefing-fold"><summary>Einsatz noch einmal lesen</summary>${briefing(room)}</details>
@@ -371,7 +372,7 @@
     // Abgeschlossenen Raum neu spielen: Fortschritt weg, Bestergebnis bleibt
     async function resetRoom() {
         if (!confirm('Raum zurücksetzen? Dein Fortschritt in diesem Raum wird gelöscht und du wählst die Stufe neu. Badge und XP bleiben. Ein besseres Ergebnis hebt das Badge an und bringt die XP-Differenz.')) return;
-        try { await api(`/${encodeURIComponent(room.id)}/reset`, {}); changed(); safeRemove(timerKey(room.id)); await openList(); }
+        try { await api(`/${encodeURIComponent(room.id)}/reset`, {}); changed(); safeRemove(timerKey(room.id)); await openList(room.id); }
         catch (e) { showToast(e.message, 'error'); }
     }
 
