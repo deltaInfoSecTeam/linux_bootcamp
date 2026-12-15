@@ -84,6 +84,7 @@ function publicStep(step, p, unlocked, level) {
     if (step.eolstat && unlocked) out.eolstat = EOLSTAT_URL
         ? { url: EOLSTAT_URL + '/' + step.eolstat.path, label: step.eolstat.label }
         : { label: step.eolstat.label, output: step.eolstat.excerpt };
+    if (step.demo && unlocked) out.demo = step.demo; // Demo-Daten: 'flotte' oder 'pruefserver'
     if (p?.solved_at) {
         if (step.type === 'cmd') Object.assign(out, { command: step.display, output: step.output, note: step.note });
         else Object.assign(out, { finding: step.finding, solution: step.choices[step.correct] });
