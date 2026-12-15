@@ -18,6 +18,8 @@
 
     const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const timerKey = (id) => 'room_start_' + id;
+    // Fortschritt geändert: Seitenleiste (nav.js) lädt ihre Raumliste neu
+    const changed = () => document.dispatchEvent(new CustomEvent('bootcamp:rooms-changed'));
 
     async function api(path, body) {
         const res = await fetch(`${API_URL}/api/rooms${path}`, {
@@ -67,7 +69,7 @@
                 const start = t.querySelector('.room-start');
                 if (start) start.onclick = () => openRoom(id);
                 t.querySelectorAll('.room-level-btn').forEach(b => b.onclick = async () => {
-                    try { await api(`/${encodeURIComponent(id)}/level`, { level: b.dataset.level }); safeSet(timerKey(id), String(Date.now())); await openRoom(id); }
+                    try { await api(`/${encodeURIComponent(id)}/level`, { level: b.dataset.level }); changed(); safeSet(timerKey(id), String(Date.now())); await openRoom(id); }
                     catch (e) { showToast(e.message, 'error'); }
                 });
             });
@@ -270,6 +272,7 @@
     }
 
     function right(form, r) {
+        changed();
         const next = `<button type="button" class="mode-btn active room-next">Weiter</button>`;
         if (form.dataset.type === 'cmd') {
             form.querySelector('.room-near').innerHTML = '';
@@ -333,7 +336,7 @@
     // Abgeschlossenen Raum neu spielen: Fortschritt weg, Bestergebnis bleibt
     async function resetRoom() {
         if (!confirm('Raum zurücksetzen? Dein Fortschritt in diesem Raum wird gelöscht und du wählst die Stufe neu. Badge und XP bleiben. Ein besseres Ergebnis hebt das Badge an und bringt die XP-Differenz.')) return;
-        try { await api(`/${encodeURIComponent(room.id)}/reset`, {}); safeRemove(timerKey(room.id)); await openList(); }
+        try { await api(`/${encodeURIComponent(room.id)}/reset`, {}); changed(); safeRemove(timerKey(room.id)); await openList(); }
         catch (e) { showToast(e.message, 'error'); }
     }
 

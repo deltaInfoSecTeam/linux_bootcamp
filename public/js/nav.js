@@ -108,6 +108,7 @@
         list.id = 'train-rooms';
         d.appendChild(list);
         d.addEventListener('toggle', () => { if (d.open) loadRooms(); });
+        document.addEventListener('bootcamp:rooms-changed', () => { if (d.open) loadRooms(); });
         return d;
     }
 
