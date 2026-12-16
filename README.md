@@ -5,11 +5,11 @@
 <br>
 
 **Interaktive, KI-gestützte Lernplattform (PWA) für angehende Linux-Administratoren.**<br>
-<sub>Kommandozeile, Konfiguration und Server-Grundlagen. Mit XP, Rängen und Examen-Modus.</sub>
+<sub>Kommandozeile, Konfiguration, Server-Grundlagen und Sicherheitsaudits. Mit XP, Rängen, Examen und geführten Audit-Räumen.</sub>
 
 <br>
 
-[`Features`](#01-features) · [`Installation`](#02-installation--deployment) · [`Struktur`](#03-projektstruktur) · [`Corporate Design`](#04-corporate-design) · [`Sicherheit`](#05-sicherheit) · [`KI`](#07-ki-integration-einrichten)
+[`Features`](#01-features) · [`Audit-Räume`](#02-audit-räume) · [`Installation`](#03-installation--deployment) · [`Struktur`](#04-projektstruktur) · [`Sicherheit`](#05-sicherheit) · [`KI`](#07-ki-integration-einrichten)
 
 </div>
 
@@ -25,17 +25,45 @@
 
 | Modul | Beschreibung |
 |---|---|
-| **KI-Tutor** | Erklärt falsch beantwortete Fragen ausführlich im Ausbilder-Ton. Anbindung an Google Gemini, OpenAI, Groq, xAI, Together oder ein lokales Ollama. |
-| **Examen** | Simuliert eine schriftliche Abschlussprüfung: 45 Minuten, 24 Fragen quer durch alle Kategorien, Note 1 bis 6. |
+| **Navigation** | Seitenleiste `$ path` im Terminal-Stil mit den Modi `quiz --lesson`, `learn --cards`, `exam --final` und `audit-rooms`, jeweils als Baum Modul → Kapitel. Die letzte Position (Modus und Lektion bzw. Raum) merkt sich das Gerät. |
+| **Quiz** | Fragen je Modul oder Kapitel in drei Schwierigkeitsstufen, Antwort als Freitext oder Kommando, mit Vertiefung und Deep Dive. |
+| **Audit-Räume** | Geführte Sicherheitsaudits auf simulierten Hosts (Docker, Kubernetes, Debian, SUSE, Red Hat, BSD, EOL). Schritt für Schritt, geprüft auf dem Server, mit Badges. Siehe [Audit-Räume](#02-audit-räume). |
+| **KI-Tutor** | Erklärt falsch beantwortete Fragen ausführlich im Ausbilder-Ton. Anbindung an Google Gemini, OpenAI, Groq oder ein lokales Ollama; ohne KI bewertet ein Offline-Stichwortprüfer. |
+| **Examen** | Simuliert eine schriftliche Abschlussprüfung: 45 Minuten, bis zu 24 zufällige Fragen aus allen Lektionen oder nur aus dem gewählten Modul bzw. Kapitel, Note 1 bis 6. |
 | **Lernkarten** | Lernkartei nach dem Leitner-System: Nach dem Aufdecken entscheidest du „Nochmal“, „Unsicher“ oder „Sitzt“. Das steuert nur, wann die Karte wiederkommt (gleich, morgen, in 3 bzw. 7 Tagen); fällige Karten kommen zuerst. Lernkarten bringen keine Punkte, zählen aber für die Tagesserie. |
 | **Ränge** | XP für richtige Antworten, Streaks und Dienstgrade von *Schütze* bis *General* (angelehnt an die Bundeswehr). Punkte gibt es nur nach der geprüften Bewertung (KI oder Stichwortprüfung); die eigene Einschätzung kann nur nach unten korrigieren. |
 | **PWA** | Installierbar auf Android, iOS und Desktop. Spielt auch offline: Programm und Fragenkatalog liegen im Gerät, zentral gepflegte Fragen werden bei jeder Verbindung zwischengespeichert. |
 | **Management** | *Users:* Benutzer und Rechte verwalten, alle abgelegten Examen einsehen. *Content:* Fragen für alle pflegen, mit den Reitern Questions (Module/Kapitel entfernen oder wieder einblenden), Import / Export (JSON) und Generator (Fragen per KI aus PDF, Markdown oder Text). *System:* Programmstand und Update per Knopf. |
+| **Anmeldung** | Lokale Konten mit Recovery-Token oder Single Sign-on per OpenID Connect (z. B. Keycloak). |
 | **Docker** | Isoliertes Setup, das mit einem Skript auf jedem Linux-Server läuft. |
 
 ---
 
-## `02` Installation & Deployment
+## `02` Audit-Räume
+
+Ein Raum ist ein geführtes Audit auf einem simulierten Host. Eine kurze Lage beschreibt den Auftrag, danach arbeitest du die Aufgaben Schritt für Schritt ab: Kommandos ins Terminal eingeben, Ausgaben lesen, Befunde bewerten. Die Schritte kommen strikt der Reihe nach, geprüft und gewertet wird nur auf dem Server.
+
+| Raum | Gruppe | Team | Umfang |
+|---|---|---|---|
+| Docker-Audit: Mission Webshop | `container/` | Blue | 6 Aufgaben, 18 Schritte, 10 Min. |
+| Kubernetes-Audit: Mission Logistik | `container/` | Blue | 6 Aufgaben, 22 Schritte, 15 Min. |
+| Debian-Audit: Mission Facettenauge | `os/` | Red | 7 Aufgaben, 18 Schritte, 10 Min. |
+| SUSE-Audit: Mission Wabe | `os/` | Blue | 7 Aufgaben, 18 Schritte, 10 Min. |
+| RedHat-Audit: Mission Königin | `os/` | Blue | 7 Aufgaben, 18 Schritte, 10 Min. |
+| BSD-Audit: Mission Funkloch | `os/` | Red | 7 Aufgaben, 18 Schritte, 10 Min. |
+| EOL-Audit: Mission Altbestand | `eolstat/` | Blue | 9 Aufgaben, 18 Schritte, 40 Min. |
+
+- **Stufen:** *leicht* mit Auswahlantworten, *mittel* mit Freitext und Tipps, *schwer* mit Freitext ohne Tipps.
+- **Hilfe:** Tipp 1, Tipp 2 und Musterlösung kosten Punkte (XP-Faktor 1 / 0,5 / 0,25 / 0). Die Musterlösung löst den Schritt, zählt aber nicht als richtig; erst danach öffnet sich der Deep Dive. Auf *schwer* gibt es nur die Musterlösung.
+- **Abschluss:** einmalig Bonus-XP je Raum (leicht 100, mittel 200, schwer 300) und ein Badge. Die Wertung ist der erreichte XP-Anteil mal Stufenfaktor (0,7 / 0,85 / 1,0): Bronze, Silber ab 65, Gold ab 90 Punkten, Gold also nur auf *schwer*.
+- **Wiederholen:** Ein abgeschlossener Raum lässt sich zurücksetzen und auf einer anderen Stufe neu spielen. Es zählt nur die Verbesserung, das Badge steigt höchstens auf.
+- **Versionsprüfung:** Mit `EOLSTAT_URL` verlinken Befund-Schritte zum passenden Produkt in eolstat, ohne den Wert zeigen sie einen festen Auszug (siehe [Inhalte zentral pflegen](#inhalte-zentral-pflegen-management--content)). Der EOL-Raum bringt eigene, frei erfundene Demo-Daten mit.
+
+Neue Räume sind einzelne Dateien in `server/rooms/` und werden beim Start automatisch geladen.
+
+---
+
+## `03` Installation & Deployment
 
 ### Voraussetzungen
 - Ein Linux mit apt (Debian, Ubuntu, Raspberry Pi OS, Kali), `git` und `sudo`
@@ -232,15 +260,22 @@ sudo ./scripts/update-agent.sh install
 
 Ohne Agent geht es wie bisher von Hand: `git pull --ff-only && ./scripts/install.sh`.
 
-**Unter einem App-Launcher** setzt der Launcher `LAUNCHER_MANAGED=1`. Dann aktualisiert nur der Launcher, der Update-Agent wird nicht gebraucht. **Management / System** zeigt statt der Knöpfe einen Hinweis mit Link zum Launcher (`LAUNCHER_URL`).
+### Unter einem App-Launcher oder Portal
 
-**Bestehende Installation mit altem Agenten:** Der Agent heißt jetzt `linux-bootcamp-update-agent` (Units `linux-bootcamp-update.*`). Damit nicht zwei Agenten denselben Auftrag ausführen, richtet `./scripts/install.sh` den neuen nicht ein, solange der alte da ist, und zeigt stattdessen diesen Befehl, der den alten einmal entfernt und den neuen einrichtet:
+- **App-Launcher:** `launcher.yml` beschreibt das Bootcamp für einen App-Launcher. Der Launcher setzt `LAUNCHER_MANAGED=1`; dann aktualisiert nur er, der Update-Agent wird nicht gebraucht. **Management / System** zeigt statt der Knöpfe einen Hinweis mit Link zum Launcher (`LAUNCHER_URL`).
+- **Portal:** Mit `PORTAL_URL` in `.env` (`https://…`, `http://localhost…` oder ein Pfad `/…`) erscheint der Eintrag „Zurück zum Portal“. Leer bleibt die App eigenständig.
+
+### Ältere Installationen
+
+**Alter Update-Agent:** Der Agent heißt jetzt `linux-bootcamp-update-agent` (Units `linux-bootcamp-update.*`). Damit nicht zwei Agenten denselben Auftrag ausführen, richtet `./scripts/install.sh` den neuen nicht ein, solange der alte da ist, und zeigt stattdessen diesen Befehl, der den alten einmal entfernt und den neuen einrichtet:
 
 ```bash
 sudo /usr/local/sbin/bootcamp-update-agent uninstall && sudo ./scripts/update-agent.sh install
 ```
 
-### Update von v1.0.0
+**Docker-Dienst umbenannt:** Der Dienst heißt jetzt `app` statt `bootcamp` (Container-Name und `./data` bleiben). `install.sh` ersetzt den alten Container beim ersten Lauf einmalig.
+
+**Update von v1.0.0:**
 
 ```bash
 docker compose down && git pull && ./scripts/install.sh
@@ -257,8 +292,6 @@ Das Skript verschiebt eine vorhandene `bootcamp.db` automatisch nach `data/`. Be
 
 `--full` meldet das Bootcamp zusätzlich von der gemeinsamen CA ab. `scripts/banners.sh` baut die Startbilder neu, falls sich das Kürzel in `app.conf` ändert.
 
-**Hinweis zum Update:** Der Docker-Dienst heißt jetzt `app` statt `bootcamp` (Container-Name und `./data` bleiben). `install.sh` ersetzt den alten Container beim ersten Lauf einmalig.
-
 ### Entwicklung ohne Docker
 
 ```bash
@@ -268,61 +301,36 @@ npm start
 
 ---
 
-## `03` Projektstruktur
+## `04` Projektstruktur
 
 ```
 ├── server/            Backend (Express)
-│   ├── index.js       Einstiegspunkt, Middleware, Static-Hosting von public/
+│   ├── index.js       Einstiegspunkt, Middleware, Static-Hosting von public/, Demo-Routen
 │   ├── config.js      Konfiguration aus Umgebungsvariablen, Secrets
 │   ├── db.js          SQLite-Zugriff und Migrationen
 │   ├── crypto.js      Recovery-Code-Hashing, Verschlüsselung der API-Keys
 │   ├── validation.js  Eingabeprüfung
 │   ├── setup.js       Setup-Code der Erst-Einrichtung
 │   ├── middleware/    auth, rateLimit, security (CSP & Header)
-│   └── routes/        auth, admin, content, user, proxy, setup
+│   ├── routes/        auth, oidc, admin, content, user, proxy, setup, portal, rooms
+│   ├── rooms/         Audit-Räume, eine Datei je Raum (automatisch geladen)
+│   └── demo/          fiktive Demo-Daten für den EOL-Raum
 ├── public/            Frontend – nur dieser Ordner wird ausgeliefert
 │   ├── index.html  manifest.json  sw.js  BRAND_VERSION
-│   ├── css/           brand.css (Corporate Design), styles.css (App)
+│   ├── css/           brand.css (Designschicht), styles.css (App)
 │   ├── fonts/         JetBrains Mono (selbst gehostet, SIL OFL)
-│   ├── img/brand/     wappen.svg (zentrales Wappen), App-Icons
-│   └── js/            theme, brand, boot, auth, core, questions, quiz, llm, stats, flashcards, main, generator, content
+│   ├── img/brand/     Wappen, App-Icons
+│   ├── img/ranks/     Dienstgrad-Abzeichen
+│   └── js/            theme, brand, boot, auth, core, nav, questions, quiz, rooms, llm, stats,
+│                      flashcards, main, generator, content, portal
 ├── scripts/           install.sh, uninstall.sh, restore.sh, update-agent.sh, tls.sh, trust-ca.sh,
 │                      banners.sh (+ banner.txt, banners/), open-setup.sh, lib/, create-admin.js, healthcheck.js
-├── docs/brand/        README-Banner, Screenshot
+├── docs/              fragen-format.md (Aufbau der Fragen), brand/ (README-Banner, Screenshot)
 ├── tools/content/     Rohdaten für Fragen (werden nicht ausgeliefert)
 ├── data/              Laufzeitdaten (gitignored)
 ├── Dockerfile  docker-compose.yml  .env.example  app.conf (App-Name und Kürzel)
 ├── launcher.yml   Eintrag für einen App-Launcher (optional, sonst ungenutzt)
 ```
-
----
-
-## `04` Corporate Design
-
-Das Bootcamp nutzt das einheitliche deltaInfoSec Corporate Design. Die Designschicht wird zentral gepflegt und unverändert übernommen; welcher Stand eingebaut ist, steht in `public/BRAND_VERSION`. Die dort aufgeführten Dateien werden in diesem Projekt **nicht** bearbeitet. Änderungen am Design passieren zentral und werden danach neu eingespielt.
-
-| Element | Vorgabe |
-|---|---|
-| Wappen | immer sichtbar oben links in der Kopfleiste, gezeichnet aus `public/img/brand/wappen.svg` |
-| Wortmarke | `delta`**`InfoSec`** mit goldenem Delta-Dreieck davor |
-| Schrift | JetBrains Mono für alles, selbst gehostet |
-| Layout | volle Fensterbreite: Kopfleiste mit Kennzahlen, Seitenleiste, Arbeitsbereich |
-| Hintergrund | Graphit `#0a0c10`, feines Raster, langsam drehender Netzglobus mit Lichtbögen, Wappen als Wasserzeichen |
-| Farben | Wappen-Gold `#d69926`, UI-Gold `#e2a83a`, Matrix-Grün `#3fd68a` für Technik und Status |
-| Status | Statusmarken `[ OK ]` `[ !! ]` `[ FAIL ]` statt Emojis |
-| Terminal | Root-Shell-Prompt `┌──(root㉿kali)-[~]` / `└─#` |
-| Modus | Dunkel ist Standard, Hell nur per Knopf; alle Animationen entfallen bei „Bewegung reduzieren“ |
-| Ton | ruhig und technisch; keine Maskottchen, keine Effekthascherei |
-
-| Datei | Inhalt |
-|---|---|
-| `public/css/brand.css` | Farben, Schrift, Layout und alle `dis-*`-Bausteine |
-| `public/js/brand.js` | Netzglobus, Seitenleisten-Knopf, Einpassen der Kennzahlen, Text-Effekte |
-| `public/js/theme.js` | Umschalter Hell/Dunkel |
-| `public/fonts/`, `public/img/brand/` | Schrift, Wappen, App-Icons |
-| `public/css/styles.css` | nur die app-eigenen Teile des Bootcamps |
-
-Der Service Worker lädt Wappen und Design-Dateien immer zuerst aus dem Netz, ein neuer Design-Stand kommt also ohne Versionssprung an.
 
 ---
 
@@ -333,6 +341,9 @@ Der Service Worker lädt Wappen und Design-Dateien immer zuerst aus dem Netz, ei
 - Nach Passwortwechsel, Sperre oder Rechteänderung werden alle JWTs des Nutzers ungültig.
 - Eine strikte Content-Security-Policy (`script-src 'self'`, Schriften nur vom eigenen Server) verhindert Inline-Skripte und Fremdeinbindungen.
 - Der LLM-Proxy erreicht nur Gemini, OpenAI, Groq und die in `OLLAMA_URL` eingetragene Adresse.
+- Audit-Räume verlangen eine Anmeldung. Antworten prüft und XP vergibt nur der Server; Lösung und Ausgabe eines Schritts schickt er erst, wenn der Schritt gelöst ist.
+- Ohne Anmeldung und mit CORS `*` erreichbar sind nur die Demo-Routen des EOL-Raums (`/demo/eolstat-flotte.txt`, `/demo-pruefserver/api/…`). Sie liefern ausschließlich frei erfundene Hosts, nur lesend.
+- Adressen aus `.env` werden beim Start geprüft: `EOLSTAT_URL` und `LAUNCHER_URL` nur mit `https://` (eolstat auch `http://localhost`), sonst bleiben sie leer; ein ungültiger `PORTAL_URL` verhindert den Start.
 - Der Container läuft ohne root, mit schreibgeschütztem Dateisystem und ohne Capabilities.
 
 ---
@@ -342,7 +353,7 @@ Der Service Worker lädt Wappen und Design-Dateien immer zuerst aus dem Netz, ei
 - **Frontend:** Vanilla JavaScript, HTML5, CSS3, ohne Framework
 - **Backend:** Node.js, Express
 - **Datenbank:** SQLite (`bootcamp.db`, portabel und leichtgewichtig)
-- **Authentifizierung:** JWT (JSON Web Tokens) & Bcrypt
+- **Authentifizierung:** JWT (JSON Web Tokens) & Bcrypt, optional OpenID Connect mit PKCE
 - **Architektur:** Client-Server, PWA (Manifest & Service Worker)
 
 ---
@@ -351,11 +362,12 @@ Der Service Worker lädt Wappen und Design-Dateien immer zuerst aus dem Netz, ei
 
 Solange keine KI eingerichtet ist, öffnet sich nach der ersten beantworteten Frage ein Hinweisfeld **KI-Tutor**. Es verlinkt auf die Groq-Konsole, wo man mit einem kostenlosen Groq-Cloud-Konto einen API-Schlüssel erstellt; der Schlüssel lässt sich direkt dort einfügen, wird gespeichert und sofort getestet. „Später“ blendet den Hinweis bis zum Neuladen aus, „Nicht mehr anzeigen“ dauerhaft.
 
-Alle Anbieter stellst du in der Seitenleiste unter **KI-Bewertung (API)** ein:
+Alle Anbieter stellst du in der Seitenleiste unter **`$ ai --key`** ein:
 1. **Google Gemini (Empfohlen):** Füge deinen Gemini API Key ein.
 2. **OpenAI:** Nutze `gpt-6-luna` oder ähnliche Modelle mit deinem OpenAI Key.
 3. **Groq Cloud:** Kostenloser Zugang mit Rate-Limits, Schlüssel unter console.groq.com. Voreingestellt ist `openai/gpt-oss-120b`.
 4. **Ollama:** Für den lokalen, komplett datenschutzkonformen Betrieb (z.B. Llama 3.1). Wähle `ollama` und gib die lokale URL deines Ollama-Servers an.
+5. **Offline-Stichwortprüfer:** Ohne KI und ohne Internet; bewertet Antworten anhand hinterlegter Stichwörter.
 
 ---
 
