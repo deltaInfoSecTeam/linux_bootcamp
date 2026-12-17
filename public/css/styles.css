@@ -2098,7 +2098,16 @@ body.is-admin .admin-only { display: block !important; }
 .train-mode > summary { padding: 6px 8px; border-radius: var(--radius-md); }
 .train-mode > summary:hover, .train-mode[open] > summary { color: var(--dis-matrix); background: var(--dis-surface-hover); }
 /* offenes Verzeichnis bekommt den Schrägstrich wie bei ls -F */
-.train-mode[open] > summary::after, .train-group[open] > summary::after { content: '/'; color: var(--dis-text-3); }
+.train-mode[open] > summary .train-label::after, .train-group[open] > summary .train-label::after { content: '/'; color: var(--dis-text-3); }
+/* Kopfzeile einer Ebene: Name links, Zähler rechts, dünner Fortschrittsbalken darunter */
+.train-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.train-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.train-bar { display: block; height: 3px; margin: 4px 0 2px; border-radius: 2px; background: var(--dis-border); overflow: hidden; }
+.train-bar > i { display: block; height: 100%; background: var(--dis-matrix); transition: width .3s ease; }
+.train-bar.team-red > i { background: var(--dis-danger); }
+.train-bar.team-blue > i { background: var(--dis-info); }
+.train-label.team-red, .train-team.team-red > summary:hover .train-label { color: var(--dis-danger); }
+.train-label.team-blue, .train-team.team-blue > summary:hover .train-label { color: var(--dis-info); }
 .train-list { display: flex; flex-direction: column; padding: 4px 0 6px; margin-left: 14px; }
 .train-group > summary { padding: 4px 6px 4px 20px; }
 .train-group > summary:hover, .train-group[open] > summary { color: var(--dis-matrix); }
@@ -2118,12 +2127,9 @@ body.is-admin .admin-only { display: block !important; }
 .train-group > .train-item, .train-group > .train-group { margin-left: 20px; width: calc(100% - 20px); }
 .train-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; text-align: left; background-color: transparent; border: 1px solid transparent; border-radius: var(--radius-md); color: var(--dis-text-2); font: inherit; padding: 4px 6px 4px 20px; cursor: pointer; }
 .train-item:hover { color: var(--dis-text); background-color: var(--dis-surface-hover); }
-.train-item.active { color: var(--dis-matrix); border-color: var(--dis-matrix-dim); background-color: color-mix(in srgb, var(--dis-matrix) 10%, transparent); }
-.train-item.active::after { content: '<'; margin-left: auto; }
-.train-tag { font-size: 0.7rem; color: var(--dis-gold); white-space: nowrap; }
+.train-item.active { color: var(--dis-matrix); box-shadow: inset 2px 0 0 var(--dis-matrix); background-color: color-mix(in srgb, var(--dis-matrix) 10%, transparent); }
+.train-tag { margin-left: auto; font-size: 0.7rem; color: var(--dis-text-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.train-tag.train-done { color: var(--dis-matrix); }
 .train-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .train-mission { color: var(--dis-text-3); }
-.team-mark { flex: none; width: 13px; height: 13px; margin-right: -4px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.team-mark.team-red { color: var(--dis-danger); }
-.team-mark.team-blue { color: var(--dis-info); }
 .train-hint { padding: 4px 6px 4px 20px; color: var(--dis-text-3); font-size: 0.8rem; }

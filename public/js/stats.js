@@ -250,6 +250,8 @@ function handleRating(pointsSelf, pointsAI, isFlagged = false) {
     state.stats.answered += 1;
     sessionAnswered += 1;
     if (scaledPointsSelf > 0) sessionCorrect += 1;
+    // voll richtige Antwort zählt für den Fortschritt je Kapitel (Seitenleiste)
+    if (q && pointsSelf >= 1 && typeof window.reportSolved === 'function') window.reportSolved(q.id);
     if (typeof updateSessionStatsUI === 'function') updateSessionStatsUI();
     
     // Update daily stats
