@@ -40,6 +40,20 @@ router.post('/sync', (req, res) => {
     res.json({ success: true, user: updated });
 });
 
+// Quiz-Fortschritt: IDs der richtig beantworteten Fragen. Die Fragen selbst liegen im Browser,
+// die Zähler je Kapitel rechnet die Seitenleiste aus.
+const MAX_QUIZ_PROGRESS = 20000;
+router.get('/progress', (req, res) => {
+    res.json({ questions: db.getQuizProgress(req.user.id) });
+});
+
+router.post('/progress', (req, res) => {
+    const id = req.body?.questionId;
+    if (!Number.isSafeInteger(id) || id < 0) return res.status(400).json({ error: 'Ungültige Frage' });
+    if (db.countQuizProgress(req.user.id) >= MAX_QUIZ_PROGRESS) return res.status(400).json({ error: 'Zu viele Einträge' });
+    res.json({ success: true, added: db.addQuizProgress(req.user.id, id) });
+});
+
 router.post('/settings', (req, res) => {
     const cfg = req.body?.llmConfig;
     if (!cfg) return res.json({ success: true });

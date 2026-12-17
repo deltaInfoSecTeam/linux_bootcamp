@@ -10,6 +10,8 @@
     ];
     let current = { mode: 'quiz', lesson: 'all' };
     let nav;
+    let solved = new Set(); // IDs der richtig beantworteten Fragen (vom Server)
+    const COUNT_MODES = ['quiz', 'flashcard']; // im Examen keine Zähler
 
     const $ = (id) => document.getElementById(id);
     function readLast() { try { return JSON.parse(localStorage.getItem(LAST_KEY)) || null; } catch (e) { return null; } }
@@ -44,6 +46,81 @@
     }
     function validLesson(lesson) { return typeof lesson === 'string' && (lesson === 'all' || categoriesOf(lesson).length > 0) ? lesson : 'all'; }
 
+    // Zähler "gelöst/gesamt" und dünner Balken für Modus, Modul, Teil und Kapitel
+    function counts(lesson) {
+        const cats = lesson === 'all' ? null : new Set(categoriesOf(lesson));
+        let total = 0, done = 0;
+        QUESTIONS.forEach(q => {
+            if (cats && !cats.has(q.category)) return;
+            total++;
+            if (solved.has(q.id)) done++;
+        });
+        return { done, total };
+    }
+    function tagText(done, total) { return total && done >= total ? 'fertig' : done + '/' + total; }
+    function bar(done, total, cls) {
+        const b = document.createElement('span');
+        b.className = 'train-bar' + (cls ? ' ' + cls : '');
+        const i = document.createElement('i');
+        i.style.width = (total ? Math.round(100 * done / total) : 0) + '%';
+        b.appendChild(i);
+        return b;
+    }
+    function tag(text, done) {
+        const t = document.createElement('span');
+        t.className = 'train-tag' + (done ? ' train-done' : '');
+        t.textContent = text;
+        return t;
+    }
+    // Überschrift einer Ebene: Name, Zähler rechts, Balken darunter
+    function head(summary, label, done, total, cls, lesson) {
+        summary.textContent = '';
+        const row = document.createElement('span');
+        row.className = 'train-row';
+        const l = document.createElement('span');
+        l.className = 'train-label' + (cls ? ' ' + cls : '');
+        l.textContent = label;
+        row.appendChild(l);
+        if (total !== null) row.appendChild(tag(done + '/' + total, total && done >= total));
+        summary.appendChild(row);
+        if (total !== null) summary.appendChild(bar(done, total, cls));
+        if (lesson !== undefined) summary.dataset.count = lesson;
+    }
+    // alle Zähler der Lektionsbäume neu berechnen (nach dem Laden oder einer richtigen Antwort)
+    function updateCounts() {
+        if (!nav) return;
+        nav.querySelectorAll('[data-count]').forEach(n => {
+            const { done, total } = counts(n.dataset.count);
+            if (n.tagName === 'SUMMARY') {
+                const t = n.querySelector('.train-tag'); t.textContent = done + '/' + total; t.classList.toggle('train-done', !!total && done >= total);
+                n.querySelector('.train-bar > i').style.width = (total ? Math.round(100 * done / total) : 0) + '%';
+            } else {
+                const t = n.querySelector('.train-tag'); t.textContent = tagText(done, total); t.classList.toggle('train-done', !!total && done >= total);
+            }
+        });
+    }
+    async function loadProgress() {
+        solved = new Set();
+        if (currentToken) {
+            try {
+                const res = await fetch(`${API_URL}/api/progress`, { headers: { 'Authorization': `Bearer ${currentToken}` } });
+                if (res.ok) solved = new Set((await res.json()).questions || []);
+            } catch (e) { /* ohne Fortschritt weiter */ }
+        }
+        updateCounts();
+    }
+    // Aufruf aus handleRating: Frage voll richtig beantwortet
+    window.reportSolved = function reportSolved(id) {
+        if (!currentToken || !Number.isSafeInteger(id) || solved.has(id)) return;
+        solved.add(id);
+        updateCounts();
+        fetch(`${API_URL}/api/progress`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${currentToken}` },
+            body: JSON.stringify({ questionId: id })
+        }).catch(() => { /* nächster Abruf gleicht ab */ });
+    };
+
     function item(text, attrs, extra) {
         const b = document.createElement('button');
         b.type = 'button';
@@ -52,14 +129,26 @@
         Object.entries(attrs).forEach(([k, v]) => { b.dataset[k] = v; });
         return b;
     }
+    // Kapitel mit Zähler rechts (nur Quiz und Lernkarten)
+    function lessonItem(text, mode, lesson) {
+        const b = item('', { mode, lesson }, 'train-sub');
+        const n = document.createElement('span');
+        n.className = 'train-name';
+        n.textContent = text;
+        b.title = text;
+        b.appendChild(n);
+        if (COUNT_MODES.includes(mode)) { b.appendChild(tag('')); b.dataset.count = lesson; }
+        return b;
+    }
 
     function modeBlock(def, tree) {
         const d = document.createElement('details');
         d.className = 'train-mode';
         d.setAttribute('name', 'train');
         d.dataset.mode = def.mode;
+        const counted = COUNT_MODES.includes(def.mode);
         const s = document.createElement('summary');
-        s.textContent = def.label;
+        if (counted) head(s, def.label, 0, 0, '', 'all'); else head(s, def.label, 0, null);
         d.appendChild(s);
         const list = document.createElement('div');
         list.className = 'train-list';
@@ -68,14 +157,14 @@
             const g = document.createElement('details');
             g.className = 'train-group';
             const gs = document.createElement('summary');
-            gs.textContent = group;
+            if (counted) head(gs, group, 0, 0, '', 'g:' + group); else head(gs, group, 0, null);
             g.appendChild(gs);
             g.appendChild(item('* ganzes Modul', { mode: def.mode, lesson: 'g:' + group }, 'train-sub'));
             // Kapitel direkt im Modul, Teile (Modul::Teil::Kapitel) als eigene Unterordner
             const parts = new Map();
             cats.forEach(c => {
                 const p = partOf(c);
-                if (!p) { g.appendChild(item(chapterName(c), { mode: def.mode, lesson: 'c:' + c }, 'train-sub')); return; }
+                if (!p) { g.appendChild(lessonItem(chapterName(c), def.mode, 'c:' + c)); return; }
                 if (!parts.has(p)) parts.set(p, []);
                 parts.get(p).push(c);
             });
@@ -83,10 +172,11 @@
                 const pg = document.createElement('details');
                 pg.className = 'train-group train-part';
                 const ps = document.createElement('summary');
-                ps.textContent = p.split('::').pop().trim().toLowerCase();
+                const pl = p.split('::').pop().trim().toLowerCase();
+                if (counted) head(ps, pl, 0, 0, '', 'p:' + p); else head(ps, pl, 0, null);
                 pg.appendChild(ps);
                 pg.appendChild(item('* ganzer Teil', { mode: def.mode, lesson: 'p:' + p }, 'train-sub'));
-                pcats.forEach(c => pg.appendChild(item(chapterName(c), { mode: def.mode, lesson: 'c:' + c }, 'train-sub')));
+                pcats.forEach(c => pg.appendChild(lessonItem(chapterName(c), def.mode, 'c:' + c)));
                 g.appendChild(pg);
             });
             list.appendChild(g);
@@ -101,32 +191,31 @@
         d.setAttribute('name', 'train');
         d.dataset.mode = 'rooms';
         const s = document.createElement('summary');
-        s.textContent = '> audit-rooms';
+        s.id = 'train-rooms-head';
+        head(s, '> audit-rooms', 0, null);
         d.appendChild(s);
         const list = document.createElement('div');
         list.className = 'train-list';
         list.id = 'train-rooms';
         d.appendChild(list);
         d.addEventListener('toggle', () => { if (d.open) loadRooms(); });
-        document.addEventListener('bootcamp:rooms-changed', () => { if (d.open) loadRooms(); });
+        document.addEventListener('bootcamp:rooms-changed', () => loadRooms());
         return d;
     }
 
-    // Team-Kennzeichen: Fadenkreuz = Red Team (Angriff), Schild = Blue Team (Verteidigung).
-    // Pfade aus Tabler Icons (MIT), eingebettet, weil JetBrains Mono diese Zeichen nicht hat.
-    const TEAM_ICON = {
-        red: { label: 'Red Team', path: 'M4 8v-2a2 2 0 0 1 2 -2h2M4 16v2a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v2M16 20h2a2 2 0 0 0 2 -2v-2M9 12h6M12 9v6' },
-        blue: { label: 'Blue Team', path: 'M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3' }
-    };
+    // Red Team = Angriff, Blue Team = Verteidigung: je eine eigene Gruppe mit eigener Farbe
+    const TEAMS = [
+        { key: 'red', label: 'red-team', title: 'Red Team: Angriff' },
+        { key: 'blue', label: 'blue-team', title: 'Blue Team: Verteidigung' },
+        { key: null, label: 'sonstige', title: '' }
+    ];
+    // abgeschlossener Raum zählt voll, sonst die gelösten Schritte
+    function roomDone(r) { return r.badge ? r.total : (r.level ? r.solved : 0); }
 
     // Raumeintrag ohne Wiederholung: "debian facettenauge" statt "Debian-Audit: Mission Facettenauge"
     function roomItem(r) {
         const b = item('', { room: r.id }, 'train-sub');
-        const team = TEAM_ICON[r.team];
-        b.title = r.title + (team ? ' (' + team.label + ')' : '');
-        if (team) {
-            b.insertAdjacentHTML('beforeend', `<svg class="team-mark team-${r.team}" viewBox="0 0 24 24" aria-hidden="true"><path d="${team.path}"/></svg>`);
-        }
+        b.title = r.title;
         const name = document.createElement('span');
         name.className = 'train-name';
         name.textContent = r.nav + ' ';
@@ -138,6 +227,7 @@
     async function loadRooms() {
         const list = $('train-rooms');
         list.innerHTML = '';
+        head($('train-rooms-head'), '> audit-rooms', 0, null);
         const ls = item('ls (Übersicht)', { room: '' });
         list.appendChild(ls);
         if (!currentToken || !window.bootcampRooms) {
@@ -150,31 +240,28 @@
         }
         try {
             const rooms = await window.bootcampRooms.list();
-            // Räume als Baum je Gruppe (container/, os/ …) wie die Kapitelauswahl
-            const groups = new Map();
-            rooms.forEach(r => {
-                const g = r.group || 'sonstige';
-                if (!groups.has(g)) groups.set(g, []);
-                groups.get(g).push(r);
-            });
-            const order = ['container', 'os'];
-            const rank = g => (order.includes(g) ? order.indexOf(g) : order.length);
-            [...groups.entries()].sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0])).forEach(([group, members]) => {
+            let allDone = 0, allTotal = 0;
+            TEAMS.forEach(team => {
+                const members = rooms.filter(r => (team.key ? r.team === team.key : !TEAMS.some(t => t.key && t.key === r.team)));
+                if (!members.length) return;
+                const done = members.reduce((a, r) => a + roomDone(r), 0);
+                const total = members.reduce((a, r) => a + r.total, 0);
+                allDone += done; allTotal += total;
                 const g = document.createElement('details');
-                g.className = 'train-group';
+                g.className = 'train-group train-team' + (team.key ? ' team-' + team.key : '');
                 const gs = document.createElement('summary');
-                gs.textContent = group; // Schrägstrich setzt das CSS beim Aufklappen (wie ls -F)
+                head(gs, team.label, done, total, team.key ? 'team-' + team.key : '');
+                if (team.title) gs.title = team.title;
                 g.appendChild(gs);
                 members.forEach(r => {
-                    let tag = '';
-                    if (r.badge) tag = (r.tier || 'gold').toUpperCase();
-                    if (r.level && r.solved < r.total) tag = r.solved + '/' + r.total;
                     const b = r.nav ? roomItem(r) : item(r.title, { room: r.id }, 'train-sub');
-                    if (tag) { const t = document.createElement('span'); t.className = 'train-tag'; t.textContent = tag; b.appendChild(t); }
+                    if (r.badge) { const t = tag('fertig', true); t.title = 'Abzeichen: ' + (r.tier || 'gold'); b.appendChild(t); }
+                    else if (r.level) b.appendChild(tag(r.solved + '/' + r.total));
                     g.appendChild(b);
                 });
                 list.appendChild(g);
             });
+            head($('train-rooms-head'), '> audit-rooms', allDone, allTotal);
         } catch (e) {
             const hint = document.createElement('div');
             hint.className = 'train-hint';
@@ -238,6 +325,10 @@
         const tree = lessonTree();
         MODES.forEach(m => nav.appendChild(modeBlock(m, tree)));
         nav.appendChild(roomsBlock());
+        loadProgress();
+        loadRooms();
+        // nach Anmelden oder Abmelden Zähler neu holen
+        document.addEventListener('bootcamp:user', () => { loadProgress(); loadRooms(); });
 
         nav.addEventListener('click', (e) => {
             const b = e.target.closest('.train-item');

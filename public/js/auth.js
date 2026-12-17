@@ -323,6 +323,7 @@ document.addEventListener("DOMContentLoaded", () => {
         localStorage.removeItem('bootcamp_token');
         localStorage.removeItem('bootcamp_offline_user');
         updateUserUI(null, 0);
+        document.dispatchEvent(new Event('bootcamp:user'));
         showToast("Erfolgreich abgemeldet", "info");
     });
 
@@ -342,6 +343,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (res.ok) {
                 currentToken = data.token;
                 localStorage.setItem('bootcamp_token', data.token);
+                document.dispatchEvent(new Event('bootcamp:user'));
                 document.getElementById('login-modal').style.display = 'none';
                 updateUserUI(data.user, data.user.xp);
                 if (data.recovery_code) await showRecoveryDialog(data.user.username, data.recovery_code);
@@ -366,6 +368,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (res.ok) {
                 currentToken = data.token;
                 localStorage.setItem('bootcamp_token', data.token);
+                document.dispatchEvent(new Event('bootcamp:user'));
                 localStorage.setItem('bootcamp_offline_user', JSON.stringify(data.user));
                 document.getElementById('login-modal').style.display = 'none';
                 updateUserUI(data.user, data.user.xp);
@@ -929,6 +932,7 @@ async function initSso() {
             if (res.ok && data.token) {
                 currentToken = data.token;
                 localStorage.setItem('bootcamp_token', data.token);
+                document.dispatchEvent(new Event('bootcamp:user'));
             } else {
                 showToast(data.error || 'Anmeldung fehlgeschlagen', 'error');
             }

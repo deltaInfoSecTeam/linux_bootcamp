@@ -74,6 +74,17 @@ db.exec(`
 // XP-Anteil je Hilfe-Stufe: ohne Hilfe, Tipp 1, Tipp 2, Musterlösung
 const ROOM_XP_FACTOR = [1, 0.5, 0.25, 0];
 
+// Quiz-Fortschritt: richtig beantwortete Fragen je Nutzer (für die Zähler in der Seitenleiste)
+db.exec(`
+  CREATE TABLE IF NOT EXISTS quiz_progress (
+    user_id INTEGER NOT NULL,
+    question_id INTEGER NOT NULL,
+    solved_at DATETIME NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (user_id, question_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  );
+`);
+
 // Geführte Räume: gelöste Aufgaben je Nutzer. Inhalte und Lösungen liegen in server/rooms/.
 db.exec(`
   CREATE TABLE IF NOT EXISTS room_progress (
@@ -137,6 +148,12 @@ function withDecryptedConfig(user) {
 }
 
 module.exports = {
+    getQuizProgress: (userId) =>
+        db.prepare('SELECT question_id FROM quiz_progress WHERE user_id = ?').all(userId).map(r => r.question_id),
+    countQuizProgress: (userId) =>
+        db.prepare('SELECT COUNT(*) AS n FROM quiz_progress WHERE user_id = ?').get(userId).n,
+    addQuizProgress: (userId, questionId) =>
+        db.prepare('INSERT OR IGNORE INTO quiz_progress (user_id, question_id) VALUES (?, ?)').run(userId, questionId).changes === 1,
     // Enthält password_hash – nur für Login/Reset verwenden, nie direkt ausliefern
     getAuthUserByUsername: (username) =>
         db.prepare('SELECT * FROM users WHERE username = ?').get(username),
