@@ -2092,6 +2092,25 @@ body.is-admin .admin-only { display: block !important; }
 /* Seitenleiste im Terminal-Stil: $ path, $ config, $ ai --key, $ whoami, Admin */
 .app-layout.dis-layout { grid-template-columns: clamp(300px, 24vw, 420px) minmax(0, 1fr); }
 .app-sidebar .sidebar-section h2 { text-transform: none; letter-spacing: 0.04em; }
+/* Abschnittsköpfe als Gruppen LERNEN / KONTO / ADMIN, Prompt gedimmt, Befehl farbig */
+.app-sidebar { gap: 2px; }
+.side-group { font-family: var(--dis-font-mono); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dis-text-3); padding: 12px 10px 4px; }
+.app-sidebar .sidebar-section { padding: 0; border: 0; border-radius: var(--radius-sm); }
+.app-sidebar .sidebar-section:hover { background: transparent; }
+.app-sidebar details.collapsible-section > summary { list-style: none; padding: 6px 10px; border-left: 2px solid transparent; border-radius: var(--radius-sm); }
+.app-sidebar details.collapsible-section > summary::-webkit-details-marker { display: none; }
+.app-sidebar details.collapsible-section > summary:hover { background: var(--dis-surface-hover); }
+.app-sidebar details.collapsible-section > summary h2 { font-size: 0.85rem; font-weight: 500; letter-spacing: 0; }
+.app-sidebar details.collapsible-section > summary .sp { color: var(--dis-text-3); }
+.app-sidebar details.collapsible-section > summary .sc { color: var(--dis-text); }
+.app-sidebar details.collapsible-section[open] > summary { border-left-color: var(--dis-matrix); background: color-mix(in srgb, var(--dis-matrix) 9%, transparent); }
+.app-sidebar details.collapsible-section[open] > summary .sc,
+.app-sidebar details.collapsible-section > summary:hover .sc { color: var(--dis-matrix); }
+.app-sidebar details.collapsible-section > :not(summary) { margin-left: 10px; margin-right: 4px; }
+.app-sidebar details.collapsible-section[open] { padding-bottom: 8px; }
+.app-sidebar .admin-only details.collapsible-section > summary .sp,
+.app-sidebar .admin-only details.collapsible-section > summary .sc { color: var(--dis-warn); }
+.app-sidebar .admin-only details.collapsible-section[open] > summary { border-left-color: var(--dis-warn); background: color-mix(in srgb, var(--dis-warn) 9%, transparent); }
 .train-nav { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-family: var(--dis-font-mono); font-size: 0.85rem; }
 .train-mode > summary, .train-group > summary { cursor: pointer; list-style: none; color: var(--dis-text-2); }
 .train-mode > summary::-webkit-details-marker, .train-group > summary::-webkit-details-marker { display: none; }
