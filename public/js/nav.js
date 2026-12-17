@@ -198,7 +198,12 @@
         list.className = 'train-list';
         list.id = 'train-rooms';
         d.appendChild(list);
-        d.addEventListener('toggle', () => { if (d.open) loadRooms(); });
+        // Aufklappen zeigt die Raumübersicht; wer schon in einem Raum ist, bleibt dort
+        d.addEventListener('toggle', () => {
+            if (!d.open) return;
+            loadRooms();
+            if (currentToken && current.mode !== 'rooms') pickRoom('');
+        });
         document.addEventListener('bootcamp:rooms-changed', () => loadRooms());
         return d;
     }
@@ -224,12 +229,12 @@
         return b;
     }
 
+    let roomsSeq = 0; // nur der jüngste Ladevorgang füllt die Liste
     async function loadRooms() {
+        const seq = ++roomsSeq;
         const list = $('train-rooms');
         list.innerHTML = '';
         head($('train-rooms-head'), '> audit-rooms', 0, null);
-        const ls = item('ls (Übersicht)', { room: '' });
-        list.appendChild(ls);
         if (!currentToken || !window.bootcampRooms) {
             const hint = document.createElement('div');
             hint.className = 'train-hint';
@@ -240,6 +245,7 @@
         }
         try {
             const rooms = await window.bootcampRooms.list();
+            if (seq !== roomsSeq) return;
             let allDone = 0, allTotal = 0;
             TEAMS.forEach(team => {
                 const members = rooms.filter(r => (team.key ? r.team === team.key : !TEAMS.some(t => t.key && t.key === r.team)));
