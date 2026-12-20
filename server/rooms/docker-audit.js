@@ -527,6 +527,7 @@ Besser ist eine feste Version (\`shop:2.4.1\`), noch fester ist der Digest (\`sh
                         { match: new RegExp('^(ss|netstat)' + ssOpt('t', 'tcp') + ssOpt('l', 'listening') + SS_ARGS, 'i'), output: OUT.ss.replace(/ +users:.*$/gm, '').replace(/ +Process$/m, ''), note: 'Die Ports stimmen, aber es fehlt, welcher Prozess lauscht. Dafür gibt es die Option -p.' }
                     ],
                     root: OUT.ss.replace(/ +users:.*$/gm, ''),
+                    rootPartial: true, // ss läuft ohne root, nur die Prozess-Spalte bleibt leer
                     hint: 'ss mit den Optionen für TCP, lauschend, Prozess und numerisch: vier Buchstaben.',
                     hint2: 'sudo ss und dahinter die vier Buchstaben t, l, p und n, zusammengeschrieben nach einem Bindestrich.',
                     deepDive: `### 1. tl;dr

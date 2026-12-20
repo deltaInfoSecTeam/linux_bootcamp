@@ -187,7 +187,7 @@ router.post('/:id/answer', (req, res) => {
             return res.json(near ? { correct: false, output: near.output, note: near.note } : { correct: false });
         }
         // Kommando stimmt, braucht aber root-Rechte: hat normCmd kein Präfix entfernt, kommt nur die echte Fehlermeldung
-        if (step.root && cmd === answer.trim().replace(/\s+/g, ' ')) return res.json({ correct: false, output: step.root, denied: true });
+        if (step.root && cmd === answer.trim().replace(/\s+/g, ' ')) return res.json({ correct: false, output: step.root, denied: true, partial: !!step.rootPartial });
         return res.json({ ...solve(req, room, step), command: step.display, output: step.output, note: step.note });
     }
 

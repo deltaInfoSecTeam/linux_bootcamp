@@ -283,16 +283,25 @@
         finally { delete form.dataset.busy; }
     }
 
+    // Eingabe und (escapte) Terminalausgabe unter dem Eingabefeld zeigen
+    function showOut(form, answer, output) {
+        form.querySelector('.room-near').innerHTML = promptLine() + cmdLine(answer) + `<pre class="dis-term-out room-out">${esc(output)}</pre>`;
+    }
+
     function wrong(form, answer, r, choiceBtn) {
         if (form.dataset.type === 'cmd') {
             const inp = form.querySelector('textarea');
-            if (r.denied) {
+            if (r.denied && r.partial) {
+                // Kommando läuft auch ohne root, zeigt aber nicht alles (z. B. ss ohne Prozess-Spalte)
+                showOut(form, answer, r.output);
+                feedback(form, `<div class="dis-alert dis-alert--warn"><span><span class="dis-mark dis-mark--warn">UNVOLLSTÄNDIG</span> Das Kommando ist gelaufen, aber die Prozess-Spalte ist leer.</span></div>`);
+            } else if (r.denied) {
                 // Kommando stimmt, aber ohne root-Rechte: nur die echte Fehlermeldung, Schlüsse zieht man selbst
-                form.querySelector('.room-near').innerHTML = promptLine() + cmdLine(answer) + `<pre class="dis-term-out room-out">${esc(r.output)}</pre>`;
+                showOut(form, answer, r.output);
                 feedback(form, `<div class="dis-alert dis-alert--fail"><span><span class="dis-mark dis-mark--fail">FEHLER</span> Das Kommando ist nicht durchgelaufen.</span></div>`);
             } else if (r.output) {
                 // plausibles Kommando: echte Ausgabe zeigen, aber nicht werten
-                form.querySelector('.room-near').innerHTML = promptLine() + cmdLine(answer) + `<pre class="dis-term-out room-out">${esc(r.output)}</pre>`;
+                showOut(form, answer, r.output);
                 feedback(form, `<div class="dis-alert dis-alert--warn"><span><span class="dis-mark dis-mark--warn">FAST</span> Das Kommando läuft, zeigt aber nicht alles, was gesucht ist.</span><span class="room-muted">${esc(r.note)}</span></div>`);
             } else {
                 feedback(form, `<div class="dis-alert dis-alert--fail"><span><span class="dis-mark dis-mark--fail">FALSCH</span> Falsches Kommando: <code>${esc(answer)}</code></span><span class="room-muted">Lies die Frage noch einmal.${room.level === 'schwer' ? '' : ' Mit „Tipp“ bekommst du einen Hinweis.'}</span></div>`);

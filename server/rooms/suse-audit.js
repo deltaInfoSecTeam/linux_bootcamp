@@ -428,6 +428,7 @@ Standard auf SLES: Patches spielt der Admin ein. Gehärtet heißt: Sicherheitspa
                     prompt: 'Welche Dienste lauschen auf TCP-Ports, und welche Prozesse gehören dazu?',
                     commands: [new RegExp('^(ss|netstat)' + ssOpt('t', 'tcp') + ssOpt('l', 'listening') + ssOpt('p', 'processes|program') + SS_ARGS, 'i')],
                     root: OUT.ss.replace(/ +users:.*$/gm, ''),
+                    rootPartial: true, // ss läuft ohne root, nur die Prozess-Spalte bleibt leer
                     near: [
                         { match: new RegExp('^(ss|netstat)' + ssOpt('t', 'tcp') + ssOpt('l', 'listening') + SS_ARGS, 'i'), output: OUT.ss.replace(/ +users:.*$/gm, '').replace(/ +Process$/m, ''), note: 'Die Ports sind da, aber wem gehören sie? Es fehlt die Option, die den Prozess anzeigt.' }
                     ],
