@@ -182,7 +182,7 @@ module.exports = {
         scene: [
             'Montag, 08:30 Uhr. Die Firma hat einen kleineren Mitbewerber übernommen und mit ihm neun Server, die seit Jahren niemand mehr angefasst hat.',
             'Jonas aus der IT-Leitung schickt dir die einzige Doku, die es gibt: eine Excel-Liste von 2019. Welche Systeme noch Updates bekommen und welche Lücken offen sind, weiß keiner.',
-            'Du bekommst eine Prüf-Workstation mit SSH-Zugang zu allen Servern, dazu eolstat. Bis zum Nachmittag will Jonas wissen, wo es brennt und wo nicht.'
+            'Du bekommst eine Prüf-Workstation mit eolstat. Dein Konto pruefer hat per SSH-Schlüssel Zugang zu allen Servern, dort heißt es genauso. Bis zum Nachmittag will Jonas wissen, wo es brennt und wo nicht.'
         ],
         mission: 'Bewerte die Flotte mit eolstat: Lebenszyklus der Systeme, bekannte Lücken der Software und ob diese Lücken hier wirklich ausnutzbar sind. Am Ende zeigst du Jonas, auf welchem Weg ein Angreifer durch das Netz käme und wo man ihn am frühesten stoppt.',
         rules: [
@@ -205,7 +205,7 @@ module.exports = {
                         { match: /^cat \/etc\/os-release$/i, output: 'PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"\nID=debian\nVERSION_ID="12"', note: 'Das ist deine eigene Workstation. Gesucht ist das System auf vpn-gw, also per ssh davor.' },
                         { match: ssh('vpn-gw', 'cat /etc/(centos|redhat)-release'), output: 'CentOS Linux release 7.9.2009 (Core)', note: 'Richtig gelesen, aber eolstat und der Collector arbeiten mit /etc/os-release. Diese Datei gibt es auf jeder aktuellen Distribution.' }
                     ],
-                    hint: 'Die Datei heißt os-release und liegt in /etc. Davor kommt ssh mit dem Hostnamen.',
+                    hint: 'Die Datei heißt os-release und liegt in /etc. Davor kommt ssh mit dem Hostnamen. Ein Benutzername ist nicht nötig: ohne Angabe nimmt ssh deinen eigenen, pruefer.',
                     hint2: 'ssh vpn-gw cat /etc/os-release',
                     deepDive: `### 1. tl;dr
 \`/etc/os-release\` nennt Distribution (\`ID\`) und Version (\`VERSION_ID\`). Mehr braucht eolstat nicht, um den Lebenszyklus nachzuschlagen.
