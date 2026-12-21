@@ -48,8 +48,8 @@ Ein Raum ist ein geführtes Audit auf einem simulierten Host. Eine kurze Lage be
 | Docker-Audit: Mission Webshop | `container/` | Blue | 6 Aufgaben, 18 Schritte, 10 Min. |
 | Kubernetes-Audit: Mission Logistik | `container/` | Blue | 6 Aufgaben, 22 Schritte, 15 Min. |
 | Debian-Audit: Mission Facettenauge | `os/` | Red | 7 Aufgaben, 18 Schritte, 10 Min. |
-| SUSE-Audit: Mission Wabe | `os/` | Blue | 7 Aufgaben, 18 Schritte, 10 Min. |
-| RedHat-Audit: Mission Königin | `os/` | Blue | 7 Aufgaben, 18 Schritte, 10 Min. |
+| SUSE-Audit: Mission Wabe | `os/` | Blue | 7 Aufgaben, 19 Schritte, 10 Min. |
+| RedHat-Audit: Mission Königin | `os/` | Blue | 7 Aufgaben, 19 Schritte, 10 Min. |
 | BSD-Audit: Mission Funkloch | `os/` | Red | 7 Aufgaben, 18 Schritte, 10 Min. |
 | EOL-Audit: Mission Altbestand | `eolstat/` | Blue | 9 Aufgaben, 18 Schritte, 40 Min. |
 

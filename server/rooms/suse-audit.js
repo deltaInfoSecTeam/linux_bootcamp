@@ -586,8 +586,33 @@ Typischer Grund für trusted: Bei der Inbetriebnahme hat etwas nicht funktionier
             intro: 'Port 22 ist offen für alle. Das Betriebsteam schreibt, SSH sei gehärtet. Du prüfst, was wirklich gilt.',
             steps: [
                 {
+                    id: 's19', type: 'cmd', xp: 25,
+                    prompt: 'Schau dir zuerst an, was in der Hauptkonfiguration des SSH-Servers steht.',
+                    commands: [/^(cat|less|more) \/etc\/ssh\/sshd_config$/i],
+                    near: [
+                        { match: /^(cat|less|more) \/etc\/ssh\/ssh_config$/i, output: '# Einstellungen für ausgehende Verbindungen (Client)', note: 'Das ist die Datei für den SSH-Client. Gesucht ist die des Servers, also mit d für Daemon.' },
+                        { match: /^grep .* \/etc\/ssh\/sshd_config$/i, output: 'PermitRootLogin no\nPasswordAuthentication no\nPermitEmptyPasswords no', note: 'Gefiltert sieht es gut aus. Lies die ganze Datei, sonst übersiehst du Zeilen, die nicht passen.' }
+                    ],
+                    hint: 'Die Server-Konfiguration liegt in /etc/ssh und heißt wie der Dienst, sshd, mit der Endung _config.',
+                    hint2: 'cat /etc/ssh/sshd_config',
+                    deepDive: `### 1. tl;dr
+\`/etc/ssh/sshd_config\` ist die Hauptdatei des SSH-Servers. Sie zeigt, was der Admin hineingeschrieben hat, aber nicht unbedingt, was am Ende gilt.
+---
+> **Tux-Ansage:** sshd_config ist der Server, ssh_config der Client. Ein d Unterschied, zwei Welten.
+---
+### 2. Deep Dive
+Zeilen mit \`#\` am Anfang sind auskommentiert. Dort steht meist der eingebaute Standardwert, aktiv ist er trotzdem, solange nichts anderes gesetzt wird.
+
+Achte auf die \`Include\`-Zeile. Sie lädt weitere Dateien, typischerweise aus \`/etc/ssh/sshd_config.d/\`. Die Hauptdatei allein ist deshalb nur die halbe Wahrheit.
+
+Die Datei ist meist für alle lesbar, dafür brauchst du kein root.`,
+                    display: 'cat /etc/ssh/sshd_config',
+                    output: OUT.sshdConfig,
+                    note: 'Sieht gehärtet aus: PermitRootLogin no, PasswordAuthentication no, PermitEmptyPasswords no. Aber ganz oben steht eine Include-Zeile, die weitere Dateien lädt.'
+                },
+                {
                     id: 's10', type: 'cmd', xp: 25,
-                    prompt: 'Eine Konfigurationsdatei zeigt nur, was dort steht. Lass dir von sshd selbst die Werte ausgeben, die tatsächlich gelten.',
+                    prompt: 'Die Hauptdatei zeigt nur, was dort steht, und lädt über Include weitere Dateien nach. Lass dir von sshd selbst die Werte ausgeben, die tatsächlich gelten.',
                     commands: [/^(\/usr\/sbin\/)?sshd -T$/i],
                     root: 'sshd: no hostkeys available -- exiting.',
                     near: [
@@ -620,7 +645,7 @@ sudo sshd -T | grep -E 'permit|password'
 \`\`\``,
                     display: 'sudo sshd -T',
                     output: OUT.sshdT,
-                    note: 'permitrootlogin no ist gut. Aber passwordauthentication yes und permitemptypasswords yes, obwohl in sshd_config etwas anderes steht.'
+                    note: 'permitrootlogin no ist gut. Aber passwordauthentication yes und permitemptypasswords yes, obwohl die Hauptdatei eben no gesagt hat.'
                 },
                 {
                     id: 's11', type: 'finding', xp: 50, ref: 's10',

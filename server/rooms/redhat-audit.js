@@ -478,6 +478,50 @@ sudo grep 'OK LOGIN' /var/log/vsftpd.log
                     finding: { level: 'BEFUND', text: 'vsftpd lauscht auf *:21 und überträgt Zugangsdaten im Klartext. Auf RHEL ist kein FTP-Server Standard. Abschalten und durch SFTP ersetzen. Prüfen: Cockpit auf 9090 ist ebenfalls zusätzlich aktiviert.' }
                 },
                 {
+                    id: 's19', type: 'cmd', xp: 25,
+                    prompt: 'Wer nutzt den FTP-Server überhaupt? Such im Log von vsftpd nach erfolgreichen Anmeldungen.',
+                    commands: [
+                        /^grep (-[a-z]+ )?(['"]?OK LOGIN['"]?|['"]?integrator['"]?) \/var\/log\/vsftpd\.log$/i,
+                        /^(cat|less|more|tail( -n ?\d+| -\d+)?) \/var\/log\/vsftpd\.log$/i
+                    ],
+                    root: 'grep: /var/log/vsftpd.log: Keine Berechtigung',
+                    near: [
+                        { match: /^(journalctl -u vsftpd(\.service)?|systemctl status vsftpd(\.service)?)$/i, output: 'vsftpd.service - Vsftpd ftp daemon\n     Active: active (running) since Mon 2026-12-14 06:58:11 CET', note: 'Der Dienst läuft, aber die Anmeldungen schreibt vsftpd in seine eigene Logdatei unter /var/log.' },
+                        { match: /^(last|lastlog)( .*)?$/i, output: 'integrator  pts/0  192.0.2.15  Tue Dec 15 07:44   still logged in', note: 'Das sind Anmeldungen am System. FTP-Logins stehen im Log von vsftpd.' }
+                    ],
+                    hint: 'vsftpd schreibt in /var/log/vsftpd.log. Erfolgreiche Anmeldungen enthalten den Text OK LOGIN. Das Log darf nur root lesen.',
+                    hint2: "sudo grep 'OK LOGIN' /var/log/vsftpd.log",
+                    deepDive: `### 1. tl;dr
+Das vsftpd-Log zeigt, welches Konto sich wann von wo per FTP angemeldet hat. Hier ist es das Konto integrator, jeden Morgen, also geht sein Passwort regelmäßig im Klartext durchs Netz.
+---
+> **Tux-Ansage:** Ein offener Port ist eine Möglichkeit. Ein Eintrag im Log ist ein Beweis.
+---
+### 2. Deep Dive
+Eine Zeile im Log:
+
+\`\`\`
+Tue Dec 15 07:41:12 2026 [pid 3121] [integrator] OK LOGIN: Client "192.0.2.15"
+\`\`\`
+
+- **[integrator]:** das Konto, mit dem sich jemand angemeldet hat.
+- **OK LOGIN:** Anmeldung erfolgreich. Fehlversuche heißen \`FAIL LOGIN\`.
+- **Client:** die Adresse, von der die Anmeldung kam.
+
+Das Log gehört root und ist für andere nicht lesbar, deshalb \`sudo\`.
+
+Gezielt nach einem Konto suchen:
+
+\`\`\`
+sudo grep '\\[integrator\\]' /var/log/vsftpd.log
+\`\`\``,
+                    display: "sudo grep 'OK LOGIN' /var/log/vsftpd.log",
+                    output: `Mon Dec 14 07:39:55 2026 [pid 2210] [integrator] OK LOGIN: Client "192.0.2.15"
+Mon Dec 14 16:02:31 2026 [pid 2874] [integrator] OK LOGIN: Client "192.0.2.15"
+Tue Dec 15 07:41:12 2026 [pid 3121] [integrator] OK LOGIN: Client "192.0.2.15"
+Tue Dec 15 13:18:47 2026 [pid 3390] [integrator] OK LOGIN: Client "192.0.2.15"`,
+                    note: 'Nur ein Konto nutzt FTP: integrator, mehrmals am Tag. Sein Passwort geht also regelmäßig im Klartext durchs Netz. Merk dir den Namen.'
+                },
+                {
                     id: 's8', type: 'cmd', xp: 25,
                     prompt: 'Filtert eine Firewall den Zugriff auf diese Ports? Frag firewalld, ob es läuft.',
                     commands: [/^firewall-cmd --state$/i],
