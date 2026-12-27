@@ -6,6 +6,7 @@
 // Aufbau wie debian-audit.js. Zusätzlich:
 //   demo – 'flotte' blendet den Download der Demo-Flotte ein (server/demo/eol-flotte.js),
 //          'pruefserver' die Adresse der Demo-API für "Vom Prüfserver holen".
+//   type 'dialog' – ein Skript stellt mehrere Fragen, Aufbau siehe debian-audit.js.
 
 const OUT = {
     osVpn: String.raw`NAME="CentOS Linux"
@@ -94,17 +95,65 @@ meta host files-01
 meta os ubuntu 18.04
 meta kernel 4.15.0-213-generic`,
 
-    scan: String.raw`eolstat-scan: 9 Ziele, Ausgabe nach scans/
-[ok]    portal-01   218 Pakete
-[ok]    portal-02   231 Pakete
-[ok]    app-01      304 Pakete
-[ok]    app-02      197 Pakete
-[ok]    vpn-gw      412 Pakete
-[ok]    files-01    388 Pakete
-[ok]    db-01       356 Pakete
-[ok]    mail-01     241 Pakete
-[ok]    build-01    529 Pakete
-Fertig: scans/eolstat-flotte.txt (in eolstat unter "Einlesen" laden)`,
+    // eol-remotescan.sh: ein Abschnitt je Abfrage, das Banner am Anfang ist weggelassen
+    scanStart: String.raw`> 01/04  ZIELE  ■□□□
+────────────────────────────────────────────────────────────
+[ INFO ] Name aus ~/.ssh/config, benutzer@host, host:port oder eine Datei mit Hostliste
+Eingerichtet   portal-01 portal-02 app-01 app-02 vpn-gw files-01 db-01 mail-01 build-01`,
+
+    scanZiele: String.raw`[  OK  ] portal-01
+[  OK  ] portal-02
+[  OK  ] app-01
+[  OK  ] app-02
+[  OK  ] vpn-gw
+[  OK  ] files-01
+[  OK  ] db-01
+[  OK  ] mail-01
+[  OK  ] build-01`,
+
+    scanRechte: String.raw`
+> 02/04  RECHTE  ■■□□
+────────────────────────────────────────────────────────────
+[ INFO ] Ohne sudo fehlen nur die Zuordnung von Ports zu Prozessen und ein Teil der Container`,
+
+    scanOrdner: String.raw`
+> 03/04  ORDNER  ■■■□
+────────────────────────────────────────────────────────────`,
+
+    scanUebersicht: String.raw`
+> 04/04  SCAN  ■■■■
+────────────────────────────────────────────────────────────
+Ziele          9
+Rechte         ohne sudo
+Ordner         ./scans/2026-12-27-193335`,
+
+    scanLauf: String.raw`
+[ INFO ] portal-01: verbinde (1/9)
+[  OK  ] portal-01 (3s): portal-01.txt
+[ INFO ] portal-02: verbinde (2/9)
+[  OK  ] portal-02 (4s): portal-02.txt
+[ INFO ] app-01: verbinde (3/9)
+[  OK  ] app-01 (2s): app-01.txt
+[ INFO ] app-02: verbinde (4/9)
+[  OK  ] app-02 (3s): app-02.txt
+[ INFO ] vpn-gw: verbinde (5/9)
+[  OK  ] vpn-gw (3s): vpn-gw.txt
+[ INFO ] files-01: verbinde (6/9)
+[  OK  ] files-01 (2s): files-01.txt
+[ INFO ] db-01: verbinde (7/9)
+[  OK  ] db-01 (3s): db-01.txt
+[ INFO ] mail-01: verbinde (8/9)
+[  OK  ] mail-01 (3s): mail-01.txt
+[ INFO ] build-01: verbinde (9/9)
+[  OK  ] build-01 (2s): build-01.txt
+
+┌─ Fertig ─────────────────────────────────────────────────────────────────┐
+│  Erfolgreich     9                                                       │
+│  Fehlgeschlagen  0                                                       │
+│  Ordner          ./scans/2026-12-27-193335                               │
+│                                                                          │
+│  Weiter in eolstat.html: „Multi Host Check“, „Einlesen“, Ordner wählen   │
+└──────────────────────────────────────────────────────────────────────────┘`,
 
     report: String.raw`eolstat · Multi Host Report (Auszug)
 
@@ -558,38 +607,81 @@ Das Skript kannst du dir in eolstat unter „Multi Host Check“, Schritt „Off
                     note: 'Die Datei ist da. Für neun Hosts gibt es einen bequemeren Weg.'
                 },
                 {
-                    id: 's13', type: 'cmd', xp: 25,
-                    prompt: 'Für viele Hosts gibt es eolstat-scan.sh. Es ruft den Collector für jedes Ziel auf und fasst alles in einer Datei zusammen. Scanne alle neun Server und schreib das Ergebnis in den Ordner scans.',
-                    commands: [/^(?:\.\/|sh |bash )?eolstat-scan\.sh (?:-s )?-o ?scans\/?(?: -s)?(?: [a-z0-9@._-]+){2,}$/i, /^(?:\.\/|sh |bash )?eolstat-scan\.sh (?:-s )?-o ?scans\/?(?: -s)? (?:-f )?\S*(?:hosts|ziele|server)\S*$/i],
-                    near: [
-                        { match: /^(?:\.\/|sh |bash )?eolstat-scan\.sh(?: -s)?(?: [a-z0-9@._-]+)+$/i, output: 'eolstat-scan: Ausgabe nach ./', note: 'Läuft, schreibt aber in den aktuellen Ordner. Gesucht ist der Ordner scans, dafür gibt es eine Option.' },
-                        { match: /^(?:\.\/|sh |bash )?eolstat-scan\.sh (?:-h|--help)$/i, output: 'Aufruf: eolstat-scan.sh [-s] [-o ORDNER] ZIEL...\n  -s         Collector mit sudo ausführen\n  -o ORDNER  Ausgabe in ORDNER (Standard: .)\nBeispiel: eolstat-scan.sh -o scans portal-01 johndoe@db-01', note: 'Gut, erst die Hilfe zu lesen.' }
+                    id: 's13', type: 'dialog', xp: 25,
+                    prompt: 'Für viele Hosts gibt es eol-remotescan.sh. Es fragt alle Angaben nacheinander ab und lässt den Collector auf jedem Ziel laufen. Die neun Server stehen in hosts.txt, einer pro Zeile. Starte das Skript und beantworte seine Fragen: alle Server aus der Datei, nur die nötigen Rechte, Ergebnisse im Standardordner.',
+                    rounds: [
+                        {
+                            show: './eol-remotescan.sh',
+                            accept: [/^(?:\.\/|(?:sh|bash) (?:\.\/)?)eol-remotescan\.sh$/],
+                            near: [
+                                { match: /^sudo .*eol-remotescan\.sh/, output: '[ WARN ] Läuft als root: deine SSH-Schlüssel und ~/.ssh/config gelten dann nicht.\n[ INFO ] Für root-Rechte auf dem Zielsystem kommt gleich eine eigene Frage.', note: 'Das Skript gehört auf deiner Workstation nicht in root-Hände. Starte es als normaler Benutzer.' },
+                                { match: /eol-remotescan\.sh (?:-h|--help)$/, output: 'eol-remotescan – Systeme per SSH einsammeln\n\nAufruf:\n  ./eol-remotescan.sh      als normaler Benutzer, nicht mit sudo', note: 'Gut, erst die Hilfe zu lesen. Danach startest du das Skript ohne Argumente.' },
+                                { match: /^(?:\.\/|(?:sh|bash) (?:\.\/)?)eol-remotescan\.sh ./, output: 'eol-remotescan fragt alle Angaben ab, bitte ohne Argumente starten (Hilfe: --help)', note: 'Ziele, Rechte und Ordner gibst du nicht beim Aufruf an, das Skript fragt danach.' },
+                                { match: /^eol-remotescan\.sh$/, output: 'eol-remotescan.sh: command not found', note: 'Das Skript liegt im aktuellen Ordner, und der steht nicht im PATH. Der Pfad muss davor.' }
+                            ],
+                            out: OUT.scanStart
+                        },
+                        {
+                            ask: '[ FRAGE ] Ziel:', show: 'hosts.txt',
+                            accept: [/^(?:\.\/)?hosts\.txt$/],
+                            near: [
+                                { match: /^$/, output: '[ WARN ] Mindestens ein Ziel angeben', note: 'Ohne Ziel geht es nicht weiter. Die Serverliste liegt schon als Datei bereit.' },
+                                { match: /^(?:[a-z0-9._-]+@)?(?:portal-0[12]|app-0[12]|vpn-gw|files-01|db-01|mail-01|build-01)(?::\d+)?$/i, output: '', note: 'Ein einzelner Host geht auch, dann tippst du aber neun Namen. Nimm die Datei mit der Hostliste.' }
+                            ],
+                            out: OUT.scanZiele
+                        },
+                        {
+                            ask: '[ FRAGE ] Weiteres Ziel (Enter = fertig):', show: '',
+                            accept: [/^$/],
+                            near: [{ match: /./, output: '', note: 'Alle neun Server sind schon erfasst. Wie du die Liste abschließt, steht in der Frage.' }],
+                            out: OUT.scanRechte
+                        },
+                        {
+                            ask: '[ FRAGE ] Auf den Zielsystemen mit sudo ausführen? [j/N]:', show: 'n',
+                            accept: [/^(?:n|nein)?$/i],
+                            near: [{ match: /^(?:j|ja|y|yes)$/i, output: '', note: 'Ginge, bringt hier aber nichts: Für Support und CVEs reicht der normale Benutzer. So wenig Rechte wie möglich, auch beim Prüfen.' }],
+                            out: OUT.scanOrdner
+                        },
+                        {
+                            ask: '[ FRAGE ] Basisordner für die Ergebnisse [./scans]:', show: '',
+                            accept: [/^(?:(?:\.\/)?scans\/?)?$/],
+                            near: [{ match: /./, output: '', note: 'Ein eigener Ordner ist möglich, gesucht ist hier der Standardordner. Er steht in den eckigen Klammern.' }],
+                            out: OUT.scanUebersicht
+                        },
+                        {
+                            ask: '[ FRAGE ] Scan starten? [J/n]', show: '',
+                            accept: [/^(?:j|ja|y|yes)?$/i],
+                            near: [{ match: /^(?:n|nein|no)$/i, output: '[ INFO ] Nichts ausgeführt', note: 'Damit bricht das Skript ab, bevor es sich verbindet. Die Übersicht stimmt, du kannst starten.' }],
+                            out: OUT.scanLauf
+                        }
                     ],
-                    hint: 'Aufruf: eolstat-scan.sh [-s] [-o ORDNER] ZIEL... Die Ziele schreibst du einfach hintereinander.',
-                    hint2: './eolstat-scan.sh -o scans portal-01 portal-02 app-01 app-02 vpn-gw files-01 db-01 mail-01 build-01',
+                    hint: 'Das Skript startest du ohne Argumente. In eckigen Klammern steht der Standardwert, den großen Buchstaben oder den genannten Ordner übernimmst du mit Enter.',
+                    hint2: './eol-remotescan.sh, dann hosts.txt, Enter, n, Enter, Enter',
                     deepDive: `### 1. tl;dr
-\`eolstat-scan.sh -o scans ZIEL...\` ruft den Collector nacheinander auf allen Zielen auf und legt eine Sammeldatei ab, die eolstat in einem Rutsch einliest.
+\`./eol-remotescan.sh\` fragt Ziele, Rechte und Ordner ab, lässt den Collector nacheinander auf allen Zielen laufen und legt je System eine Datei in einen eigenen Lauf-Ordner.
 ---
 > **Tux-Ansage:** Ein Skript für neun Server ist besser als neun Kommandos mit neun Tippfehlern.
 ---
 ### 2. Deep Dive
-Optionen:
+Das fragt das Skript:
 
-- \`-s\` – Collector mit sudo ausführen (mehr Prozessdetails).
-- \`-o ORDNER\` – Ausgabeordner, Standard ist der aktuelle.
-- \`ZIEL\` – Hostname, SSH-Alias oder \`benutzer@host\`.
+- **Ziel** – Name aus \`~/.ssh/config\`, \`benutzer@host\`, \`host:port\` oder eine Datei mit einem System pro Zeile. Fehlen Benutzer oder Port, fragt es nach.
+- **sudo** – Standard ist nein. Mit sudo siehst du zusätzlich, welcher Prozess einen Port belegt, und alle Container.
+- **Basisordner** – Standard ist \`./scans\`. Jeder Lauf bekommt darin einen Ordner mit Datum und Uhrzeit, ältere Ergebnisse bleiben erhalten.
 
-Fällt ein Host aus, meldet das Skript ihn und macht mit dem nächsten weiter. Die Sammeldatei lädst du in eolstat unter „Multi Host Check“, Schritt „Einlesen“.`,
-                    display: './eolstat-scan.sh -o scans portal-01 portal-02 app-01 app-02 vpn-gw files-01 db-01 mail-01 build-01',
-                    output: OUT.scan,
-                    note: 'Neun Hosts in einer Datei. Im nächsten Schritt liest du sie in eolstat ein.'
+Starte das Skript als normaler Benutzer. Mit sudo davor gelten deine SSH-Schlüssel und deine \`~/.ssh/config\` nicht mehr.
+
+Scans enthalten Hostnamen, Adressen und Paketlisten. Das Skript legt sie deshalb so ab, dass nur dein Benutzer sie lesen kann. Behandle sie wie jedes andere vertrauliche Prüfergebnis.
+
+Fällt ein Host aus, meldet das Skript ihn und macht mit dem nächsten weiter. Den Lauf-Ordner wählst du in eolstat unter „Multi Host Check“, Schritt „Einlesen“.`,
+                    note: 'Neun Hosts, neun Dateien in einem Ordner. Im nächsten Schritt liest du sie in eolstat ein.'
                 }
             ]
         },
         {
             id: 't7',
             title: 'Multi Host Report',
-            intro: 'Jetzt siehst du die ganze Flotte auf einen Blick. Für die Demo steht die Sammeldatei als Download bereit: neun fiktive Hosts, mit dem heutigen Datum gescannt.',
+            intro: 'Jetzt siehst du die ganze Flotte auf einen Blick. Im echten Audit wählst du in eolstat den Ordner aus dem letzten Lauf. Für die Demo stecken die neun Dateien in einem einzigen Download: neun fiktive Hosts, mit dem heutigen Datum gescannt.',
             steps: [
                 {
                     id: 's14', type: 'finding', xp: 50, ref: 's13', demo: 'flotte',

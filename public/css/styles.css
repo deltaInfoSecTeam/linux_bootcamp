@@ -2027,6 +2027,9 @@ body.is-admin .admin-only { display: block !important; }
 .room-term--input .dis-term-body { padding: 16px 18px; font-size: 0.98rem; }
 .room-term--input .dis-term-input { margin-top: 4px; }
 .room-term .dis-term-input textarea.room-cmd { flex: 1; min-height: 96px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--dis-text); font-family: var(--dis-font-mono); font-size: inherit; line-height: 1.6; resize: vertical; outline: none; box-shadow: none; caret-color: var(--dis-text); }
+.room-dialog { flex-wrap: wrap; }
+.room-dialog > span { font-size: 0.88em; line-height: 1.8; }
+.room-term .room-dialog textarea.room-cmd { flex: 1 1 12em; min-width: 12em; min-height: 3.2em; }
 .room-text { min-height: 120px; padding: 16px 18px !important; }
 /* Raum-Banner */
 .quiz-card .room-banner { margin: 0 0 18px; padding: 16px 18px; overflow-x: auto; font-family: var(--dis-font-mono); font-size: clamp(0.4rem, calc((100cqi - 120px) / 30), 1.2rem); line-height: 1.2; color: var(--dis-gold); background: var(--dis-bg); border: 1px solid var(--dis-border); border-radius: var(--dis-radius-sm); white-space: pre; }

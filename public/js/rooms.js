@@ -15,6 +15,7 @@
     };
     let room = null;
     let timer = null;
+    let dialog = null; // laufender Dialog-Schritt: { key, answers, log, ask }, übersteht das Neuzeichnen nach einem Tipp
 
     const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const timerKey = (id) => 'room_start_' + id;
@@ -218,17 +219,29 @@
     function refOut(s) {
         if (!s.ref) return '';
         const r = room.tasks.flatMap(t => t.steps || []).find(x => x.id === s.ref);
-        if (!r || !r.solved || r.type !== 'cmd') return '';
+        if (!r || !r.solved || r.type === 'finding') return '';
         return `<details class="room-ref" open><summary>Ausgabe von ${esc(r.command)}</summary>${term(promptLine() + cmdLine(r.command) + `<pre class="dis-term-out room-out">${esc(r.output)}</pre>`)}</details>`;
     }
 
+    // Dialog mit mehreren Abfragen: erst das Kommando am Prompt, danach die Fragen des Skripts
+    function dialogOf(stepId) {
+        const key = room.id + '/' + stepId;
+        if (!dialog || dialog.key !== key) dialog = { key, answers: [], log: '', ask: '' };
+        return dialog;
+    }
+    const cmdInput = (label, action) => `<textarea class="room-cmd" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" aria-label="${esc(label)}" placeholder="${esc(action)}"></textarea>`;
+    const cmdPrompt = () => `<div class="room-near"></div>${promptLine()}<div class="dis-term-input"><span class="dis-term-hash">└─$</span>${cmdInput('Kommando eingeben', 'Kommando eingeben, Enter führt aus')}</div>`;
+    const dialogBody = (d) => !d.answers.length ? cmdPrompt()
+        : `${promptLine()}${cmdLine(d.answers[0])}<pre class="dis-term-out room-out">${esc(d.log)}</pre><div class="room-near"></div>
+           <div class="dis-term-input room-dialog"><span>${esc(d.ask)}</span>${cmdInput(d.ask, 'Antwort, Enter sendet')}</div>`;
+
     function renderStep(s) {
-        if (s.type === 'cmd') {
+        if (s.type !== 'finding') {
             if (s.solved) return `<div class="room-step room-step--done"><div class="room-ask room-ask--done">${s.deepDive ? revealedMark + ' ' : ''}${esc(s.prompt)}</div>
                 ${term(promptLine() + cmdLine(s.command) + `<pre class="dis-term-out room-out">${esc(s.output)}</pre>`, 'room-term--ok')}${deepDive(s.deepDive)}</div>`;
-            return `<form class="room-step room-current" data-step="${esc(s.id)}" data-type="cmd">
+            return `<form class="room-step room-current" data-step="${esc(s.id)}" data-type="${esc(s.type)}">
                 <div class="room-ask">${esc(s.prompt)} ${xpLabel(s)}</div>${demoOut(s)}${eolOut(s)}
-                ${term(`<div class="room-near"></div>${promptLine()}<div class="dis-term-input"><span class="dis-term-hash">└─$</span><textarea class="room-cmd" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" aria-label="Kommando eingeben" placeholder="Kommando eingeben, Enter führt aus"></textarea></div>`, 'room-term--input')}
+                ${term(s.type === 'dialog' ? dialogBody(dialogOf(s.id)) : cmdPrompt(), 'room-term--input')}
                 <div class="room-actions"><button type="submit" class="mode-btn active">Ausführen</button>${hintBtn(s)}</div>
                 ${hintText(s)}<div class="room-feedback"></div>
             </form>`;
@@ -260,7 +273,7 @@
         form.onsubmit = (ev) => { ev.preventDefault(); const f = form.querySelector('input, textarea'); if (f) submit(form, f.value.trim()); };
         const ta = form.querySelector('textarea');
         // Kommando: Enter führt aus. Befund: Strg+Enter prüft, Enter macht eine neue Zeile.
-        const isCmd = form.dataset.type === 'cmd';
+        const isCmd = form.dataset.type !== 'finding';
         if (ta) ta.onkeydown = (ev) => { if (ev.key === 'Enter' && (isCmd ? !ev.shiftKey : (ev.ctrlKey || ev.metaKey))) { ev.preventDefault(); form.requestSubmit(); } };
         form.querySelectorAll('.room-choice').forEach(b => b.onclick = () => submit(form, Number(b.dataset.i), b));
     }
@@ -269,11 +282,14 @@
     function shake(el) { el.classList.remove('room-wrong'); void el.offsetWidth; el.classList.add('room-wrong'); }
 
     async function submit(form, answer, choiceBtn) {
-        if (answer === '' || form.dataset.busy) return;
         const stepId = form.dataset.step;
+        const d = form.dataset.type === 'dialog' ? dialogOf(stepId) : null;
+        // Im laufenden Dialog ist Enter ohne Eingabe eine Antwort (Standardwert)
+        if ((answer === '' && !d?.answers.length) || form.dataset.busy) return;
         form.dataset.busy = '1';
         try {
-            const r = await api(`/${room.id}/answer`, { stepId, answer });
+            const r = await api(`/${room.id}/answer`, { stepId, answer: d ? [...d.answers, answer] : answer });
+            if (r.next) return nextRound(form, d, answer, r);
             if (!r.correct) return wrong(form, answer, r, choiceBtn);
             currentUser = r.user;
             try { localStorage.setItem('bootcamp_offline_user', JSON.stringify(r.user)); } catch (e) { /* ohne Speicher weiter */ }
@@ -283,15 +299,32 @@
         finally { delete form.dataset.busy; }
     }
 
+    // Antwort angenommen: Verlauf ergänzen und die nächste Frage des Skripts zeigen
+    function nextRound(form, d, answer, r) {
+        d.log += (d.answers.length ? `\n${d.ask} ${answer}\n` : '') + r.output;
+        d.answers.push(answer);
+        d.ask = r.next;
+        form.querySelector('.dis-term-body').innerHTML = dialogBody(d);
+        feedback(form, '');
+        wireCurrent();
+        form.querySelector('textarea').focus();
+    }
+
     // Eingabe und (escapte) Terminalausgabe unter dem Eingabefeld zeigen
     function showOut(form, answer, output) {
         form.querySelector('.room-near').innerHTML = promptLine() + cmdLine(answer) + `<pre class="dis-term-out room-out">${esc(output)}</pre>`;
     }
 
     function wrong(form, answer, r, choiceBtn) {
-        if (form.dataset.type === 'cmd') {
+        if (form.dataset.type !== 'finding') {
             const inp = form.querySelector('textarea');
-            if (r.denied && r.partial) {
+            const d = form.dataset.type === 'dialog' ? dialogOf(form.dataset.step) : null;
+            if (d && r.note) {
+                // plausible Eingabe: Reaktion des Skripts zeigen, die Frage bleibt stehen
+                if (!d.answers.length) showOut(form, answer, r.output);
+                else form.querySelector('.room-near').innerHTML = `<pre class="dis-term-out room-out">${esc(`${d.ask} ${answer}\n${r.output}`)}</pre>`;
+                feedback(form, `<div class="dis-alert dis-alert--warn"><span><span class="dis-mark dis-mark--warn">FAST</span> Das führt hier nicht zum Ziel.</span><span class="room-muted">${esc(r.note)}</span></div>`);
+            } else if (r.denied && r.partial) {
                 // Kommando läuft auch ohne root, zeigt aber nicht alles (z. B. ss ohne Prozess-Spalte)
                 showOut(form, answer, r.output);
                 feedback(form, `<div class="dis-alert dis-alert--warn"><span><span class="dis-mark dis-mark--warn">UNVOLLSTÄNDIG</span> Das Kommando ist gelaufen, aber die Prozess-Spalte ist leer.</span></div>`);
@@ -304,7 +337,7 @@
                 showOut(form, answer, r.output);
                 feedback(form, `<div class="dis-alert dis-alert--warn"><span><span class="dis-mark dis-mark--warn">FAST</span> Das Kommando läuft, zeigt aber nicht alles, was gesucht ist.</span><span class="room-muted">${esc(r.note)}</span></div>`);
             } else {
-                feedback(form, `<div class="dis-alert dis-alert--fail"><span><span class="dis-mark dis-mark--fail">FALSCH</span> Falsches Kommando: <code>${esc(answer)}</code></span><span class="room-muted">Lies die Frage noch einmal.${room.level === 'schwer' ? '' : ' Mit „Tipp“ bekommst du einen Hinweis.'}</span></div>`);
+                feedback(form, `<div class="dis-alert dis-alert--fail"><span><span class="dis-mark dis-mark--fail">FALSCH</span> ${d?.answers.length ? 'Falsche Antwort' : 'Falsches Kommando'}: <code>${esc(answer || 'leer')}</code></span><span class="room-muted">Lies die Frage noch einmal.${room.level === 'schwer' ? '' : ' Mit „Tipp“ bekommst du einen Hinweis.'}</span></div>`);
             }
             inp.value = '';
             shake(form.querySelector('.room-term'));
@@ -319,13 +352,15 @@
     function right(form, r) {
         changed();
         const next = `<button type="button" class="mode-btn active room-next">Weiter</button>`;
-        if (form.dataset.type === 'cmd') {
+        if (form.dataset.type !== 'finding') {
+            dialog = null;
+            const isDialog = form.dataset.type === 'dialog';
             form.querySelector('.room-near').innerHTML = '';
             form.querySelector('.room-term .dis-term-body').innerHTML = promptLine() + cmdLine(r.command) + `<pre class="dis-term-out room-out">${esc(r.output)}</pre>`;
             const t = form.querySelector('.room-term'); t.classList.remove('room-term--input'); t.classList.add('room-term--ok');
             form.querySelector('.room-actions').remove();
             const h = form.querySelector('.room-hinttext'); if (h) h.remove();
-            const head = r.revealed ? `${revealedMark} <strong>So lautet das Kommando.</strong>` : `<span class="dis-mark dis-mark--ok">OK</span> <strong>Richtiges Kommando.</strong>`;
+            const head = r.revealed ? `${revealedMark} <strong>${isDialog ? 'So läuft der Dialog.' : 'So lautet das Kommando.'}</strong>` : `<span class="dis-mark dis-mark--ok">OK</span> <strong>${isDialog ? 'Alle Fragen richtig beantwortet.' : 'Richtiges Kommando.'}</strong>`;
             feedback(form, `<div class="room-correct"><div>${head} ${xpGain(r)}</div>${bonusLine(r)}<p>${esc(r.note)}</p>${deepDive(r.deepDive, true)}${next}</div>`);
         } else {
             form.querySelectorAll('.room-choice, .room-text, .room-actions, .room-hinttext').forEach(el => el.remove());

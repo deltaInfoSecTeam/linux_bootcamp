@@ -74,6 +74,16 @@ function completion(room, userId, level, s) {
     };
 }
 
+// Eingaben im Dialog: anders als normCmd bleibt ein führendes sudo stehen
+const clean = (s) => s.trim().replace(/\s+/g, ' ');
+
+// Terminalinhalt eines gelösten Schritts. Beim Dialog entsteht er aus den Runden, Verlauf und Lösung sind so immer gleich.
+function terminal(step) {
+    if (step.type !== 'dialog') return { command: step.display, output: step.output, note: step.note };
+    const [start, ...rest] = step.rounds;
+    return { command: start.show, output: [start.out, ...rest.map(r => `${r.ask} ${r.show}\n${r.out}`)].join('\n'), note: step.note };
+}
+
 function publicStep(step, p, unlocked, level) {
     const stage = p?.hint_used || 0;
     const out = { id: step.id, type: step.type, prompt: step.prompt, xp: step.xp, ref: step.ref || null, unlocked, solved: !!p?.solved_at, stage };
@@ -86,7 +96,7 @@ function publicStep(step, p, unlocked, level) {
         : { label: step.eolstat.label, output: step.eolstat.excerpt };
     if (step.demo && unlocked) out.demo = step.demo; // Demo-Daten: 'flotte' oder 'pruefserver'
     if (p?.solved_at) {
-        if (step.type === 'cmd') Object.assign(out, { command: step.display, output: step.output, note: step.note });
+        if (step.type !== 'finding') Object.assign(out, terminal(step));
         else Object.assign(out, { finding: step.finding, solution: step.choices[step.correct] });
     }
     return out;
@@ -188,7 +198,20 @@ router.post('/:id/answer', (req, res) => {
         }
         // Kommando stimmt, braucht aber root-Rechte: hat normCmd kein Präfix entfernt, kommt nur die echte Fehlermeldung
         if (step.root && cmd === answer.trim().replace(/\s+/g, ' ')) return res.json({ correct: false, output: step.root, denied: true, partial: !!step.rootPartial });
-        return res.json({ ...solve(req, room, step), command: step.display, output: step.output, note: step.note });
+        return res.json({ ...solve(req, room, step), ...terminal(step) });
+    }
+
+    // Dialog: answer enthält alle Eingaben bis zur aktuellen Runde. Der Server merkt sich nichts und prüft jedes Mal alle.
+    if (step.type === 'dialog') {
+        if (!Array.isArray(answer) || !answer.length || answer.length > step.rounds.length
+            || answer.some(a => typeof a !== 'string' || a.length > 200) || !answer[0].trim()) return res.status(400).json({ error: 'Ungültige Eingabe' });
+        const wrong = answer.findIndex((a, i) => !step.rounds[i].accept.some(re => re.test(clean(a))));
+        if (wrong !== -1) {
+            const near = (step.rounds[wrong].near || []).find(n => n.match.test(clean(answer[wrong])));
+            return res.json(near ? { correct: false, output: near.output, note: near.note } : { correct: false });
+        }
+        if (answer.length < step.rounds.length) return res.json({ correct: false, output: step.rounds[answer.length - 1].out, next: step.rounds[answer.length].ask });
+        return res.json({ ...solve(req, room, step), ...terminal(step) });
     }
 
     let ok;
@@ -223,8 +246,8 @@ router.post('/:id/solution', (req, res) => {
     const { room, step, level, stage } = found;
     if (level !== 'schwer' && stage < 2) return res.status(403).json({ error: 'Erst beide Tipps ansehen' });
     db.markRoomHint(req.user.id, room.id, step.id, 3);
-    const extra = step.type === 'cmd'
-        ? { command: step.display, output: step.output, note: step.note }
+    const extra = step.type !== 'finding'
+        ? terminal(step)
         : { finding: step.finding, solution: step.choices[step.correct] };
     res.json({ ...solve(req, room, step), ...extra, revealed: true, deepDive: step.deepDive });
 });

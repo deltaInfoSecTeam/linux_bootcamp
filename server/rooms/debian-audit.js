@@ -1,10 +1,13 @@
 // Geführter Raum "Debian-Audit: Mission Facettenauge".
 // Fiktiver Host, fiktives System, alle Ausgaben sind Beispieldaten. Lösungen verlassen den Server nie.
 //
-// Aufbau: tasks[] mit steps[] in fester Reihenfolge. Zwei Schritt-Arten:
+// Aufbau: tasks[] mit steps[] in fester Reihenfolge. Drei Schritt-Arten:
 //   cmd     – das passende Kommando eintippen. commands: RegExp-Liste, geprüft ohne führendes "sudo".
 //             near: plausible, aber nicht gesuchte Kommandos mit echter Ausgabe und Hinweis.
 //             root: Ausgabe – Kommando braucht root-Rechte. Ohne kommt nur diese Ausgabe als Fehler.
+//   dialog  – ein Skript starten und seine Fragen beantworten. rounds[]: ask (Frage, fehlt beim Startkommando),
+//             show (Musterantwort, '' = Enter), accept (RegExp-Liste, sudo wird nicht entfernt), out (Ausgabe danach),
+//             near wie bei cmd. Der gelöste Verlauf entsteht aus den Runden.
 //   finding – "Was ist hier das Problem?". Stufe leicht: choices + correct (Index),
 //             mittel/schwer: Freitext, jede Gruppe in keywords braucht mindestens einen Treffer.
 // finding.level: BEFUND | PRÜFEN | OK – Härtung immer als Abweichung vom Standardwert beschreiben.
