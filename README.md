@@ -41,7 +41,7 @@
 
 ## `02` Audit-Räume
 
-Ein Raum ist ein geführtes Audit auf einem simulierten Host. Eine kurze Lage beschreibt den Auftrag, danach arbeitest du die Aufgaben Schritt für Schritt ab: Kommandos ins Terminal eingeben, Ausgaben lesen, Befunde bewerten. Die Schritte kommen strikt der Reihe nach, geprüft und gewertet wird nur auf dem Server.
+Ein Raum ist ein geführtes Audit auf einem simulierten Host. Eine kurze Lage beschreibt den Auftrag, danach arbeitest du die Aufgaben Schritt für Schritt ab: Kommandos ins Terminal eingeben, Rückfragen von Skripten beantworten, Ausgaben lesen, Befunde bewerten. Die Schritte kommen strikt der Reihe nach, geprüft und gewertet wird nur auf dem Server.
 
 | Raum | Gruppe | Team | Umfang |
 |---|---|---|---|
