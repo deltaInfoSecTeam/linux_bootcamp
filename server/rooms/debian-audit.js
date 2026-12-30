@@ -9,7 +9,8 @@
 //             show (Musterantwort, '' = Enter), accept (RegExp-Liste, sudo wird nicht entfernt), out (Ausgabe danach),
 //             near wie bei cmd. Der gelöste Verlauf entsteht aus den Runden.
 //   finding – "Was ist hier das Problem?". Stufe leicht: choices + correct (Index),
-//             mittel/schwer: Freitext, jede Gruppe in keywords braucht mindestens einen Treffer.
+//             mittel/schwer: Freitext, jede Gruppe in keywords braucht mindestens einen Treffer,
+//             reject (optional): Aussagen, die eine Antwort falsch machen.
 // finding.level: BEFUND | PRÜFEN | OK – Härtung immer als Abweichung vom Standardwert beschreiben.
 
 // Optionen von ss/netstat: t, l und p müssen vorkommen, einzeln, zusammengeschrieben oder lang
@@ -314,7 +315,8 @@ cat /etc/apt/apt.conf.d/20auto-upgrades
                         'Kein Problem, solange der Kernel aktuell ist.'
                     ],
                     correct: 1,
-                    keywords: [['veralt', 'zu alt', 'alte version', 'eol', 'end of life', 'support', 'sicherheitsupdate', 'update', 'patch', 'lts', 'elts', 'erweitert', 'vertrag', 'abo']],
+                    keywords: [['veralt', 'zu alt', 'alte version', 'eol', 'end of life', 'sicherheitsupdate', 'update', 'patch', 'lts', 'elts', 'kein regulär', 'erweitert', 'vertrag', 'abo', 'nur noch', 'kein support', 'keinen support', 'ohne support', 'gar kein', 'ausgelaufen', 'abgelaufen', 'beendet', 'endete', 'zu ende']],
+                    reject: ['vollen support', 'unkritisch'],
                     hint: 'Such in eolstat den Zweig 11 und lies seinen Status. Was steht unten zu „erweitertem Support“?',
                     hint2: 'Der reguläre Sicherheitssupport für Debian 11 endete im August 2024, das kostenlose LTS am 31.08.2026. Danach gibt es Patches nur noch gegen Vertrag.',
                     deepDive: `### 1. tl;dr
@@ -351,6 +353,7 @@ Für das Red Team heißt das: Jede neue Lücke in Debian 11 bleibt auf allen Sen
                     ],
                     correct: 2,
                     keywords: [['security', 'sicherheit', 'patch', 'update', 'aktualis', 'eingespielt', 'veralt', 'nicht installiert', 'ausstehend', 'offen']],
+                    reject: ['kosmetisch', 'ignorieren kann'],
                     hint: 'Lies den Namen der Quelle hinter jedem Paket. Was bedeutet das Wort nach dem Bindestrich?',
                     hint2: 'Alle fünf kommen aus oldoldstable-security. Das sind bekannte Sicherheitslücken, für die es längst eine Korrektur gibt.',
                     deepDive: `### 1. tl;dr

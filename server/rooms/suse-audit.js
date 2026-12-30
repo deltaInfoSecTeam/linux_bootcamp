@@ -352,7 +352,8 @@ Standard auf SLES: Patches spielt der Admin selbst ein. Gehärtet ist ein Host, 
                         'Kein Problem, solange der Host nicht registriert ist.'
                     ],
                     correct: 2,
-                    keywords: [['veralt', 'zu alt', 'alte version', 'eol', 'end of life', 'support', 'sicherheitsupdate', 'update', 'patch', 'ltss', 'service pack', 'sp3']],
+                    keywords: [['veralt', 'zu alt', 'alte version', 'eol', 'end of life', 'sicherheitsupdate', 'update', 'patch', '2025', 'nicht mehr', 'keine korrektur', 'kein support', 'keinen support', 'ohne support', 'gar kein', 'ausgelaufen', 'abgelaufen', 'beendet', 'endete', 'zu ende']],
+                    reject: ['bis 2031', 'ltss buchen', 'nur noch erweitert'],
                     hint: 'Such in eolstat die Zeile 15 SP3. Was steht in der Spalte Status, und was heißt das laut Fußzeile?',
                     hint2: 'Der allgemeine Support für SP3 endete am 31.12.2022, LTSS am 31.12.2025. Danach gibt es nichts mehr.',
                     deepDive: `### 1. tl;dr
@@ -392,6 +393,7 @@ Für ein System im Einsatz zählt die Restlaufzeit. Ein Host ohne jeden Support 
                     ],
                     correct: 1,
                     keywords: [['security', 'sicherheit', 'patch', 'update', 'aktualis', 'eingespielt', 'veralt', 'nicht installiert', 'needed', 'ausstehend', 'offen']],
+                    reject: ['können warten', 'schon installiert', 'bereits installiert'],
                     hint: 'Lies die Spalten Category und Status. Was bedeuten security und needed zusammen?',
                     hint2: 'Alle vier sind Sicherheitspatches mit Status needed: Die Korrektur liegt bereit, wurde aber nie eingespielt.',
                     deepDive: `### 1. tl;dr
@@ -550,7 +552,8 @@ Laufzeit und Dauerkonfiguration können sich unterscheiden. Die gespeicherte Kon
                         'Kein Problem, trusted heißt, das Netz ist vertrauenswürdig.'
                     ],
                     correct: 1,
-                    keywords: [['trusted', 'vertrau', 'accept', 'alles erlaubt', 'filtert nicht', 'filtert nichts', 'keine firewall', 'offen', 'zone']],
+                    keywords: [['trusted', 'vertrau', 'accept', 'alles erlaubt', 'filtert nicht', 'filtert nichts', 'keine firewall', 'offen', 'public sein', 'auf public', 'falsche zone', 'falschen zone', 'statt public', 'nicht public']],
+                    reject: ['kein problem', 'netz ist vertrauens'],
                     hint: 'Was erlaubt die Zone trusted, und was würde die Standardzone public erlauben?',
                     hint2: 'trusted hat das target ACCEPT: jedes Paket kommt durch. Damit ist PostgreSQL auf 5432 aus jedem Netz erreichbar.',
                     deepDive: `### 1. tl;dr
@@ -819,6 +822,7 @@ sudo passwd -Sa
                     ],
                     correct: 2,
                     keywords: [['np', 'kein passwort', 'ohne passwort', 'leer', 'empty', 'no password'], ['ssh', 'permitempty', 'anmeld', 'login', 'einlog']],
+                    reject: ['kein problem', 'kein login'],
                     hint: 'Was heißt NP, und welche SSH-Einstellung hast du gerade gefunden?',
                     hint2: 'NP heißt: leeres Passwort. PermitEmptyPasswords yes heißt: SSH nimmt das an.',
                     deepDive: `### 1. tl;dr
@@ -898,7 +902,8 @@ Auf SLES 15 ist AppArmor der Standard, ab SLES 16 übernimmt SELinux. Die Profil
                         'Kein Problem, complain ist der sicherere Modus.'
                     ],
                     correct: 2,
-                    keywords: [['complain', 'beschwer', 'nur protokoll', 'nur log', 'blockiert nicht', 'nicht blockiert', 'kein enforce', '0 profiles are in enforce', 'nicht erzwungen']],
+                    keywords: [['complain', 'beschwer', 'nur protokoll', 'nur log', 'blockiert nicht', 'nicht blockiert', 'nicht im enforce', 'sollte enforce', 'auf enforce', 'kein enforce', '0 profiles are in enforce', 'nicht erzwungen']],
+                    reject: ['kein problem', 'complain ist der sicherere', 'complain ist sicherer'],
                     hint: 'Wie viele Profile stehen auf enforce, und wie viele auf complain?',
                     hint2: '0 in enforce, 10 in complain. AppArmor schaut nur zu.',
                     deepDive: `### 1. tl;dr

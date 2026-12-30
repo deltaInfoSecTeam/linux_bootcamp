@@ -355,10 +355,11 @@
         // nach dem Neuladen ist sie wieder da, der Knopf oben links holt sie zurück).
         const layout = document.querySelector('.app-layout');
         const wide = window.matchMedia('(min-width: 901px)');
-        document.addEventListener('pointerdown', (e) => {
+        // Erst beim fertigen Klick: schon beim Drücken würde das Layout springen und der Klick den Knopf verfehlen.
+        document.addEventListener('click', (e) => {
             if (!wide.matches || !layout || layout.classList.contains('sidebar-hidden')) return;
             if (e.target.closest('.app-main')) layout.classList.add('sidebar-hidden');
-        });
+        }, true);
 
         // Letzte Position wiederherstellen
         const last = readLast();

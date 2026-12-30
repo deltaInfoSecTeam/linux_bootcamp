@@ -323,6 +323,7 @@ Wichtig für später: Auf einem System ohne Support bringt auch ein Update einze
                     ],
                     correct: 1,
                     keywords: [['2027', 'endet bald', 'bald', 'gelb', 'warnung', 'planen', 'migration', 'upgrade', 'sechs monate', '6 monate']],
+                    reject: ['nie ein upgrade', 'kein upgrade'],
                     hint: 'Welchen Status hat der Zweig 22.04? Wie viel Zeit bleibt bis zum Datum in „Support bis“?',
                     hint2: 'Heute ist Dezember 2026, das Ende ist am 01.06.2027. Das sind weniger als sechs Monate.',
                     deepDive: `### 1. tl;dr

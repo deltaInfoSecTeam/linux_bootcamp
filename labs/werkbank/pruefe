@@ -1,0 +1,65 @@
+#!/bin/sh
+# pruefe – prüft im Übungscontainer, ob eine Schwachstelle behoben ist, und nennt den Lösungscode
+#
+# Aufruf:
+#   pruefe [NUMMER]
+#
+# Optionen:
+#   -h, --help     diese Hilfe
+#
+# Beispiele:
+#   pruefe         Übersicht über alle Aufgaben und der Startcode
+#   pruefe 1       Aufgabe 1 prüfen
+
+set -u
+
+offen() { printf ' [ OFFEN ] %s\n' "$*"; exit 1; }
+modus() { stat -c %a "$1"; }
+# Letzte Stelle der Rechte: was alle anderen dürfen
+andere() { stat -c %a "$1" | sed 's/.*\(.\)$/\1/'; }
+
+# Der Code entsteht aus der Nummer. Kein Geheimnis: Wer das Skript liest, betrügt nur sich selbst.
+code() { printf '%s-%s\n' "$1" "$(printf 'werkbank-%s' "$1" | sha256sum | cut -c1-6)"; }
+
+aufgabe1() {
+    [ -z "$(find /usr/local /opt /home /root /tmp /var -perm -4000 -type f 2>/dev/null)" ] \
+        || offen "Es gibt noch ein SUID-Programm, das nicht vom System stammt."
+    [ "$(modus /usr/bin/passwd)" = 4755 ] \
+        || offen "Zu viel des Guten: passwd braucht sein SUID-Bit (chmod 4755 /usr/bin/passwd)."
+}
+aufgabe2() {
+    f=/opt/werkbank/aufraeumen.sh
+    [ -f "$f" ] || offen "Das Skript fehlt. Es soll weiter laufen, nur nicht mehr für alle änderbar sein."
+    [ -z "$(find "$f" -perm /022)" ] || offen "Außer root darf noch jemand in das Skript schreiben."
+    [ -x "$f" ] || offen "Das Skript ist nicht mehr ausführbar, cron kann es nicht starten."
+    [ "$(stat -c %u "$f")" = 0 ] || offen "Das Skript gehört nicht root."
+}
+aufgabe3() {
+    [ "$(awk -F: '$3 == 0 { print $1 }' /etc/passwd)" = root ] \
+        || offen "Nur root darf die UID 0 haben, und root muss es noch geben."
+    ! grep -q '^wartung:' /etc/passwd /etc/shadow \
+        || offen "Das Konto wartung steht noch in /etc/passwd oder /etc/shadow."
+}
+aufgabe4() {
+    f=/etc/werkbank/db.conf
+    [ -s "$f" ] || offen "Die Datei fehlt oder ist leer. Der Dienst braucht sie noch."
+    [ "$(andere "$f")" = 0 ] || offen "Alle Konten kommen noch an die Zugangsdaten."
+    [ "$(stat -c %G "$f")" = lager ] && [ -n "$(find "$f" -perm -040)" ] \
+        || offen "Die Gruppe lager muss die Datei lesen können, sonst startet der Dienst nicht."
+}
+aufgabe5() {
+    wert="$(/usr/sbin/sshd -T 2>/dev/null | awk 'tolower($1) == "permitrootlogin" { print $2 }')"
+    [ -n "$wert" ] || offen "sshd kann seine Konfiguration nicht lesen. Prüfe sie mit: sshd -t"
+    [ "$wert" = no ] || offen "PermitRootLogin steht wirksam auf $wert, gesucht ist no."
+}
+
+case "${1:-}" in
+    -h|--help) awk 'NR > 1 { if (!/^#/) exit; sub(/^# ?/, ""); print }' "$0" ;;
+    [1-5]) "aufgabe$1"; printf ' [  OK  ] Behoben. Lösungscode: %s\n' "$(code "$1")" ;;
+    '')
+        printf 'Werkbank bereit. Startcode: %s\n\n' "$(code 0)"
+        for n in 1 2 3 4 5; do
+            if ( "aufgabe$n" ) >/dev/null; then echo " [  OK  ] Aufgabe $n"; else echo " [ OFFEN ] Aufgabe $n"; fi
+        done ;;
+    *) echo "Unbekannte Aufgabe: $1 (1 bis 5, Hilfe: pruefe --help)" >&2; exit 2 ;;
+esac
