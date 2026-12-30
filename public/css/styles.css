@@ -1960,7 +1960,8 @@ body.is-admin .admin-only { display: block !important; }
 .room-tile { border: 1px solid var(--dis-border-strong); border-radius: var(--dis-radius-md); padding: 22px 24px; margin: 0 0 20px; background: var(--dis-bg-elev); }
 .room-tile-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 1.08em; }
 .room-tile-head strong { margin-right: 6px; }
-.room-tile .room-start { width: auto; margin-top: 16px; }
+.room-tile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.room-tile .room-start, .room-tile .room-reset { width: auto; margin: 0; }
 .room-bar { height: 6px; background: var(--dis-border); border-radius: 3px; overflow: hidden; margin: 6px 0 6px; }
 .room-bar > div { height: 100%; background: var(--dis-ok); transition: width .3s; }
 .room-timer { font-family: var(--dis-font-mono); font-variant-numeric: tabular-nums; border: 1px solid var(--dis-border-strong); border-radius: var(--dis-radius-sm); padding: 4px 10px; white-space: nowrap; }
