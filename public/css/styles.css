@@ -2020,6 +2020,10 @@ body.is-admin .admin-only { display: block !important; }
 .room-eol a { color: var(--dis-gold, inherit); }
 .room-ref > summary { cursor: pointer; font-size: 0.8rem; color: var(--dis-text-3); margin-bottom: 6px; }
 .room-out { white-space: pre; overflow-x: auto; margin: 4px 0 10px; font-size: 0.88em; }
+/* Kommandos für den eigenen Rechner oder Container (Live-Raum) */
+.room-run { margin: 0 0 12px; border: 1px solid var(--dis-border); border-radius: var(--dis-radius-sm); background: var(--dis-bg); }
+.room-run-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 8px 6px 14px; border-bottom: 1px solid var(--dis-border); font-size: 0.8rem; color: var(--dis-text-3); }
+.room-run pre { margin: 0; padding: 12px 14px; font-family: var(--dis-font-mono); font-size: 0.88rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
 .room-near:empty { display: none; }
 /* Ein Erfolgsstil für alles: nur grüne Umrandung, kein Balken */
 .room-term--ok, .room-correct { border: 1px solid color-mix(in srgb, var(--dis-matrix) 55%, transparent) !important; background: color-mix(in srgb, var(--dis-matrix) 6%, transparent); box-shadow: none; }

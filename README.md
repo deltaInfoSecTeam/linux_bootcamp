@@ -27,7 +27,7 @@
 |---|---|
 | **Navigation** | Seitenleiste `$ path` im Terminal-Stil mit den Modi `quiz --lesson`, `learn --cards`, `exam --final` und `audit-rooms`, jeweils als Baum Modul → Kapitel. Je Modul und Kapitel zeigen Zähler `x/y` und ein schmaler Balken den Fortschritt (gelöste Fragen werden pro Konto auf dem Server gespeichert); die Audit-Räume sind nach `red-team`, `blue-team` und `sonstige` gruppiert, Aufklappen von `audit-rooms` zeigt die Raumübersicht. Die letzte Position (Modus und Lektion bzw. Raum) merkt sich das Gerät. Die Abschnitte sind in die Gruppen Lernen, Konto und Admin gegliedert; der offene Abschnitt ist grün markiert, der Admin-Abschnitt steht gelb am Ende. |
 | **Quiz** | Fragen je Modul oder Kapitel in drei Schwierigkeitsstufen, Antwort als Freitext oder Kommando, mit Vertiefung und Deep Dive. |
-| **Audit-Räume** | Geführte Sicherheitsaudits auf simulierten Hosts (Docker, Kubernetes, Debian, SUSE, Red Hat, BSD, EOL, Keycloak, Wazuh, Webanwendung), dazu ein Raum für das erste GitHub-Projekt. Schritt für Schritt, geprüft auf dem Server, mit Badges. Siehe [Audit-Räume](#02-audit-räume). |
+| **Audit-Räume** | Geführte Sicherheitsaudits auf simulierten Hosts (Docker, Kubernetes, Debian, SUSE, Red Hat, BSD, EOL, Keycloak, Wazuh, Webanwendung, SSH, TLS, Backup, CI/CD, Einbruchsspuren), dazu ein Raum für das erste GitHub-Projekt und ein Live-Raum mit echtem Übungscontainer. Schritt für Schritt, geprüft auf dem Server, mit Badges. Siehe [Audit-Räume](#02-audit-räume). |
 | **KI-Tutor** | Erklärt falsch beantwortete Fragen ausführlich im Ausbilder-Ton. Anbindung an Google Gemini, OpenAI, Groq oder ein lokales Ollama; ohne KI bewertet ein Offline-Stichwortprüfer. |
 | **Examen** | Simuliert eine schriftliche Abschlussprüfung: 45 Minuten, bis zu 24 zufällige Fragen aus allen Lektionen oder nur aus dem gewählten Modul bzw. Kapitel, Note 1 bis 6. |
 | **Lernkarten** | Lernkartei nach dem Leitner-System: Nach dem Aufdecken entscheidest du „Nochmal“, „Unsicher“ oder „Sitzt“. Das steuert nur, wann die Karte wiederkommt (gleich, morgen, in 3 bzw. 7 Tagen); fällige Karten kommen zuerst. Lernkarten bringen keine Punkte, zählen aber für die Tagesserie. |
@@ -47,14 +47,20 @@ Ein Raum ist ein geführtes Audit auf einem simulierten Host. Eine kurze Lage be
 |---|---|---|---|
 | Docker-Audit: Mission Webshop | `container/` | Blue | 6 Aufgaben, 18 Schritte, 10 Min. |
 | Kubernetes-Audit: Mission Logistik | `container/` | Blue | 6 Aufgaben, 22 Schritte, 15 Min. |
+| Live-Audit: Mission Werkbank | `container/` | Blue | 7 Aufgaben, 15 Schritte, 30 Min. |
 | Debian-Audit: Mission Facettenauge | `os/` | Red | 7 Aufgaben, 18 Schritte, 10 Min. |
 | SUSE-Audit: Mission Wabe | `os/` | Blue | 7 Aufgaben, 19 Schritte, 10 Min. |
 | RedHat-Audit: Mission Königin | `os/` | Blue | 7 Aufgaben, 19 Schritte, 10 Min. |
 | BSD-Audit: Mission Funkloch | `os/` | Red | 7 Aufgaben, 18 Schritte, 10 Min. |
+| Einbruch-Audit: Mission Fremder Gast | `os/` | Blue | 4 Aufgaben, 11 Schritte, 15 Min. |
 | EOL-Audit: Mission Altbestand | `eolstat/` | Blue | 9 Aufgaben, 18 Schritte, 40 Min. |
 | Keycloak-Audit: Mission Generalschlüssel | `dienste/` | Blue | 6 Aufgaben, 22 Schritte, 12 Min. |
 | Wazuh-Audit: Mission Nachtwache | `dienste/` | Blue | 6 Aufgaben, 18 Schritte, 12 Min. |
 | Webapp-Audit: Mission Tagesgericht | `dienste/` | Blue | 6 Aufgaben, 22 Schritte, 15 Min. |
+| SSH-Audit: Mission Sprungbrett | `dienste/` | Blue | 5 Aufgaben, 11 Schritte, 15 Min. |
+| TLS-Audit: Mission Schlossprobe | `dienste/` | Blue | 5 Aufgaben, 12 Schritte, 15 Min. |
+| Backup-Audit: Mission Ernstfall | `dienste/` | Blue | 5 Aufgaben, 11 Schritte, 15 Min. |
+| CICD-Audit: Mission Fließband | `dienste/` | Blue | 5 Aufgaben, 10 Schritte, 15 Min. |
 | GitHub-Projekt: Mission Erstflug | `dienste/` | ohne | 5 Aufgaben, 26 Schritte, 20 Min. |
 
 - **Stufen:** *leicht* mit Auswahlantworten, *mittel* mit Freitext und Tipps, *schwer* mit Freitext ohne Tipps.
@@ -62,6 +68,12 @@ Ein Raum ist ein geführtes Audit auf einem simulierten Host. Eine kurze Lage be
 - **Abschluss:** einmalig Bonus-XP je Raum (leicht 100, mittel 200, schwer 300) und ein Badge. Die Wertung ist der erreichte XP-Anteil mal Stufenfaktor (0,7 / 0,85 / 1,0): Bronze, Silber ab 65, Gold ab 90 Punkten, Gold also nur auf *schwer*.
 - **Zurücksetzen:** Jeder begonnene oder abgeschlossene Raum lässt sich in der Raumübersicht zurücksetzen und auf einer anderen Stufe neu spielen. Vor dem Abschluss werden die XP der gelösten Schritte wieder abgezogen. Nach dem Abschluss bleiben XP und Badge erhalten; dann zählt nur die Verbesserung, das Badge steigt höchstens auf.
 - **Versionsprüfung:** Mit `EOLSTAT_URL` verlinken Befund-Schritte zum passenden Produkt in eolstat, ohne den Wert zeigen sie einen festen Auszug (siehe [Inhalte zentral pflegen](#inhalte-zentral-pflegen-management--content)). Der EOL-Raum bringt eigene, frei erfundene Demo-Daten mit.
+
+### Live-Raum mit eigenem Container
+
+Der Raum „Live-Audit: Mission Werkbank“ läuft nicht simuliert. Du startest auf deinem eigenen Rechner einen absichtlich unsicher eingerichteten Übungscontainer, behebst die Lücken darin und lässt sie mit `pruefe` kontrollieren. Für jede behobene Lücke zeigt `pruefe` einen Lösungscode, den du im Raum einträgst. Der Server startet dafür keine Container. Nötig ist Docker auf dem eigenen Rechner; der Container läuft ohne Netz und nur mit den nötigsten Rechten. Die Codes stehen im Quelltext, der Raum ist also zum Üben da und nicht als Prüfung gedacht.
+
+Dateien dazu: `labs/werkbank/`. Ob sich alle Aufgaben lösen lassen, prüft `labs/werkbank/test.sh`. `node tools/check-rooms.js` prüft, ob die Freitext-Schritte aller Räume die richtige Antwort annehmen und die falschen ablehnen. Beides läuft bei jedem Pull Request automatisch.
 
 Neue Räume sind einzelne Dateien in `server/rooms/` und werden beim Start automatisch geladen.
 
@@ -329,8 +341,9 @@ npm start
 │                      flashcards, main, generator, content, portal
 ├── scripts/           install.sh, uninstall.sh, restore.sh, update-agent.sh, tls.sh, trust-ca.sh,
 │                      banners.sh (+ banner.txt, banners/), open-setup.sh, lib/, create-admin.js, healthcheck.js
+├── labs/              Übungscontainer für den Live-Raum (nicht im App-Image)
 ├── docs/              fragen-format.md (Aufbau der Fragen), brand/ (README-Banner, Screenshot)
-├── tools/content/     Rohdaten für Fragen (werden nicht ausgeliefert)
+├── tools/             check-rooms.js (Prüfung der Freitext-Schritte), content/ (Rohdaten für Fragen), nicht ausgeliefert
 ├── data/              Laufzeitdaten (gitignored)
 ├── Dockerfile  docker-compose.yml  .env.example  app.conf (App-Name und Kürzel)
 ├── launcher.yml   Eintrag für einen App-Launcher (optional, sonst ungenutzt)

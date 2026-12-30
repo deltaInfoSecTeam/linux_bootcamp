@@ -331,6 +331,7 @@ Achte auch auf diese Spalten:
                     ],
                     correct: 1,
                     keywords: [['veraltet', 'support', 'end of life', 'eol', 'sicherheitsupdate', 'keine updates', 'nicht mehr gepflegt', 'unterstuetzt', 'zu alt', ' alt']],
+                    reject: ['containerd ist', 'braucht docker'],
                     hint: 'Das Kubernetes-Projekt pflegt immer nur die drei neuesten Minor-Versionen.',
                     hint2: 'In der Spalte VERSION steht v1.27. Kubernetes pflegt nur die drei neuesten Minor-Versionen. Wie alt ist 1.27?',
                     deepDive: `### 1. tl;dr
@@ -819,7 +820,8 @@ kubectl get ns -L pod-security.kubernetes.io/enforce
                         'Labels haben auf die Sicherheit keinen Einfluss.'
                     ],
                     correct: 0,
-                    keywords: [['pod-security', 'pod security', 'pss', 'psa', 'enforce', 'label', 'admission']],
+                    keywords: [['pod-security', 'pod security', 'pss', 'psa', 'enforce', 'admission', 'ohne label', 'kein label', 'fehlende label', 'fehlendes label', 'label fehl', 'labels fehl', 'fehlt das label', 'fehlen die label', 'jeder pod', 'alle pods', 'keine regel']],
+                    reject: ['keine pods', 'ersetzt', 'keinen einfluss'],
                     hint: 'Was gilt in einem Namespace, in dem kein enforce-Label gesetzt ist?',
                     hint2: 'Such nach einem Label mit pod-security und enforce. Hat irgendein Namespace eins?',
                     deepDive: `### 1. tl;dr

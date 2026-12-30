@@ -6,7 +6,8 @@
 //             near: plausible, aber nicht gesuchte Kommandos mit echter Ausgabe und Hinweis.
 //             root: Ausgabe – Kommando braucht root-Rechte. Ohne kommt nur diese Ausgabe als Fehler.
 //   finding – "Was ist hier das Problem?". Stufe leicht: choices + correct (Index),
-//             mittel/schwer: Freitext, jede Gruppe in keywords braucht mindestens einen Treffer.
+//             mittel/schwer: Freitext, jede Gruppe in keywords braucht mindestens einen Treffer,
+//             reject (optional): Aussagen, die eine Antwort falsch machen.
 // finding.level: BEFUND | PRÜFEN | OK – Härtung immer als Abweichung vom Standardwert beschreiben.
 
 const OUT = {
@@ -278,7 +279,7 @@ Liest niemand die Mails von root, bleibt die Warnung ungelesen.`,
                         'FreeBSD 13.2 bekommt seit dem 30.06.2024 keine Sicherheitskorrekturen mehr, der ganze 13er-Zweig seit dem 30.04.2026.'
                     ],
                     correct: 3,
-                    keywords: [['eol', 'end of life', 'support', 'ende', 'abgekündigt', 'abgekuendigt', 'nicht mehr', 'keine', 'veraltet', '2024', '2026']],
+                    keywords: [['eol', 'end of life', 'ende', 'abgekündigt', 'abgekuendigt', 'nicht mehr', 'keine', 'veraltet', '2024', '2026', 'kein support', 'ohne support', 'ausgelaufen', 'abgelaufen']],
                     hint: 'Such in eolstat die Zeilen 13 und 13.2. Was steht in der Spalte Status?',
                     hint2: 'Kein Support heißt: Neue Lücken werden nicht mehr geschlossen, auch nicht im Kernel.',
                     deepDive: `### 1. tl;dr
@@ -468,6 +469,7 @@ pfctl -nf /etc/pf.conf
                     ],
                     correct: 3,
                     keywords: [['pf', 'firewall', 'filter'], ['aus', 'disabled', 'deaktiv', 'nicht aktiv', 'inaktiv', 'keine', 'ungefiltert', 'offen', 'no']],
+                    reject: ['wartet'],
                     hint: 'Was tut pflog, und was tut pf? Und was davon läuft?',
                     hint2: 'pflog schreibt nur mit, was pf tut. Tut pf nichts, gibt es nichts zu schreiben.',
                     deepDive: `### 1. tl;dr
@@ -547,6 +549,7 @@ FreeBSD hat eine Besonderheit: \`PasswordAuthentication\` ist im Standard \`no\`
                     ],
                     correct: 0,
                     keywords: [['root', 'permitrootlogin'], ['ssh', 'anmeld', 'login', 'direkt', 'passwort', 'brute', 'erraten', 'no', 'standard']],
+                    reject: ['yes ist der standard', 'yes ist standard', 'kann sich nicht anmelden', 'kann sich trotzdem nicht'],
                     hint: 'Was ist der Standard auf FreeBSD, und warum ist ein direkter Login als root gefährlich?',
                     hint2: 'Standard ist no. Mit yes kann jeder aus dem Netz das root-Passwort durchprobieren, und kein Log zeigt, welcher Mensch dahinter war.',
                     deepDive: `### 1. tl;dr
@@ -775,7 +778,8 @@ Der Wert lässt sich im Betrieb nur erhöhen, nie senken. Senken geht nur mit ei
                         'Bei -1 darf root alles: Kernel-Module laden, Schutzflags an Logs und Programmen entfernen. Ein Gateway, das sich nicht verändern soll, braucht mindestens 1, bei pf sogar 3.'
                     ],
                     correct: 3,
-                    keywords: [['securelevel', 'secure level', '-1'], ['modul', 'kld', 'kernel', 'schg', 'sappnd', 'flag', 'log', 'rootkit', 'manipul', '1', '2', '3', 'erhöh', 'erhoeh']],
+                    keywords: [['securelevel', 'secure level', '-1'], ['modul', 'kld', 'kernel', 'schg', 'sappnd', 'flag', 'log', 'rootkit', 'manipul', '2', '3', 'erhöh', 'erhoeh', 'mindestens 1', 'auf 1', 'zu niedrig', 'darf root alles', 'root darf alles']],
+                    reject: ['höchste stufe'],
                     hint: 'Was darf root bei -1, was bei 1 nicht mehr? Und was soll ein unveränderliches Gateway verhindern?',
                     hint2: 'Ab 1 kann root keine Kernel-Module laden und keine Schutzflags an Dateien entfernen. Das ist genau das, was ein unveränderliches Gateway braucht.',
                     deepDive: `### 1. tl;dr

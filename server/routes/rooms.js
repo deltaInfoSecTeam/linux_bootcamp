@@ -6,6 +6,7 @@ const path = require('path');
 const express = require('express');
 const db = require('../db');
 const { EOLSTAT_URL } = require('../config');
+const { findingMatch } = require('../findingMatch');
 const { authenticateToken } = require('../middleware/auth');
 
 // Räume liegen als server/rooms/<id>.js und werden beim Start alphabetisch geladen
@@ -31,11 +32,6 @@ function tooManyAttempts(userId) {
 
 // Kommando: Leerraum vereinheitlichen, führendes sudo (auch mehrfach) ist optional
 const normCmd = (s) => String(s).trim().replace(/\s+/g, ' ').replace(/^(sudo )+/i, '');
-// Freitext: Kleinschreibung, Umlaute ausgeschrieben
-const normText = (s) => String(s).toLowerCase()
-    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
-    .replace(/\s+/g, ' ');
-const keywordsHit = (step, text) => step.keywords.every(group => group.some(k => normText(text).includes(normText(k))));
 
 const allSteps = (room) => room.tasks.flatMap(t => t.steps);
 
@@ -95,6 +91,7 @@ function publicStep(step, p, unlocked, level) {
         ? { url: EOLSTAT_URL + '/' + step.eolstat.path, label: step.eolstat.label }
         : { label: step.eolstat.label, output: step.eolstat.excerpt };
     if (step.demo && unlocked) out.demo = step.demo; // Demo-Daten: 'flotte' oder 'pruefserver'
+    if (step.run && unlocked) out.run = step.run; // Kommandos zum Kopieren für den eigenen Rechner
     if (p?.solved_at) {
         if (step.type !== 'finding') Object.assign(out, terminal(step));
         else Object.assign(out, { finding: step.finding, solution: step.choices[step.correct] });
@@ -217,6 +214,15 @@ router.post('/:id/answer', (req, res) => {
         return res.json({ ...solve(req, room, step), ...terminal(step) });
     }
 
+    // Live-Raum: Der Lernende arbeitet im eigenen Container und trägt ein, was er dort findet
+    if (step.type === 'code') {
+        if (typeof answer !== 'string' || !answer.trim() || answer.length > 200) return res.status(400).json({ error: 'Ungültige Eingabe' });
+        const text = clean(answer).toLowerCase();
+        if (step.answers.includes(text)) return res.json({ ...solve(req, room, step), ...terminal(step) });
+        const near = (step.near || []).find(n => n.match.test(text));
+        return res.json(near ? { correct: false, output: near.output, note: near.note } : { correct: false });
+    }
+
     let ok;
     if (level === 'leicht') {
         const idx = Number(answer);
@@ -224,7 +230,7 @@ router.post('/:id/answer', (req, res) => {
         ok = idx === step.correct;
     } else {
         if (typeof answer !== 'string' || !answer.trim() || answer.length > 300) return res.status(400).json({ error: 'Ungültige Eingabe' });
-        ok = keywordsHit(step, answer);
+        ok = findingMatch(step, answer);
     }
     if (!ok) return res.json({ correct: false });
     res.json({ ...solve(req, room, step), finding: step.finding, solution: step.choices[step.correct] });

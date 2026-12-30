@@ -320,7 +320,8 @@ Auf RHEL 8 ist \`yum\` nur ein Verweis auf \`dnf\`. Beide Namen funktionieren.`,
                         'Ohne Abo gibt es nur noch Support bis Ende des Jahres.'
                     ],
                     correct: 1,
-                    keywords: [['wartung', 'maintenance', '2029', 'support', 'unterstützt', 'noch', 'ok', 'kein befund', 'upgrade', 'planen']],
+                    keywords: [['wartung', 'maintenance', '2029', 'unterstützt', 'ok', 'kein befund', 'upgrade', 'planen', 'noch im support', 'support läuft noch', 'noch support', 'noch bis', 'bekommt noch', 'noch sicherheit', 'noch update', 'noch patch', 'noch gepflegt', 'noch unterstützt', 'hat support']],
+                    reject: ['kein support', 'keinen support', 'ende des jahres', 'nicht mehr unterstützt'],
                     hint: 'Such in eolstat die Zeile 8. Was steht in der Spalte Status, und was heißt das laut Fußzeile?',
                     hint2: 'Nur Wartung heißt: Sicherheitskorrekturen kommen weiter, bis 31.05.2029. Das ist kein Befund, aber ein Termin.',
                     deepDive: `### 1. tl;dr
@@ -363,6 +364,7 @@ Das schreibt nur einen Bericht, schaltet aber nichts um. Im Audit trotzdem nicht
                     ],
                     correct: 3,
                     keywords: [['security', 'sicherheit', 'rhsa', 'advisor', 'patch', 'update', 'aktualis', 'eingespielt', 'veralt', 'nicht installiert', 'offen', 'fehl']],
+                    reject: ['nur fehlerkorrektur', 'können warten', 'zurückgezogen', 'nicht registriert'],
                     hint: 'Was bedeutet das Kürzel RHSA, und was die Angabe Important/Sec.?',
                     hint2: 'RHSA sind Sicherheits-Advisories. Sie stehen in der Liste, weil sie für installierte Pakete fehlen.',
                     deepDive: `### 1. tl;dr
@@ -640,6 +642,7 @@ Die Richtlinie steht in \`/etc/crypto-policies/config\`. Die erzeugten Einstellu
                     ],
                     correct: 2,
                     keywords: [['legacy', 'richtlinie', 'policy'], ['tls 1.0', 'tls 1.1', 'tls1.0', 'tls1.1', '1024', 'sha-1', 'sha1', 'veraltet', 'schwach', 'unsicher', 'alt', 'default']],
+                    reject: ['strengste', 'verbietet alte', 'nicht betroffen', 'nur alte programme'],
                     hint: 'Was erlaubt LEGACY, was DEFAULT verbietet?',
                     hint2: 'TLS 1.0 und 1.1, 1024-Bit-Schlüssel und SHA-1. Alles seit Jahren als unsicher eingestuft.',
                     deepDive: `### 1. tl;dr
@@ -795,6 +798,7 @@ Auf Debian ist es 640 mit der Gruppe shadow. Beides ist sicher, 644 ist es nirge
                     ],
                     correct: 1,
                     keywords: [['shadow', 'hash', 'passwort', 'kennwort'], ['lesbar', 'lesen', 'jeder', 'alle', '644', 'world', 'other', 'knack', 'crack', 'offline', '000', '0000']],
+                    reject: ['kein problem', 'können nicht gelesen'],
                     hint: 'Wer steckt hinter der dritten Rechtegruppe r--, und was kann man mit einem Hash anfangen?',
                     hint2: 'Alle anderen dürfen lesen. Einen Hash kann man auf einem fremden Rechner in Ruhe durchprobieren.',
                     deepDive: `### 1. tl;dr
@@ -878,7 +882,8 @@ sudo ausearch -m AVC -ts today
                         'permissive heißt, dass nur root SELinux umgehen kann.'
                     ],
                     correct: 2,
-                    keywords: [['permissive', 'selinux'], ['enforcing', 'blockiert nicht', 'nur protokoll', 'nur log', 'kein schutz', 'schützt nicht', 'schuetzt nicht', 'verbietet nicht', 'standard', 'erzwing']],
+                    keywords: [['permissive', 'selinux'], ['enforcing', 'blockiert nicht', 'protokolliert nur', 'blockiert nichts', 'nur protokoll', 'nur log', 'kein schutz', 'schützt nicht', 'schuetzt nicht', 'verbietet nicht', 'standard', 'erzwing']],
+                    reject: ['kein problem', 'permissive ist der standard', 'permissive ist standard'],
                     hint: 'Was ist der Unterschied zwischen protokollieren und verbieten, und was ist der Standard auf RHEL?',
                     hint2: 'permissive schreibt nur ins Log. Auf RHEL steht SELinux im Standard auf enforcing.',
                     deepDive: `### 1. tl;dr
