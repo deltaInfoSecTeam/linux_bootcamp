@@ -315,8 +315,15 @@ module.exports = {
     setCompletionScore: (userId, roomId, points, tier, bestXp) =>
         db.prepare('UPDATE room_completion SET points = ?, tier = ?, best_xp = ? WHERE user_id = ? AND room_id = ?').run(points, tier, bestXp, userId, roomId),
 
-    // Raum neu spielen: Fortschritt und Stufe weg; Bestergebnis, Badge und verdiente XP bleiben
+    // Raum neu spielen: Fortschritt und Stufe weg. Nach einem Abschluss bleiben Bestergebnis, Badge und XP.
+    // Ohne Abschluss gehen auch Schritt-XP und Zähler zurück, sonst ließen sie sich beliebig oft verdienen.
     resetRoom: db.transaction((userId, roomId) => {
+        if (!db.prepare('SELECT 1 FROM room_completion WHERE user_id = ? AND room_id = ?').get(userId, roomId)) {
+            const s = db.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(xp_awarded), 0) AS xp, COALESCE(SUM(hint_used < 3), 0) AS correct
+                                  FROM room_progress WHERE user_id = ? AND room_id = ? AND solved_at IS NOT NULL`).get(userId, roomId);
+            db.prepare(`UPDATE users SET xp = MAX(0, xp - ?), answered_total = MAX(0, answered_total - ?),
+                        correct_total = MAX(0, correct_total - ?) WHERE id = ?`).run(s.xp, s.n, s.correct, userId);
+        }
         db.prepare('DELETE FROM room_progress WHERE user_id = ? AND room_id = ?').run(userId, roomId);
         db.prepare('DELETE FROM room_level WHERE user_id = ? AND room_id = ?').run(userId, roomId);
     }),

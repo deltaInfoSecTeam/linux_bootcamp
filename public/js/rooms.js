@@ -63,7 +63,8 @@
                     ${banner(r)}
                     <div class="room-tile-head"><strong>${esc(r.title)}</strong><span class="room-tag">${esc(r.difficulty)}</span><span class="room-tag">${r.timeLimitMin} Min</span>${r.badge ? `<span class="room-tag room-tag--badge tier-${esc(r.tier || 'gold')}">${esc(TIER_LABEL[r.tier] || 'BADGE')} ${esc(r.badge)}</span>` : ''}${r.level ? `<span class="room-tag room-tag--${esc(r.level)}">${esc(LEVELS[r.level].label)}</span>` : ''}${r.replay && r.solved < r.total ? '<span class="room-tag">WIEDERHOLUNG</span>' : ''}</div>
                     ${r.level ? `<p>${esc(r.summary)}</p>${bar(r.solved, r.total)}
-                        <button class="mode-btn active room-start">${r.solved === r.total ? 'Bericht ansehen' : 'Weitermachen'}</button>`
+                        <div class="room-tile-actions"><button class="mode-btn active room-start">${r.solved === r.total ? 'Bericht ansehen' : 'Weitermachen'}</button>
+                        <button type="button" class="btn-secondary room-reset" title="Fortschritt löschen und Stufe neu wählen">Zurücksetzen</button></div>`
                     : `${briefing(r)}${r.replay ? '<p class="room-muted">Wiederholung: Du hast diesen Raum schon abgeschlossen. Bessere Wertung hebt dein Badge an und bringt die XP-Differenz zum Bestergebnis, ein schwächerer Durchlauf ändert nichts.</p>' : ''}${levelPick()}`}
                 </div>`).join('')}`;
             box.querySelector('.room-close').onclick = close;
@@ -79,6 +80,8 @@
                 const id = t.dataset.room;
                 const start = t.querySelector('.room-start');
                 if (start) start.onclick = () => openRoom(id);
+                const reset = t.querySelector('.room-reset');
+                if (reset) reset.onclick = () => resetRoom(rooms.find(r => r.id === id));
                 t.querySelectorAll('.room-level-btn').forEach(b => b.onclick = async () => {
                     try { await api(`/${encodeURIComponent(id)}/level`, { level: b.dataset.level }); changed(); safeSet(timerKey(id), String(Date.now())); await openRoom(id); }
                     catch (e) { showToast(e.message, 'error'); }
@@ -155,7 +158,7 @@
     function wireHead() {
         box.querySelector('.room-close').onclick = close;
         const reset = box.querySelector('.room-reset');
-        if (reset) reset.onclick = resetRoom;
+        if (reset) reset.onclick = () => resetRoom(room);
         box.querySelector('.room-back').onclick = openList;
     }
 
@@ -413,10 +416,19 @@
         </section>`;
     }
 
-    // Abgeschlossenen Raum neu spielen: Fortschritt weg, Bestergebnis bleibt
-    async function resetRoom() {
-        if (!confirm('Raum zurücksetzen? Dein Fortschritt in diesem Raum wird gelöscht und du wählst die Stufe neu. Badge und XP bleiben. Ein besseres Ergebnis hebt das Badge an und bringt die XP-Differenz.')) return;
-        try { await api(`/${encodeURIComponent(room.id)}/reset`, {}); changed(); safeRemove(timerKey(room.id)); await openList(room.id); }
+    // Raum neu spielen. Nach einem Abschluss bleiben Badge und XP, sonst gehen auch die XP der gelösten Schritte zurück.
+    async function resetRoom(r) {
+        const effect = r.replay
+            ? 'Badge und XP bleiben. Ein besseres Ergebnis hebt das Badge an und bringt die XP-Differenz.'
+            : 'Du hast ihn noch nicht abgeschlossen, deshalb werden auch die XP der gelösten Schritte wieder abgezogen.';
+        if (!confirm(`Raum „${r.title}“ zurücksetzen? Dein Fortschritt in diesem Raum wird gelöscht und du wählst die Stufe neu. ${effect}`)) return;
+        try {
+            const { user } = await api(`/${encodeURIComponent(r.id)}/reset`, {});
+            currentUser = user;
+            safeSet('bootcamp_offline_user', JSON.stringify(user));
+            updateUserUI(user, user.xp);
+            changed(); safeRemove(timerKey(r.id)); await openList(r.id);
+        }
         catch (e) { showToast(e.message, 'error'); }
     }
 

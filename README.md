@@ -25,9 +25,9 @@
 
 | Modul | Beschreibung |
 |---|---|
-| **Navigation** | Seitenleiste `$ path` im Terminal-Stil mit den Modi `quiz --lesson`, `learn --cards`, `exam --final` und `audit-rooms`, jeweils als Baum Modul → Kapitel. Je Modul und Kapitel zeigen Zähler `x/y` und ein schmaler Balken den Fortschritt (gelöste Fragen werden pro Konto auf dem Server gespeichert); die Audit-Räume sind nach `red-team` und `blue-team` gruppiert, Aufklappen von `audit-rooms` zeigt die Raumübersicht. Die letzte Position (Modus und Lektion bzw. Raum) merkt sich das Gerät. Die Abschnitte sind in die Gruppen Lernen, Konto und Admin gegliedert; der offene Abschnitt ist grün markiert, der Admin-Abschnitt steht gelb am Ende. |
+| **Navigation** | Seitenleiste `$ path` im Terminal-Stil mit den Modi `quiz --lesson`, `learn --cards`, `exam --final` und `audit-rooms`, jeweils als Baum Modul → Kapitel. Je Modul und Kapitel zeigen Zähler `x/y` und ein schmaler Balken den Fortschritt (gelöste Fragen werden pro Konto auf dem Server gespeichert); die Audit-Räume sind nach `red-team`, `blue-team` und `sonstige` gruppiert, Aufklappen von `audit-rooms` zeigt die Raumübersicht. Die letzte Position (Modus und Lektion bzw. Raum) merkt sich das Gerät. Die Abschnitte sind in die Gruppen Lernen, Konto und Admin gegliedert; der offene Abschnitt ist grün markiert, der Admin-Abschnitt steht gelb am Ende. |
 | **Quiz** | Fragen je Modul oder Kapitel in drei Schwierigkeitsstufen, Antwort als Freitext oder Kommando, mit Vertiefung und Deep Dive. |
-| **Audit-Räume** | Geführte Sicherheitsaudits auf simulierten Hosts (Docker, Kubernetes, Debian, SUSE, Red Hat, BSD, EOL). Schritt für Schritt, geprüft auf dem Server, mit Badges. Siehe [Audit-Räume](#02-audit-räume). |
+| **Audit-Räume** | Geführte Sicherheitsaudits auf simulierten Hosts (Docker, Kubernetes, Debian, SUSE, Red Hat, BSD, EOL, Keycloak, Wazuh, Webanwendung), dazu ein Raum für das erste GitHub-Projekt. Schritt für Schritt, geprüft auf dem Server, mit Badges. Siehe [Audit-Räume](#02-audit-räume). |
 | **KI-Tutor** | Erklärt falsch beantwortete Fragen ausführlich im Ausbilder-Ton. Anbindung an Google Gemini, OpenAI, Groq oder ein lokales Ollama; ohne KI bewertet ein Offline-Stichwortprüfer. |
 | **Examen** | Simuliert eine schriftliche Abschlussprüfung: 45 Minuten, bis zu 24 zufällige Fragen aus allen Lektionen oder nur aus dem gewählten Modul bzw. Kapitel, Note 1 bis 6. |
 | **Lernkarten** | Lernkartei nach dem Leitner-System: Nach dem Aufdecken entscheidest du „Nochmal“, „Unsicher“ oder „Sitzt“. Das steuert nur, wann die Karte wiederkommt (gleich, morgen, in 3 bzw. 7 Tagen); fällige Karten kommen zuerst. Lernkarten bringen keine Punkte, zählen aber für die Tagesserie. |
@@ -52,11 +52,15 @@ Ein Raum ist ein geführtes Audit auf einem simulierten Host. Eine kurze Lage be
 | RedHat-Audit: Mission Königin | `os/` | Blue | 7 Aufgaben, 19 Schritte, 10 Min. |
 | BSD-Audit: Mission Funkloch | `os/` | Red | 7 Aufgaben, 18 Schritte, 10 Min. |
 | EOL-Audit: Mission Altbestand | `eolstat/` | Blue | 9 Aufgaben, 18 Schritte, 40 Min. |
+| Keycloak-Audit: Mission Generalschlüssel | `dienste/` | Blue | 6 Aufgaben, 22 Schritte, 12 Min. |
+| Wazuh-Audit: Mission Nachtwache | `dienste/` | Blue | 6 Aufgaben, 18 Schritte, 12 Min. |
+| Webapp-Audit: Mission Tagesgericht | `dienste/` | Blue | 6 Aufgaben, 22 Schritte, 15 Min. |
+| GitHub-Projekt: Mission Erstflug | `dienste/` | ohne | 5 Aufgaben, 26 Schritte, 20 Min. |
 
 - **Stufen:** *leicht* mit Auswahlantworten, *mittel* mit Freitext und Tipps, *schwer* mit Freitext ohne Tipps.
 - **Hilfe:** Tipp 1, Tipp 2 und Musterlösung kosten Punkte (XP-Faktor 1 / 0,5 / 0,25 / 0). Die Musterlösung löst den Schritt, zählt aber nicht als richtig; erst danach öffnet sich der Deep Dive. Auf *schwer* gibt es nur die Musterlösung.
 - **Abschluss:** einmalig Bonus-XP je Raum (leicht 100, mittel 200, schwer 300) und ein Badge. Die Wertung ist der erreichte XP-Anteil mal Stufenfaktor (0,7 / 0,85 / 1,0): Bronze, Silber ab 65, Gold ab 90 Punkten, Gold also nur auf *schwer*.
-- **Wiederholen:** Ein abgeschlossener Raum lässt sich zurücksetzen und auf einer anderen Stufe neu spielen. Es zählt nur die Verbesserung, das Badge steigt höchstens auf.
+- **Zurücksetzen:** Jeder begonnene oder abgeschlossene Raum lässt sich in der Raumübersicht zurücksetzen und auf einer anderen Stufe neu spielen. Vor dem Abschluss werden die XP der gelösten Schritte wieder abgezogen. Nach dem Abschluss bleiben XP und Badge erhalten; dann zählt nur die Verbesserung, das Badge steigt höchstens auf.
 - **Versionsprüfung:** Mit `EOLSTAT_URL` verlinken Befund-Schritte zum passenden Produkt in eolstat, ohne den Wert zeigen sie einen festen Auszug (siehe [Inhalte zentral pflegen](#inhalte-zentral-pflegen-management--content)). Der EOL-Raum bringt eigene, frei erfundene Demo-Daten mit.
 
 Neue Räume sind einzelne Dateien in `server/rooms/` und werden beim Start automatisch geladen.

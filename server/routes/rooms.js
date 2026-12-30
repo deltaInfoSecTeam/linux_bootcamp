@@ -149,13 +149,16 @@ router.post('/:id/level', (req, res) => {
     res.json({ level });
 });
 
-// Abgeschlossenen Raum zurücksetzen und neu spielen (Stufe neu wählbar, XP nur bei Verbesserung)
+// Raum zurücksetzen und neu spielen, begonnen oder abgeschlossen (Stufe neu wählbar)
 router.post('/:id/reset', (req, res) => {
     const room = byId.get(req.params.id);
     if (!room) return res.status(404).json({ error: 'Raum nicht gefunden' });
-    if (!db.getRoomCompletion(req.user.id, room.id)) return res.status(409).json({ error: 'Erst den Raum abschließen' });
+    if (!db.getRoomLevel(req.user.id, room.id)) return res.status(409).json({ error: 'Der Raum ist noch nicht begonnen' });
     db.resetRoom(req.user.id, room.id);
-    res.json({ reset: true });
+    const user = db.getUserById(req.user.id);
+    user.rank = db.getUserRank(user.id);
+    delete user.token_version;
+    res.json({ reset: true, user });
 });
 
 function findOpenStep(req, res) {
