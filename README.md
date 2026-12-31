@@ -237,7 +237,7 @@ Das Bootcamp kann Nutzer über einen OpenID-Connect-Anbieter (z. B. Keycloak) an
 |---|---|
 | `OIDC_ADMIN_GROUP` | Mitglieder dieser Gruppe werden Admin, alle anderen verlieren die Rolle |
 | `OIDC_AUTO_LOGIN=1` | Beim Öffnen still anmelden, wenn beim Anbieter schon eine Sitzung besteht |
-| `OIDC_ONLY=1` | Lokale Registrierung, Anmeldung, Passwort-Reset und Erst-Einrichtung abschalten |
+| `OIDC_ONLY=1` | Lokale Registrierung, Anmeldung, Passwort-Reset und Erst-Einrichtung abschalten; ist die Anmeldung beim Öffnen abgelaufen, geht es direkt zum Anbieter |
 
 ### Inhalte zentral pflegen (Management / Content)
 

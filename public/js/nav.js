@@ -236,9 +236,10 @@
         list.innerHTML = '';
         head($('train-rooms-head'), '> audit-rooms', 0, null);
         if (!currentToken || !window.bootcampRooms) {
-            const hint = document.createElement('div');
+            const hint = document.createElement(currentToken ? 'div' : 'button');
             hint.className = 'train-hint';
-            hint.textContent = 'Anmeldung nötig';
+            hint.textContent = currentToken ? 'Räume nicht geladen, bitte Seite neu laden' : 'Anmeldung nötig: jetzt anmelden';
+            if (!currentToken) { hint.type = 'button'; hint.addEventListener('click', () => window.openLogin()); }
             list.appendChild(hint);
             markActive();
             return;
