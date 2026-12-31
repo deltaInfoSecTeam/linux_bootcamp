@@ -49,7 +49,7 @@
     // --- Raumliste ---
     // focus: Raum, dessen Reiter offen sein soll (sonst der zuletzt gewählte)
     async function openList(focus) {
-        if (!currentToken) { showToast('Räume brauchen eine Anmeldung.', 'error'); document.getElementById('login-modal').style.display = 'flex'; return; }
+        if (!currentToken) { showToast('Räume brauchen eine Anmeldung.', 'error'); window.openLogin(); return; }
         show();
         safeSet('bootcamp_last', JSON.stringify({ mode: 'rooms' }));
         stopTimer();

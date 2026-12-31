@@ -2160,3 +2160,5 @@ body.is-admin .admin-only { display: block !important; }
 .train-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .train-mission { color: var(--dis-text-3); }
 .train-hint { padding: 4px 6px 4px 20px; color: var(--dis-text-3); font-size: 0.8rem; }
+button.train-hint { display: block; width: 100%; border: 0; background: none; font-family: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
+button.train-hint:hover, button.train-hint:focus-visible { color: var(--dis-text); }

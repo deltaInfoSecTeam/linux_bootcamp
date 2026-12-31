@@ -1,4 +1,4 @@
-# Prüft bei jedem Pull Request die Freitext-Antworten der Räume und den Übungscontainer.
+# Prüft bei jedem Pull Request die Freitext-Antworten der Räume, den Anmeldeablauf und den Übungscontainer.
 name: rooms
 
 on:
@@ -17,6 +17,7 @@ jobs:
         with:
           persist-credentials: false
       - run: node tools/check-rooms.js
+      - run: node tools/check-login.js
 
   lab:
     runs-on: ubuntu-latest

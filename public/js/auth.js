@@ -130,12 +130,30 @@ window.syncBackendXp = async function(pointsSelf, streak, answeredAdd, correctAd
             alert("Dein Account wurde gesperrt. Bitte kontaktiere den Administrator.");
             document.getElementById('btn-logout').click();
         } else if (res.status === 401) {
-            // Token abgelaufen oder ungültig: kein Fehlalarm, einfach normal ausloggen
-            document.getElementById('btn-logout').click();
+            // Mitten im Lernen nicht wegleiten, sonst geht eine angefangene Antwort verloren
+            dropSession();
+            showToast('Deine Anmeldung ist abgelaufen. Bitte melde dich neu an.', 'error');
+            document.getElementById('login-modal').style.display = 'flex';
         }
     } catch (e) {
         console.error("Fehler beim XP Sync:", e);
     }
+};
+
+// Anmeldung im Browser verwerfen (abgelaufen oder ungültig), ohne sie als bewusstes Abmelden zu werten
+function dropSession() {
+    currentToken = null;
+    currentUser = null;
+    localStorage.removeItem('bootcamp_token');
+    localStorage.removeItem('bootcamp_offline_user');
+    updateUserUI(null, 0);
+    document.dispatchEvent(new Event('bootcamp:user'));
+}
+
+// Zur Anmeldung führen: gibt es nur Single Sign-on, direkt dorthin, sonst den Dialog öffnen
+window.openLogin = function() {
+    if (ssoState.enabled && ssoState.only) location.href = `${API_URL}/api/oidc/login`;
+    else document.getElementById('login-modal').style.display = 'flex';
 };
 
 async function checkAuth() {
@@ -148,15 +166,20 @@ async function checkAuth() {
         const res = await fetch(`${API_URL}/api/user`, {
             headers: { 'Authorization': `Bearer ${currentToken}` }
         });
+        if (res.status >= 500) throw new Error(`HTTP ${res.status}`); // Server startet gerade: Anmeldung behalten
         if (res.ok) {
             currentUser = await res.json();
+            sessionStorage.removeItem('bootcamp_sso_renewed');
             localStorage.setItem('bootcamp_offline_user', JSON.stringify(currentUser));
             document.getElementById('login-modal').style.display = 'none';
             updateUserUI(currentUser, currentUser.xp);
         } else {
-            localStorage.removeItem('bootcamp_token');
-            localStorage.removeItem('bootcamp_offline_user');
-            updateUserUI(null, 0);
+            dropSession();
+            // Abgelaufen: direkt neu anmelden. Der Merker verhindert eine Schleife, falls auch das neue Token abgelehnt wird
+            if (res.status === 401 && ssoState.only && !sessionStorage.getItem('bootcamp_sso_renewed')) {
+                sessionStorage.setItem('bootcamp_sso_renewed', '1');
+                window.openLogin();
+            }
         }
     } catch (e) {
         console.warn("Backend nicht erreichbar, nutze Offline-Profil", e);
@@ -253,7 +276,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (btnOpenExams) {
         btnOpenExams.addEventListener('click', async () => {
             if (!currentToken) {
-                alert("Bitte melde dich an, um deine Examen zu sehen.");
+                showToast('Examen brauchen eine Anmeldung.', 'error');
+                window.openLogin();
                 return;
             }
             modalExams.style.display = 'flex';
@@ -318,12 +342,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById('btn-logout').addEventListener('click', (e) => {
         e.preventDefault();
-        currentToken = null;
-        currentUser = null;
-        localStorage.removeItem('bootcamp_token');
-        localStorage.removeItem('bootcamp_offline_user');
-        updateUserUI(null, 0);
-        document.dispatchEvent(new Event('bootcamp:user'));
+        sessionStorage.setItem('bootcamp_sso_tried', '1'); // bewusst abgemeldet: beim Neuladen nicht still wieder anmelden
+        dropSession();
         showToast("Erfolgreich abgemeldet", "info");
     });
 
