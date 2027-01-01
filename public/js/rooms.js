@@ -10,7 +10,7 @@
     const TIER_LABEL = { gold: 'GOLD', silber: 'SILBER', bronze: 'BRONZE' };
     const LEVELS = {
         leicht: { label: 'Leicht', text: 'Kommandos tippst du selbst. Bei den Befunden wählst du aus vier Antworten.' },
-        mittel: { label: 'Mittel', text: 'Alles wird getippt, auch die Befunde in eigenen Worten. Tipps kosten die halben XP.' },
+        mittel: { label: 'Mittel', text: 'Alles wird getippt, auch die Befunde in eigenen Worten. Tipp 1 halbiert die XP, Tipp 2 lässt ein Viertel übrig.' },
         schwer: { label: 'Schwer', text: 'Alles wird getippt. Es gibt keine Tipps, wie bei einer echten Prüfung.' }
     };
     let room = null;
@@ -284,7 +284,7 @@
         const form = box.querySelector('form.room-current');
         if (!form) return;
         const hb = form.querySelector('.room-hint');
-        if (hb) hb.onclick = () => hb.dataset.act === 'solution' ? solution(form) : hint(form.dataset.step);
+        if (hb) hb.onclick = () => hb.dataset.act === 'solution' ? solution(form) : hint(form);
         form.onsubmit = (ev) => { ev.preventDefault(); const f = form.querySelector('input, textarea'); if (f) submit(form, f.value.trim()); };
         const ta = form.querySelector('textarea');
         // Kommando: Enter führt aus. Befund: Strg+Enter prüft, Enter macht eine neue Zeile.
@@ -377,7 +377,7 @@
             form.querySelector('.room-term .dis-term-body').innerHTML = promptLine() + cmdLine(r.command) + `<pre class="dis-term-out room-out">${esc(r.output)}</pre>`;
             const t = form.querySelector('.room-term'); t.classList.remove('room-term--input'); t.classList.add('room-term--ok');
             form.querySelector('.room-actions').remove();
-            const h = form.querySelector('.room-hinttext'); if (h) h.remove();
+            form.querySelectorAll('.room-hinttext').forEach(el => el.remove());
             const head = r.revealed ? `${revealedMark} <strong>${shown}</strong>` : `<span class="dis-mark dis-mark--ok">OK</span> <strong>${done}</strong>`;
             feedback(form, `<div class="room-correct"><div>${head} ${xpGain(r)}</div>${bonusLine(r)}<p>${esc(r.note)}</p>${deepDive(r.deepDive, true)}${next}</div>`);
         } else {
@@ -472,9 +472,24 @@
         finally { delete form.dataset.busy; }
     }
 
-    async function hint(stepId) {
-        try { await api(`/${room.id}/hint`, { stepId }); await openRoom(room.id); }
-        catch (e) { showToast(e.message, 'error'); }
+    async function hint(form) {
+        try {
+            await api(`/${room.id}/hint`, { stepId: form.dataset.step });
+            await openRoom(room.id);
+            keepInput(form, box.querySelector('form.room-current'));
+        } catch (e) { showToast(e.message, 'error'); }
+    }
+
+    // Ein Tipp zeichnet den Raum neu: Eingabe und schon verworfene Auswahlen aus dem alten Formular übernehmen
+    function keepInput(old, now) {
+        if (!now || now === old || now.dataset.step !== old.dataset.step) return;
+        const from = old.querySelector('input, textarea');
+        const to = now.querySelector('input, textarea');
+        if (from && to) to.value = from.value;
+        const wrongs = [...old.querySelectorAll('.room-choice--wrong')].map(b => b.lastElementChild.textContent);
+        now.querySelectorAll('.room-choice').forEach(b => {
+            if (wrongs.includes(b.lastElementChild.textContent)) { b.classList.add('room-choice--wrong'); b.disabled = true; }
+        });
     }
 
     // --- 10-Minuten-Zugang: nur Erzählung, XP bleiben unberührt ---
